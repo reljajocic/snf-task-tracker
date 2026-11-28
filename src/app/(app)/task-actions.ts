@@ -117,8 +117,8 @@ export async function updateTask(id: string, patch: TaskPatch): Promise<ActionRe
   }
   if (fields.status) {
     const status = fields.status;
-    const recipients = await watchers(id);
-    after(() => notify({ event: "task_status_changed", taskId: id, recipientIds: recipients, actorId: me.id, extra: { status: STATUS_LABEL[status] } }));
+    // Who to tell is looked up after the answer is sent: the change shouldn't wait on it.
+    after(async () => notify({ event: "task_status_changed", taskId: id, recipientIds: await watchers(id), actorId: me.id, extra: { status: STATUS_LABEL[status] } }));
   }
   refresh();
   return { ok: true, data: null };

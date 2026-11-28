@@ -301,6 +301,29 @@ describe("content module", () => {
       as(OUTSIDER, "insert into public.shoot_days (client_id, date) values ($1, '2026-10-05')", [C1]),
     ).rejects.toThrow(/row-level security/);
   });
+
+  it("the client team reads, changes and removes shoot days; outsiders don't see or touch them", async () => {
+    const [{ id }] = await as<{ id: string }>(MEMBER, "insert into public.shoot_days (client_id, date) values ($1, '2026-10-06') returning id", [C1]);
+    expect(await as(MANAGER, "select id from public.shoot_days where id = $1", [id])).toHaveLength(1);
+    expect(await as(OUTSIDER, "select id from public.shoot_days where id = $1", [id])).toEqual([]);
+    expect(await as(OUTSIDER, "update public.shoot_days set location = 'x' where id = $1 returning id", [id])).toEqual([]);
+    expect(await as(OUTSIDER, "delete from public.shoot_days where id = $1 returning id", [id])).toEqual([]);
+    expect(await as(MEMBER, "update public.shoot_days set location = 'Studio' where id = $1 returning location", [id])).toEqual([{ location: "Studio" }]);
+    expect(await as(MEMBER, "delete from public.shoot_days where id = $1 returning id", [id])).toHaveLength(1);
+  });
+
+  it("putting a video on a shoot day moves it out of Script, but Script can be picked again after", async () => {
+    const [{ id: shoot }] = await as<{ id: string }>(MANAGER, "insert into public.shoot_days (client_id, date) values ($1, '2026-10-07') returning id", [C1]);
+    const [{ id }] = await as<{ id: string }>(MANAGER, "insert into public.tasks (title, kind, client_id) values ('Rewrite me', 'video', $1) returning id", [C1]);
+    const phase = async () => (await db.query<{ phase: number }>("select phase from public.tasks where id = $1", [id])).rows[0].phase;
+    expect(await phase()).toBe(0);
+    await as(MANAGER, "update public.tasks set shoot_id = $2 where id = $1", [id, shoot]);
+    expect(await phase()).toBe(1);
+    await as(MANAGER, "update public.tasks set phase = 0 where id = $1", [id]);
+    expect(await phase()).toBe(0);
+    await as(MANAGER, "update public.tasks set title = 'Rewritten' where id = $1", [id]);
+    expect(await phase()).toBe(0);
+  });
 });
 
 describe("app errors", () => {
@@ -810,6 +833,7 @@ describe("fast read rules", () => {
       ["select task_id || ':' || user_id as id from public.task_assignees order by 1",
        "select task_id || ':' || user_id as id from public.task_assignees where public.can_view_task(task_id) order by 1"],
       ["select id from public.approvals order by id", "select id from public.approvals where public.can_view_task(task_id) order by id"],
+      ["select id from public.clients order by id", "select id from public.clients where public.can_view_client(id) order by id"],
     ];
     expect(users.length).toBeGreaterThan(4);
     for (const uid of users) {
