@@ -2,7 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
-import { Avatar } from "@/components/ui/Avatar";
+import { Avatar, AvatarStack } from "@/components/ui/Avatar";
 import type { Person } from "@/lib/tasks";
 import { setSeesInvoices } from "../../invoices/actions";
 import { setClientMember } from "../actions";
@@ -33,8 +33,16 @@ export function ClientTeam({ clientId, members, people, canManage, canPickInvoic
   const available = people.filter((p) => !members.some((m) => m.id === p.id));
 
   return (
-    <section className="flex flex-col gap-3.5">
-      <h2 className="section-title text-[18px] leading-[1.1] lg:text-[20px]">{t("team")}</h2>
+    // Folded by default: who is on the client shows in the summary; changing it is rare.
+    <details className="group flex flex-col">
+      <summary className="flex cursor-pointer list-none items-center justify-between gap-3 [&::-webkit-details-marker]:hidden">
+        <span role="heading" aria-level={2} className="section-title text-[18px] leading-[1.1] lg:text-[20px]">{t("team")}</span>
+        <span className="flex items-center gap-2.5">
+          <AvatarStack people={sorted} size={26} />
+          <span aria-hidden className="text-[13px] text-ink3 transition-transform group-open:rotate-180">▾</span>
+        </span>
+      </summary>
+      <div className="mt-3.5 flex flex-col gap-3.5">
       <div className="flex flex-col rounded-lg border border-line bg-surf px-4 py-1.5">
         {sorted.map((m) => (
           <div key={m.id} className="flex items-center gap-3 border-b border-line py-2.5 last:border-b-0">
@@ -86,6 +94,7 @@ export function ClientTeam({ clientId, members, people, canManage, canPickInvoic
       )}
       <p className="text-[13px] leading-snug text-ink3">{t("teamHint")}</p>
       {error && <p role="alert" className="text-[13px] text-red-ink">{error}</p>}
-    </section>
+      </div>
+    </details>
   );
 }

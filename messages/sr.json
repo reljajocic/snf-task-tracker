@@ -12,7 +12,9 @@
     "errorText": "Ovaj deo stranice se nije učitao. Već smo obavešteni. Probaj ponovo, a ako se ponavlja, javi nam.",
     "tryAgain": "Probaj ponovo",
     "ok": "U redu",
-    "back": "Nazad"
+    "back": "Nazad",
+    "showMore": "Više",
+    "showLess": "Manje"
   },
   "theme": {
     "toLight": "Svetla tema",
@@ -212,8 +214,16 @@
     "seesInvoices": "Fakture",
     "noInvoices": "Bez faktura",
     "tabOverview": "Pregled",
-    "tabPortal": "Klijentski portal",
-    "elsewhere": "Ovaj klijent na drugim mestima u aplikaciji"
+    "tabPortal": "Portal",
+    "elsewhere": "Ovaj klijent na drugim mestima u aplikaciji",
+    "tabReport": "Izveštaj",
+    "driveShort": "Drive",
+    "inWork": "{count} u radu",
+    "nextShoot": "Snimanje",
+    "nextPost": "Objava",
+    "videos": "Videi",
+    "noVideos": "Nijedan u radu",
+    "notPlanned": "Nije zakazano"
   },
   "team": {
     "title": "Tim",

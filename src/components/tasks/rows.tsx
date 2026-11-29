@@ -4,9 +4,9 @@
 // so the status changes in place without opening anything.
 import { useTranslations } from "next-intl";
 import { AvatarStack } from "@/components/ui/Avatar";
-import { daysBetween, type IsoDate } from "@/lib/dates";
-import type { Task } from "@/lib/tasks";
-import { PriorityMark, dueTone } from "./bits";
+import { daysBetween, formatShortDate, type IsoDate } from "@/lib/dates";
+import { taskDue, type Task } from "@/lib/tasks";
+import { PriorityMark, dueTone, useDueText } from "./bits";
 import { ItemDates, ItemWhere } from "./item-bits";
 import { TaskLink } from "./links";
 import { StatusMenu } from "./StatusMenu";
@@ -52,6 +52,59 @@ export function TaskRow({ task, today, inClient = false }: { task: Task; today: 
         <span className="col-start-2 row-start-1 justify-self-end self-start @[720px]:col-start-4 @[720px]:self-center">
           <AvatarStack people={task.assignees} size={28} />
         </span>
+      </div>
+    </div>
+  );
+}
+
+/**
+ * Short row for a list that is one of several on a screen (the client page): title and tags, status, the one date
+ * that matters now, people. Wide: one line. Narrow: title over status and date. The date is the deadline when there
+ * is one (it's what can be late), else the posting date, else the shoot.
+ */
+export function TaskLine({ task, today }: { task: Task; today: IsoDate }) {
+  const t = useTranslations();
+  const dueText = useDueText();
+  const done = task.status === "done";
+  const tone = dueTone(task, today);
+  const due = taskDue(task, today);
+  const video = task.kind === "video";
+  const [label, date, sub] = task.due_date
+    ? [t("item.deadline"), task.due_date, due ? dueText(due) : null]
+    : video && task.publish_date
+      ? [t("item.posting"), task.publish_date, null]
+      : video && task.shoot?.date
+        ? [t("item.shoot"), task.shoot.date, null]
+        : [null, null, null];
+  const ink = tone === "late" ? "text-red-ink" : tone === "today" ? "text-rust-ink" : "text-ink";
+  return (
+    <div className={`@container relative hover:bg-hover ${tone === "late" ? "bg-red-bg hover:bg-red-bg" : ""}`}>
+      <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-2 px-4 py-3 @[620px]:grid-cols-[minmax(0,1fr)_150px_150px_72px] @[620px]:px-[18px]">
+        <div className="flex min-w-0 flex-col gap-1">
+          <TaskLink id={task.id} className={`line-clamp-2 text-[15px] font-medium leading-snug ${done ? "text-ink2 line-through" : ""} ${stretched}`}>
+            {task.title}
+          </TaskLink>
+          <WhereLine task={task} client={false} />
+        </div>
+        <span className="col-start-2 row-start-1 justify-self-end self-start @[620px]:col-start-4 @[620px]:self-center">
+          <AvatarStack people={task.assignees} size={26} />
+        </span>
+        <div className="col-span-2 flex items-center justify-between gap-3 @[620px]:contents">
+          <span className="relative justify-self-start @[620px]:col-start-2 @[620px]:row-start-1">
+            <StatusMenu task={task} today={today} size="sm" />
+          </span>
+          {date ? (
+            <span className="flex flex-col items-end gap-1 text-right @[620px]:col-start-3 @[620px]:row-start-1 @[620px]:items-start @[620px]:text-left">
+              <span className="whitespace-nowrap text-[13px] leading-none">
+                <span className="text-ink3">{label} </span>
+                <span className={`font-semibold ${task.due_date ? ink : "text-ink"}`}>{formatShortDate(date)}</span>
+              </span>
+              {sub && <span className={`whitespace-nowrap text-[12px] leading-none ${tone === "normal" ? "text-ink3" : ink}`}>{sub}</span>}
+            </span>
+          ) : (
+            <span className="@[620px]:col-start-3 @[620px]:row-start-1" />
+          )}
+        </div>
       </div>
     </div>
   );

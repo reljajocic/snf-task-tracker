@@ -12,7 +12,9 @@
     "errorText": "This part of the page didn't load. We've been told about it. Try again, and if it keeps happening, let us know.",
     "tryAgain": "Try again",
     "ok": "OK",
-    "back": "Back"
+    "back": "Back",
+    "showMore": "More",
+    "showLess": "Less"
   },
   "theme": {
     "toLight": "Light theme",
@@ -212,8 +214,16 @@
     "seesInvoices": "Invoices",
     "noInvoices": "No invoices",
     "tabOverview": "Overview",
-    "tabPortal": "Client portal",
-    "elsewhere": "This client elsewhere in the app"
+    "tabPortal": "Portal",
+    "elsewhere": "This client elsewhere in the app",
+    "tabReport": "Report",
+    "driveShort": "Drive",
+    "inWork": "{count} in work",
+    "nextShoot": "Shoot",
+    "nextPost": "Posting",
+    "videos": "Videos",
+    "noVideos": "None in work",
+    "notPlanned": "Not set"
   },
   "team": {
     "title": "Team",
