@@ -103,7 +103,12 @@
     "byClient": "Po klijentu",
     "weekRange": "{from} – {to}",
     "noDeadline": "Bez roka",
-    "noDeadlineHint": "Otvoreni zadaci kojima niko nije stavio datum"
+    "noDeadlineHint": "Otvoreni zadaci kojima niko nije stavio datum",
+    "clientsAll": "Svi klijenti",
+    "clientsHidden": "{count, plural, one {# klijent skriven} few {# klijenta skrivena} other {# klijenata skriveno}}",
+    "clientsHint": "Klijenti čiji se rad vidi ovde. Skrivanje menja samo tvoju Početnu.",
+    "clientsHideError": "Nije skriven {name}. Pokušaj ponovo.",
+    "clientsShowError": "Nije vraćen {name}. Pokušaj ponovo."
   },
   "kanban": {
     "title": "Kanban",

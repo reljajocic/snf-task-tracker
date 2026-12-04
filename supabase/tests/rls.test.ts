@@ -374,6 +374,23 @@ describe("push subscriptions", () => {
   });
 });
 
+describe("clients hidden on Home", () => {
+  it("each person hides clients for themselves, only clients they can see", async () => {
+    await as(MEMBER, "insert into public.home_hidden_clients (client_id) values ($1)", [C1]);
+    expect(await as(MEMBER, "select client_id from public.home_hidden_clients")).toEqual([{ client_id: C1 }]);
+    // Nobody else sees or removes it.
+    expect(await as(MANAGER, "select client_id from public.home_hidden_clients")).toEqual([]);
+    expect(await as(ADMIN, "select client_id from public.home_hidden_clients")).toEqual([]);
+    await as(MANAGER, "delete from public.home_hidden_clients");
+    expect(await as(MEMBER, "select count(*)::int as n from public.home_hidden_clients")).toEqual([{ n: 1 }]);
+    // Not on a client you can't see, and not for someone else.
+    await expect(as(MEMBER, "insert into public.home_hidden_clients (client_id) values ($1)", [C2])).rejects.toThrow(/row-level security/);
+    await expect(as(MEMBER, "insert into public.home_hidden_clients (user_id, client_id) values ($1, $2)", [MANAGER, C1])).rejects.toThrow(/row-level security/);
+    await as(MEMBER, "delete from public.home_hidden_clients");
+    expect(await as(MEMBER, "select client_id from public.home_hidden_clients")).toEqual([]);
+  });
+});
+
 describe("client reminders", () => {
   it("people keep their own reminders, only on clients they can see", async () => {
     await as(MEMBER, "insert into public.client_reminders (client_id, title, remind_on, repeat) values ($1, 'Send invoice', '2026-12-01', 'monthly')", [C1]);

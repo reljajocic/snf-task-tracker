@@ -11,31 +11,39 @@ import { ShootEvent } from "@/components/tasks/ShootEvent";
 import { addDays, formatDate, formatShortDate, today as getToday, weekdayIndex } from "@/lib/dates";
 import { byDue, taskOverdue, type Task } from "@/lib/tasks";
 import { shortNames } from "@/lib/short-names";
+import { createClient } from "@/lib/supabase/server";
+import { HomeClientFilter } from "./HomeClientFilter";
 
 // 1a / 1b. What Home shows: members their own tasks; a client's managers all of that client's work;
 // the admin everything. "Mine / All" (for those who oversee) narrows the sections to their own.
 export default async function HomePage({ searchParams }: PageProps<"/">) {
   if ((await requireProfile()).role === "admin") return <AdminDashboard />;
-  const [{ scope }, me, tasks, lookups, t, allShoots] = await Promise.all([
+  const supabase = await createClient();
+  const [{ scope }, me, tasks, lookups, t, allShoots, { data: hiddenRows }] = await Promise.all([
     searchParams,
     requireProfile(),
     getTasks(),
     getLookups(),
     getTranslations(),
     getShootDays(),
+    // RLS: only the viewer's own choices.
+    supabase.from("home_hidden_clients").select("client_id"),
   ]);
+  // Clients this person chose not to see on Home: their tasks, shoots and counts are left out here only.
+  const hidden = new Set((hiddenRows ?? []).map((r) => r.client_id));
+  const shown = (clientId: string | null | undefined) => !clientId || !hidden.has(clientId);
   const today = getToday();
   // Admins and managers oversee others' work, so they land on "All"; members on "Mine".
   const managed = new Set(lookups.clients.filter((c) => c.canManage).map((c) => c.id));
   const isMine = (x: Task) => x.assignees.some((a) => a.id === me.id) || (!x.client && x.created_by === me.id);
-  const visible = lookups.me.isAdmin ? tasks : tasks.filter((x) => isMine(x) || (x.client !== null && managed.has(x.client.id)));
+  const visible = (lookups.me.isAdmin ? tasks : tasks.filter((x) => isMine(x) || (x.client !== null && managed.has(x.client.id)))).filter((x) => shown(x.client?.id));
   const oversees = lookups.me.isAdmin || managed.size > 0;
   const mineOnly = !oversees || scope === "mine";
   const scoped = mineOnly ? visible.filter(isMine) : visible;
 
   // Shoot days are work too: yours if you're on the crew, or the client is yours to run.
   const myShoots = allShoots.filter(
-    (s) => lookups.me.isAdmin || s.crew.some((c) => c.id === me.id) || (!mineOnly && s.client !== null && managed.has(s.client.id)),
+    (s) => shown(s.client?.id) && (lookups.me.isAdmin || s.crew.some((c) => c.id === me.id) || (!mineOnly && s.client !== null && managed.has(s.client.id))),
   );
   const shootsToday = myShoots.filter((s) => s.date === today);
   const shootLabel = t("shoots.shootDay");
@@ -93,6 +101,8 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
     { key: "all", label: t("home.all"), href: "/?scope=all", active: !mineOnly },
     { key: "mine", label: t("home.mine"), href: "/?scope=mine", active: mineOnly },
   ];
+  const filterClients = [...lookups.clients].sort((a, b) => a.name.localeCompare(b.name)).map((c) => ({ id: c.id, name: c.name }));
+  const clientFilter = filterClients.length > 1 ? <HomeClientFilter clients={filterClients} hidden={[...hidden]} /> : null;
   const eyebrow = `${t("weekday.long", { day: String(weekdayIndex(today)) })}, ${formatDate(today)}`;
   const lateSummary = t("home.lateSummary", { late: nLate, today: lateAndToday.length - nLate });
 
@@ -101,12 +111,17 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
 
   return (
     <>
-      <PageHeader title={t("home.title")} eyebrow={eyebrow} border phone="none" actions={oversees ? <span className="hidden lg:flex"><Segmented items={toggle} size="sm" /></span> : undefined} />
+      <PageHeader title={t("home.title")} eyebrow={eyebrow} border phone="none" actions={oversees || clientFilter ? <span className="hidden items-center gap-3 lg:flex">{clientFilter}{oversees && <Segmented items={toggle} size="sm" />}</span> : undefined} />
 
       {/* Mobile */}
       <div className="flex flex-col gap-7 px-5 pb-[calc(120px+env(safe-area-inset-bottom))] pt-5 lg:hidden">
         {/* Small: "all" is what you usually want; "mine" is the occasional look. */}
-        {oversees && <span className="-mb-3 self-start"><Segmented items={toggle} size="sm" /></span>}
+        {(oversees || clientFilter) && (
+          <span className="relative -mb-3 flex flex-wrap items-center gap-2.5 self-stretch">
+            {oversees && <Segmented items={toggle} size="sm" />}
+            {clientFilter}
+          </span>
+        )}
         <PeopleStats stats={people} compact />
         <section className="flex flex-col gap-3">
           <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
