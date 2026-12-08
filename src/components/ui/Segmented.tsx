@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ScrollStrip } from "./ScrollStrip";
 
 export type SegmentItem = {
   key: string;
@@ -64,5 +65,5 @@ export function Segmented({
       })}
     </div>
   );
-  return scroll ? <div className="no-scrollbar -mx-1 max-w-full overflow-x-auto px-1">{control}</div> : control;
+  return scroll ? <ScrollStrip activeKey={items.find((it) => it.active)?.key} className="no-scrollbar -mx-1 max-w-full overflow-x-auto px-1">{control}</ScrollStrip> : control;
 }
