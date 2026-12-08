@@ -4,7 +4,7 @@ import { Suspense } from "react";
 import { PageHeader } from "@/components/shell/PageHeader";
 import { buttonClass } from "@/components/ui/Button";
 import { Segmented } from "@/components/ui/Segmented";
-import { countDropped, getClientVideos, getShootDays } from "@/lib/content";
+import { countShelf, getClientVideos, getShootDays } from "@/lib/content";
 import { getLookups } from "@/lib/data";
 import { rememberedClient } from "@/lib/remembered-client";
 import { today as getToday } from "@/lib/dates";
@@ -13,8 +13,9 @@ import { ClientPicker } from "../schedule/ClientPicker";
 import { VideoBank } from "./VideoBank";
 import { ShownClient } from "../ContentTabs";
 
-// Most-used first: filmed and waiting for a date, then what's on a shoot, then ideas.
-const TABS = ["ready", "shoot", "ideas", "dropped"] as const;
+// Most-used first: filmed and waiting for a date, then what's on a shoot, then ideas; last, what's done with
+// (posted, dropped), to look back at.
+const TABS = ["ready", "shoot", "ideas", "posted", "dropped"] as const;
 type Tab = (typeof TABS)[number];
 
 const shot = (v: Task) => v.shot_status === "shot" || (v.phase ?? 0) >= 2;
@@ -22,12 +23,14 @@ const shot = (v: Task) => v.shot_status === "shot" || (v.phase ?? 0) >= 2;
 /** Which shelf of the bank a video sits on; null once it has a posting date (it's work then). */
 function shelf(v: Task): Tab | null {
   if (v.dropped_at) return "dropped";
-  if (v.publish_date || (v.phase ?? 0) >= 5) return null;
+  if ((v.phase ?? 0) >= 5) return "posted";
+  if (v.publish_date) return null;
   if (shot(v)) return "ready";
   return v.shoot_id ? "shoot" : "ideas";
 }
 
-// Video bank: every video of a client that isn't work yet. URL: ?client=<id>&tab=ideas|shoot|ready|dropped
+// Video bank: every video of a client that isn't work yet, and the ones that are done with (posted, dropped).
+// URL: ?client=<id>&tab=ideas|shoot|ready|posted|dropped
 export default async function VideoBankPage({ searchParams }: PageProps<"/content/videos">) {
   const [params, lookups, t, remembered] = await Promise.all([searchParams, getLookups(), getTranslations(), rememberedClient()]);
   const today = getToday();
@@ -48,22 +51,24 @@ export default async function VideoBankPage({ searchParams }: PageProps<"/conten
     );
   }
 
-  // The dropped shelf can be long (NoLimit: ~350), so it's loaded only when open; otherwise just counted.
-  const [videos, dropped, droppedCount, shoots] = await Promise.all([
+  // The dropped and posted shelves can be long (NoLimit: ~350 dropped), so they're loaded only when open; otherwise just counted.
+  const [videos, done, droppedCount, postedCount, shoots] = await Promise.all([
     getClientVideos(client.id, { bank: true }),
-    tab === "dropped" ? getClientVideos(client.id, { dropped: true }) : Promise.resolve([]),
-    countDropped(client.id),
+    tab === "dropped" ? getClientVideos(client.id, { dropped: true }) : tab === "posted" ? getClientVideos(client.id, { posted: true }) : Promise.resolve([]),
+    countShelf(client.id, "dropped"),
+    countShelf(client.id, "posted"),
     getShootDays(),
   ]);
   const groups = Object.fromEntries(TABS.map((k) => [k, [] as Task[]])) as Record<Tab, Task[]>;
-  for (const v of [...videos, ...dropped]) {
+  for (const v of [...videos, ...done]) {
     const s = shelf(v);
     if (s) groups[s].push(v);
   }
-  const counts = { ...Object.fromEntries(TABS.map((k) => [k, groups[k].length])), dropped: droppedCount } as Record<Tab, number>;
+  const counts = { ...Object.fromEntries(TABS.map((k) => [k, groups[k].length])), dropped: droppedCount, posted: postedCount } as Record<Tab, number>;
   groups.ideas.sort((a, b) => b.created_at.localeCompare(a.created_at));
   groups.shoot.sort((a, b) => (b.shoot?.date ?? "").localeCompare(a.shoot?.date ?? ""));
   groups.ready.sort((a, b) => (b.shoot?.date ?? "").localeCompare(a.shoot?.date ?? ""));
+  groups.posted.sort((a, b) => (b.published_at ?? b.publish_date ?? "").localeCompare(a.published_at ?? a.publish_date ?? ""));
   groups.dropped.sort((a, b) => (b.dropped_at ?? "").localeCompare(a.dropped_at ?? ""));
 
   const upcoming = shoots

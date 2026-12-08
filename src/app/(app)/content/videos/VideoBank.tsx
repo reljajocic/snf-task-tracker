@@ -23,7 +23,7 @@ const stretched = "outline-none after:absolute after:inset-0 after:content-[''] 
 type Shoot = { id: string; date: IsoDate; location: string | null };
 
 /** One shelf of the video bank, with the move that takes a video to the next step. */
-export function VideoBank({ tab, videos, shoots, today }: { tab: "ideas" | "shoot" | "ready" | "dropped"; videos: Task[]; shoots: Shoot[]; today: IsoDate }) {
+export function VideoBank({ tab, videos, shoots, today }: { tab: "ideas" | "shoot" | "ready" | "posted" | "dropped"; videos: Task[]; shoots: Shoot[]; today: IsoDate }) {
   const t = useTranslations("bank");
   const tf = useTranslations("format");
   const tAll = useTranslations();
@@ -66,7 +66,7 @@ export function VideoBank({ tab, videos, shoots, today }: { tab: "ideas" | "shoo
   );
   const norm = (x: string) => x.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
   const needle = norm(q.trim());
-  const when = (v: Task) => v.shoot?.date ?? v.dropped_at ?? v.created_at.slice(0, 10);
+  const when = (v: Task) => (tab === "posted" ? (v.published_at ?? v.publish_date) : null) ?? v.shoot?.date ?? v.dropped_at ?? v.created_at.slice(0, 10);
   const shown = videos
     .filter(
       (v) =>
@@ -90,6 +90,8 @@ export function VideoBank({ tab, videos, shoots, today }: { tab: "ideas" | "shoo
   // The shoot's date is in the dates; this only says what the date alone doesn't: it wasn't shot, or it was dropped.
   const meta = (v: Task) => {
     if (tab === "dropped") return v.dropped_at ? t("droppedOn", { date: formatDate(v.dropped_at) }) : "";
+    // Only when it went out on another day than planned (the planned one is in the dates).
+    if (tab === "posted") return v.published_at && v.published_at !== v.publish_date ? t("postedOn", { date: formatDate(v.published_at) }) : "";
     if (tab === "shoot" && v.shoot && v.shoot.date < today) return t("notShotOn", { date: formatDate(v.shoot.date) });
     return "";
   };
@@ -126,8 +128,8 @@ export function VideoBank({ tab, videos, shoots, today }: { tab: "ideas" | "shoo
             className="h-9 w-full rounded-full border border-line2 bg-transparent px-4 text-[14px] text-ink outline-none focus:border-accent sm:w-auto sm:min-w-[200px] sm:max-w-[320px] sm:flex-1"
           />
           <select value={sort} onChange={(e) => setSort(e.target.value as typeof sort)} aria-label={t("sort")} className={selectCls}>
-            <option value="newest">{t("sortNewest")}</option>
-            <option value="oldest">{t("sortOldest")}</option>
+            <option value="newest">{t(tab === "posted" ? "sortNewestPosted" : "sortNewest")}</option>
+            <option value="oldest">{t(tab === "posted" ? "sortOldestPosted" : "sortOldest")}</option>
             <option value="title">{t("sortTitle")}</option>
           </select>
           {shootOptions.length > 0 && (
@@ -258,7 +260,7 @@ export function VideoBank({ tab, videos, shoots, today }: { tab: "ideas" | "shoo
                     >
                       {t("restore")}
                     </button>
-                  ) : (
+                  ) : tab === "posted" ? null : (
                     <button type="button" disabled={disabled} onClick={() => run(v.id, () => updateTask(v.id, { dropped_at: today }))} className={`${action} text-ink3`}>
                       {t("drop")}
                     </button>

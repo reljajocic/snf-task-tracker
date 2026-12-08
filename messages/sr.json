@@ -933,18 +933,20 @@
   "bank": {
     "title": "Banka sadržaja",
     "new": "+ Nova objava",
-    "intro": "Sve ideje za objave ovog klijenta (reelovi, postovi, karuseli), dok ne dobiju datum objave. Tada idu editoru kao zadatak.",
+    "intro": "Sve ideje za objave ovog klijenta (reelovi, postovi, karuseli), dok ne dobiju datum objave. Tada idu editoru kao zadatak. Objavljeno i Odbačeno čuvaju ono što je gotovo, da možeš da se vratiš.",
     "tab": {
-      "ideas": "Ideje",
-      "shoot": "Na snimanju",
       "ready": "Snimljeno, bez datuma",
+      "shoot": "Na snimanju",
+      "ideas": "Ideje",
+      "posted": "Objavljeno",
       "dropped": "Odbačeno"
     },
     "empty": {
       "ideas": "Još nema ideja. Dodaj jednu preko + Novi video.",
       "shoot": "Ništa ne čeka snimanje.",
       "ready": "Nijedan snimljen video ne čeka datum.",
-      "dropped": "Ništa nije odbačeno."
+      "dropped": "Ništa nije odbačeno.",
+      "posted": "Još ništa nije objavljeno."
     },
     "shootOn": "Snimanje {date}",
     "notShotOn": "Nije snimljeno {date}",
@@ -965,7 +967,10 @@
     "shootFilter": "Snimanje",
     "allShoots": "Sva snimanja",
     "noShoot": "Nije sa snimanja",
-    "matching": "{count, plural, one {# objava} few {# objave} other {# objava}}"
+    "matching": "{count, plural, one {# objava} few {# objave} other {# objava}}",
+    "postedOn": "Objavljeno {date}",
+    "sortNewestPosted": "Najnovija objava prva",
+    "sortOldestPosted": "Najstarija objava prva"
   },
   "taskViews": {
     "board": "Tabla",

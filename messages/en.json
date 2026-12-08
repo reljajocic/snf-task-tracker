@@ -933,18 +933,20 @@
   "bank": {
     "title": "Content bank",
     "new": "+ New post",
-    "intro": "Every post idea for this client (reels, posts, carousels) until it gets a posting date. Then it goes to the editor as a task.",
+    "intro": "Every post idea for this client (reels, posts, carousels) until it gets a posting date. Then it goes to the editor as a task. Posted and Dropped keep what's done, to look back at.",
     "tab": {
-      "ideas": "Ideas",
-      "shoot": "On a shoot",
       "ready": "Shot, no date",
+      "shoot": "On a shoot",
+      "ideas": "Ideas",
+      "posted": "Posted",
       "dropped": "Dropped"
     },
     "empty": {
       "ideas": "No ideas yet. Add one with + New video.",
       "shoot": "Nothing waiting on a shoot.",
       "ready": "Nothing filmed is waiting for a date.",
-      "dropped": "Nothing dropped."
+      "dropped": "Nothing dropped.",
+      "posted": "Nothing posted yet."
     },
     "shootOn": "Shoot {date}",
     "notShotOn": "Not shot {date}",
@@ -965,7 +967,10 @@
     "shootFilter": "Shoot",
     "allShoots": "All shoots",
     "noShoot": "Not from a shoot",
-    "matching": "{count, plural, one {# post} other {# posts}}"
+    "matching": "{count, plural, one {# post} other {# posts}}",
+    "postedOn": "Posted {date}",
+    "sortNewestPosted": "Newest post first",
+    "sortOldestPosted": "Oldest post first"
   },
   "taskViews": {
     "board": "Board",

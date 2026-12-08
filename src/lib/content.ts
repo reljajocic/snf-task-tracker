@@ -9,7 +9,7 @@ import { TASK_SELECT, toTask, type Person, type RawTask, type Task } from "@/lib
  *  - bank: not dated and not finished (ideas, on a shoot, shot without a date)
  *  - dropped: dropped videos
  */
-export type VideoScope = { posting: { from: string; to: string } } | { bank: true } | { dropped: true };
+export type VideoScope = { posting: { from: string; to: string } } | { bank: true } | { dropped: true } | { posted: true };
 
 export async function getClientVideos(clientId: string, scope: VideoScope): Promise<Task[]> {
   const supabase = await createClient();
@@ -19,6 +19,8 @@ export async function getClientVideos(clientId: string, scope: VideoScope): Prom
     query = query.or(`and(publish_date.gte.${from},publish_date.lte.${to}),and(publish_date.is.null,dropped_at.is.null,phase.lt.5)`);
   } else if ("bank" in scope) {
     query = query.is("publish_date", null).is("dropped_at", null).lt("phase", 5);
+  } else if ("posted" in scope) {
+    query = query.is("dropped_at", null).gte("phase", 5);
   } else {
     query = query.not("dropped_at", "is", null);
   }
@@ -27,14 +29,11 @@ export async function getClientVideos(clientId: string, scope: VideoScope): Prom
   return (data ?? []).map(toTask);
 }
 
-export async function countDropped(clientId: string): Promise<number> {
+/** How many videos sit on the bank's long shelves (dropped, posted), without loading them. */
+export async function countShelf(clientId: string, shelf: "dropped" | "posted"): Promise<number> {
   const supabase = await createClient();
-  const { count } = await supabase
-    .from("tasks")
-    .select("id", { count: "exact", head: true })
-    .eq("client_id", clientId)
-    .eq("kind", "video")
-    .not("dropped_at", "is", null);
+  const query = supabase.from("tasks").select("id", { count: "exact", head: true }).eq("client_id", clientId).eq("kind", "video");
+  const { count } = await (shelf === "dropped" ? query.not("dropped_at", "is", null) : query.is("dropped_at", null).gte("phase", 5));
   return count ?? 0;
 }
 
