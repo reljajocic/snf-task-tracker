@@ -70,7 +70,7 @@ export function HomeClientFilter({ clients, hidden }: { clients: { id: string; n
           role="group"
           aria-label={t("clientsAll")}
           onBlur={(e) => !ref.current?.contains(e.relatedTarget as Node | null) && e.relatedTarget && setOpen(false)}
-          className="absolute inset-x-0 top-[calc(100%+6px)] z-40 flex max-h-[min(420px,70vh)] flex-col overflow-y-auto rounded-lg border border-line2 bg-pop p-1.5 shadow-[var(--shadow-overlay)] lg:left-auto lg:right-0 lg:w-64"
+          className="absolute inset-x-0 top-[calc(100%+6px)] z-40 flex max-h-[min(420px,70svh)] flex-col overflow-y-auto rounded-lg border border-line2 bg-pop p-1.5 shadow-[var(--shadow-overlay)] lg:left-auto lg:right-0 lg:w-64"
         >
           <p className="px-3 pb-1.5 pt-2 text-[13px] leading-snug text-ink3">{t("clientsHint")}</p>
           {clients.map((c) => {
@@ -86,7 +86,7 @@ export function HomeClientFilter({ clients, hidden }: { clients: { id: string; n
               >
                 <span className={`truncate ${on ? "text-ink" : "text-ink3"}`}>{c.name}</span>
                 <span aria-hidden className={`relative h-5 w-9 flex-none rounded-full transition-colors ${on ? "bg-accent" : "bg-line2"}`}>
-                  <span className={`absolute top-0.5 size-4 rounded-full bg-offwhite transition-[left] ${on ? "left-[18px]" : "left-0.5"}`} />
+                  <span className={`absolute top-0.5 size-4 rounded-full bg-offwhite left-0.5 transition-transform ${on ? "translate-x-4" : ""}`} />
                 </span>
               </button>
             );

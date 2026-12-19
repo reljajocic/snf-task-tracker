@@ -173,7 +173,7 @@ export function NewTaskModal({ lookups, today, defaults, onClose }: { lookups: L
       value={title}
       onChange={(e) => setTitle(e.target.value)}
       placeholder={isVideo ? tv("titlePlaceholder") : t("titlePlaceholder")}
-      className="w-full border-0 border-b border-accent bg-transparent py-2 text-[20px] font-medium leading-tight text-ink outline-none placeholder:text-ink3 focus-visible:shadow-none lg:text-[24px]"
+      className="w-full border-0 border-b border-accent bg-transparent py-2 text-[20px] font-medium leading-tight text-ink outline-none placeholder:text-ink3 lg:text-[24px]"
     />
   );
 
@@ -438,7 +438,7 @@ export function NewTaskModal({ lookups, today, defaults, onClose }: { lookups: L
           if (canSave) submit();
         }}
         className={`relative flex h-full w-full flex-col overflow-hidden bg-bg lg:rounded-lg lg:border lg:border-line2 lg:shadow-[var(--shadow-overlay)] ${
-          isVideo ? "lg:h-[calc(100dvh-64px)] lg:w-[min(1800px,calc(100vw-96px))]" : "lg:h-auto lg:max-h-[calc(100dvh-64px)] lg:w-[min(1040px,calc(100vw-96px))]"
+          isVideo ? "lg:h-[calc(100svh-64px)] lg:w-[min(1800px,calc(100vw-96px))]" : "lg:h-auto lg:max-h-[calc(100svh-64px)] lg:w-[min(1040px,calc(100vw-96px))]"
         }`}
       >
         <div className="flex items-center justify-between px-5 pt-6 lg:px-10 lg:pt-9">

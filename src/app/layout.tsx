@@ -19,10 +19,20 @@ const dmSans = DM_Sans({
   subsets: ["latin", "latin-ext"],
 });
 
+const DESCRIPTION = "The Slate n' Frame team's tracker for tasks, shoots and posts.";
+
 export const metadata: Metadata = {
+  // Absolute links in the tags below (the preview image) point at the live app.
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"),
   // One name on every page (owner's choice), no per-page titles.
   title: "SNF Dailies",
-  description: "Internal task tracker for the Slate n' Frame team.",
+  description: DESCRIPTION,
+  applicationName: "SNF Dailies",
+  // Internal tool: shared links show a preview card, but search engines leave it out.
+  robots: { index: false, follow: false },
+  // The preview image is app/opengraph-image.png (with its alt text next to it).
+  openGraph: { type: "website", siteName: "Slate n' Frame", title: "SNF Dailies", description: DESCRIPTION, locale: "en_US" },
+  twitter: { card: "summary_large_image", title: "SNF Dailies", description: DESCRIPTION },
   // The installed app starts below the status bar (no viewport-fit=cover): iOS 26 blurs a band under the
   // clock in home-screen apps, and drawn under it the logo and avatar came out blurred.
   appleWebApp: { capable: true, title: "SNF Dailies", statusBarStyle: "default" },

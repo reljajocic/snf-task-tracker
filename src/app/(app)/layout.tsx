@@ -16,7 +16,7 @@ export default async function AppLayout({ children, modal }: LayoutProps<"/">) {
   const [profile, cookieStore, lookups, invoiceAccess] = await Promise.all([requireProfile(), cookies(), getLookups(), getInvoiceAccess()]);
 
   return (
-    <div className="snf-canvas snf-app flex min-h-dvh text-ink">
+    <div className="snf-canvas snf-app flex min-h-svh text-ink">
       <Sidebar profile={profile} initialCollapsed={cookieStore.get(SIDEBAR_COOKIE)?.value === "collapsed"} invoices={invoiceAccess.any} />
       {/* Others' changes show up on their own (every minute, and when you come back to the tab). */}
       <AutoRefresh seconds={60} />

@@ -288,7 +288,7 @@ export function ShootSheet({
                       <div className="flex flex-col gap-1">
                         {/* The whole note with "Whole scripts", the start of a long one with "Just the start" (▾ for the rest). */}
                         <TextCell value={v.note ?? ""} disabled={!editable} empty={editable ? t("addNote") : null} onSave={(x) => save(v.id, { note: x })} render={(val) => (
-                            <div className={scriptFull(v.id) ? "" : "max-h-[120px] overflow-hidden [mask-image:linear-gradient(to_bottom,black_65%,transparent)]"}>
+                            <div className={scriptFull(v.id) ? "" : "snf-fade-bottom max-h-[120px] overflow-hidden"}>
                               <Linkified text={val} />
                             </div>
                           )} />

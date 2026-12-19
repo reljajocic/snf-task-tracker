@@ -1,3 +1,4 @@
+import { LateTag } from "@/components/tasks/item-bits";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { PageHeader } from "@/components/shell/PageHeader";
@@ -114,7 +115,10 @@ export default async function ClientsPage({ searchParams }: PageProps<"/clients"
             <div className="flex min-w-0 flex-col gap-[5px]">
               <span className="truncate text-[14px] font-medium leading-snug">{next?.title ?? "—"}</span>
               {next?.due_date && (
-                <span className={`text-[13px] font-medium leading-none ${taskOverdue(next, today) ? "text-red-ink" : "text-ink2"}`}>{formatDate(next.due_date)}</span>
+                <span className={`flex items-center gap-2 text-[13px] font-medium leading-none ${taskOverdue(next, today) ? "text-red-ink" : "text-ink2"}`}>
+                  {formatDate(next.due_date)}
+                  {taskOverdue(next, today) && <LateTag />}
+                </span>
               )}
             </div>
             <span className="hidden text-[14px] text-ink2 xl:block">{c.since ? `${c.since.slice(5, 7)}.${c.since.slice(0, 4)}` : "—"}</span>

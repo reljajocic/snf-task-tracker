@@ -40,7 +40,7 @@ export function TaskPhoneBar({ filters }: { filters?: ReactNode }) {
         href={href({ new: "1", task: null })}
         scroll={false}
         aria-label={t("common.newTask")}
-        className="ml-auto grid size-9 flex-none place-items-center rounded-full bg-accent text-[22px] font-light leading-none text-charcoal"
+        className="ml-auto grid size-9 flex-none place-items-center rounded-full bg-accent text-[22px] leading-none text-charcoal"
       >
         +
       </Link>

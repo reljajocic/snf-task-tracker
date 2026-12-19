@@ -862,7 +862,8 @@
     "factOnCamera": "On camera",
     "factShoot": "Shoot day",
     "close": "Close",
-    "versionN": "Version {n}"
+    "versionN": "Version {n}",
+    "metaDescription": "Your videos, posting schedule and shoots with Slate n' Frame."
   },
   "shootSheet": {
     "addNote": "+ Note",
@@ -948,7 +949,8 @@
     "matching": "{count, plural, one {# post} other {# posts}}",
     "postedOn": "Posted {date}",
     "sortNewestPosted": "Newest post first",
-    "sortOldestPosted": "Oldest post first"
+    "sortOldestPosted": "Oldest post first",
+    "shootPassed": "day passed"
   },
   "taskViews": {
     "board": "Board",
@@ -981,7 +983,9 @@
     "yourCallNoTime": "Your call time isn't set yet",
     "yourVideos": "{count, plural, one {You're in # video} other {You're in # videos}}",
     "viewTitle": "The shoot day",
-    "viewLead": "The videos for this day, their times and who's in them."
+    "viewLead": "The videos for this day, their times and who's in them.",
+    "metaTitle": "Shoot day sign-up",
+    "metaDescription": "Pick the videos you'll be in."
   },
   "avatar": {
     "add": "Add photo",
@@ -1377,6 +1381,7 @@
     "posting": "Posting",
     "droppedOn": "Dropped on {date}, won't be published",
     "publishedOn": "Published on {date}",
-    "notSaved": "Not saved. Try again."
+    "notSaved": "Not saved. Try again.",
+    "late": "Late"
   }
 }

@@ -61,7 +61,7 @@ export function ClientContact({ client, canManage, title }: { client: ContactCli
           {shown.length > 0 ? (
             <dl className="flex flex-col rounded-lg border border-line bg-surf px-4 py-1.5">
               {shown.map(([k, v], i) => (
-                <div key={`${k}-${i}`} className="flex justify-between gap-4 border-b border-line py-3 text-[14px] last:border-b-0">
+                <div key={`${k}-${i}`} className="flex justify-between gap-4 py-2.5 text-[14px]">
                   <dt className="text-ink3">{k}</dt>
                   <dd className="min-w-0 truncate text-right text-ink">{v}</dd>
                 </div>

@@ -110,7 +110,7 @@ export function ScriptApprovals({
             <div key={v.id} className="flex flex-col border-t border-line first:border-t-0">
               <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-4 py-3.5 md:grid-cols-[60px_minmax(0,1fr)_160px_110px_auto]">
                 <span className="hidden text-[14px] font-semibold md:block">{v.time ?? ""}</span>
-                <button type="button" onClick={() => setOpen(isOpen ? null : v.id)} className="flex min-w-0 cursor-pointer flex-col gap-1 text-left">
+                <button type="button" onClick={() => setOpen(isOpen ? null : v.id)} className="flex min-w-0 cursor-pointer flex-col gap-1 whitespace-normal text-left">
                   <span className="text-[15px] font-medium leading-snug">{v.title}</span>
                   <span className="truncate text-[13px] text-ink3">
                     {v.time && <span className="mr-3 md:hidden">{v.time}</span>}
@@ -137,7 +137,7 @@ export function ScriptApprovals({
                         setChangesFor(changesFor === v.id ? null : v.id);
                       }}
                       className={`h-9 cursor-pointer rounded-md border px-3 text-[13px] font-medium disabled:opacity-45 ${
-                        state === "changes" ? "border-[var(--status-waiting)] bg-[rgba(214,169,62,0.18)] text-[var(--waiting-ink)]" : "border-line2 text-ink2"
+                        state === "changes" ? "border-[var(--status-waiting)] bg-[var(--waiting-bg)] text-[var(--waiting-ink)]" : "border-line2 text-ink2"
                       }`}
                     >
                       {t("changes")}

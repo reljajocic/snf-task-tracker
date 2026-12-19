@@ -195,7 +195,7 @@ export function VideoBank({ tab, videos, shoots, today }: { tab: "ideas" | "shoo
                     {v.profile && <span>{v.profile}</span>}
                     {v.on_camera && <span>{v.on_camera}</span>}
                     {v.location && <span>{v.location}</span>}
-                    {m && <span className={tab === "shoot" && v.shoot && v.shoot.date < today ? "text-red-ink" : ""}>{m}</span>}
+                    {m && (tab === "shoot" && v.shoot && v.shoot.date < today ? <span className="text-red-ink">{m}, {t("shootPassed")}</span> : <span>{m}</span>)}
                   </span>
                   {v.script_decision && <ScriptDecisionBadge decision={v.script_decision} />}
                   {tab === "ideas" && pendingReshoot(v) && <ReshootBadge attempt={pendingReshoot(v)!} />}

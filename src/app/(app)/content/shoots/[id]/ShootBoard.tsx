@@ -318,7 +318,7 @@ export function ShootBoard({
         {day.crew.length > 0 && (
           <div className="hidden items-center gap-2.5 lg:flex">
             <span className="text-[14px] font-medium text-ink2">{t("shoots.crew")}</span>
-            <AvatarStack people={day.crew} size={28} ring="var(--bg)" />
+            <AvatarStack people={day.crew} size={28} />
           </div>
         )}
         {/* Phones: everything but the progress goes in "⋯", so the first video is on the first screen. */}
@@ -687,7 +687,7 @@ function useShareLinks(shootId: string, onDone: () => void) {
   return { copy, copied, pending, turnOff };
 }
 
-const menuItem = "flex w-full cursor-pointer flex-col items-start justify-center gap-0.5 max-lg:min-h-11 rounded-sm px-3 py-2.5 text-left hover:bg-hover disabled:opacity-45";
+const menuItem = "flex w-full cursor-pointer whitespace-normal flex-col items-start justify-center gap-0.5 max-lg:min-h-11 rounded-sm px-3 py-2.5 text-left hover:bg-hover disabled:opacity-45";
 
 function ShareOptions({ share, token }: { share: ReturnType<typeof useShareLinks>; token: string | null }) {
   const t = useTranslations("shoots");

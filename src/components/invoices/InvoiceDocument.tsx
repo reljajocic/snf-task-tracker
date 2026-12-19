@@ -67,7 +67,7 @@ export function InvoiceDocument({
 
     <table className="mt-[20mm] w-full table-fixed border-collapse text-left">
       <thead>
-        <tr className="bg-[#e8693b] text-white">
+        <tr className="bg-[#ea693a] text-white">
           {T.cols.map((c) => (
             <th key={c} className={`${cell} h-[17mm] text-[12.5px] font-normal uppercase leading-[1.15]`}>
               {c}

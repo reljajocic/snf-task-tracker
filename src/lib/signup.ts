@@ -1,4 +1,5 @@
 import "server-only";
+import { cache } from "react";
 import { parseLocale, type Locale } from "@/lib/locale";
 import { createAdminClient } from "@/lib/supabase/server";
 import type { ScriptSection } from "@/lib/tasks";
@@ -28,7 +29,8 @@ export type Signup = {
 export const splitNames = (s: string | null) => (s ?? "").split(",").map((x) => x.trim()).filter(Boolean);
 export const joinNames = (names: string[]) => names.join(", ") || null;
 
-export async function getSignup(token: string): Promise<Signup | null> {
+/** One load per request (the page and its share tags both ask). */
+export const getSignup = cache(async (token: string): Promise<Signup | null> => {
   if (!/^[0-9a-f]{32}$/.test(token)) return null;
   const admin = createAdminClient();
   const { data: shoot } = await admin
@@ -62,4 +64,4 @@ export async function getSignup(token: string): Promise<Signup | null> {
       status: v.shot_status === "shot" || v.shot_status === "not_shot" ? v.shot_status : "to_shoot",
     })),
   };
-}
+});

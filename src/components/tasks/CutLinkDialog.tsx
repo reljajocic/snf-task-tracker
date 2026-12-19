@@ -54,7 +54,7 @@ export function CutLinkDialog({
         }}
         className="flex flex-col gap-4"
       >
-        <p className="text-[14px] leading-relaxed text-ink2">{t(review ? "bodyReview" : "bodyPublish", { title })}</p>
+        <p className="hang-quote text-[14px] leading-relaxed text-ink2">{t(review ? "bodyReview" : "bodyPublish", { title })}</p>
         <label className="flex flex-col gap-2">
           <span className="text-[13px] font-medium text-ink3">{t("link")}</span>
           <input autoFocus value={url} onChange={(e) => setUrl(e.target.value)} placeholder="drive.google.com/…" autoComplete="off" className={inputClass} />

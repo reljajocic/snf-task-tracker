@@ -44,6 +44,12 @@ export function ItemWhere({ task, client = true, className = "" }: { task: Task;
   );
 }
 
+/** "Late" in words next to a late item, so it isn't told by red alone. */
+export function LateTag({ className = "" }: { className?: string }) {
+  const t = useTranslations("item");
+  return <span className={`flex-none whitespace-nowrap text-[12px] font-semibold leading-none text-red-ink ${className}`}>{t("late")}</span>;
+}
+
 const TONE = { late: "text-red-ink", today: "text-rust-ink", normal: "text-ink" } as const;
 
 /** One date with its name over it. `sub` (relative deadline, weekday) sits under the date. */
@@ -76,9 +82,8 @@ export function ItemDates({ task, today, slots = true, className = "" }: { task:
     !video || task.due_date || (task.phase ?? 0) >= 2 ? (
       <DateCell label={t("item.deadline")} date={task.due_date} sub={due ? dueText(due) : null} tone={tone} className={cell} />
     ) : null;
-  // A posting date that passed while the video isn't out: red, like a missed deadline.
-  const missed = !!task.publish_date && task.publish_date < today && !task.dropped_at && (task.phase ?? 0) < 5;
-  const posting = video ? <DateCell label={t("item.posting")} date={task.publish_date} sub={day(task.publish_date)} tone={missed ? "late" : "normal"} className={cell} /> : null;
+  // The posting date is plain: a post that went out late isn't flagged (owner's choice).
+  const posting = video ? <DateCell label={t("item.posting")} date={task.publish_date} sub={day(task.publish_date)} className={cell} /> : null;
   const empty = <span className={cell} />;
   if (!slots) {
     const shown = [shoot, deadline, posting].filter(Boolean);

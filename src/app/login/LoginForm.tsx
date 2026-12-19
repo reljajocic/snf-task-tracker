@@ -73,7 +73,7 @@ export function LoginForm({ initialError }: { initialError: "linkExpired" | "ina
             placeholder={t("emailPlaceholder")}
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            className="h-14 rounded-md border border-offwhite/36 bg-offwhite/6 px-4 text-[18px] text-offwhite outline-none placeholder:text-offwhite/40 focus:border-accent lg:h-[52px] lg:rounded-none lg:border-0 lg:border-b-2 lg:border-offwhite/36 lg:focus:border-accent lg:bg-transparent lg:px-0 lg:text-[18px] lg:focus-visible:shadow-none"
+            className="h-14 rounded-md border border-offwhite/36 bg-offwhite/6 px-4 text-[18px] text-offwhite outline-none placeholder:text-offwhite/40 focus:border-accent lg:h-[52px] lg:rounded-none lg:border-0 lg:border-b-2 lg:border-offwhite/36 lg:focus:border-accent lg:bg-transparent lg:px-0 lg:text-[18px]"
           />
         </label>
 

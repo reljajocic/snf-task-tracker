@@ -46,7 +46,7 @@ export function ScriptFields({
               setTyping(null);
               onBlur?.();
             }}
-            className="h-8 min-w-0 rounded-xs border-0 bg-transparent text-[13px] font-semibold text-ink3 outline-none placeholder:font-medium placeholder:text-ink3 focus-visible:shadow-none sm:h-[23px]"
+            className="h-8 min-w-0 rounded-xs border-0 bg-transparent text-[13px] font-semibold text-ink3 outline-none placeholder:font-medium placeholder:text-ink3 sm:h-[23px]"
           />
           <textarea
             value={s.text}
@@ -55,7 +55,7 @@ export function ScriptFields({
             rows={Math.max(1, s.text.split("\n").length, Math.ceil(s.text.length / 70))}
             onChange={(e) => onChange(i, { text: e.target.value })}
             onBlur={onBlur}
-            className="min-h-11 resize-none sm:min-h-[23px] border-0 bg-transparent p-0 text-[16px] leading-[1.55] text-ink outline-none [field-sizing:content] focus-visible:shadow-none sm:text-[15px]"
+            className="min-h-11 resize-none sm:min-h-[23px] border-0 bg-transparent p-0 text-[16px] leading-[1.55] text-ink outline-none [field-sizing:content] sm:text-[15px]"
           />
           {!disabled && (
             <button

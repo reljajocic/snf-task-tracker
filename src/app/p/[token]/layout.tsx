@@ -10,11 +10,17 @@ import { PortalNav, type PortalTab } from "./PortalNav";
 export async function generateMetadata({ params }: LayoutProps<"/p/[token]">): Promise<Metadata> {
   const { token } = await params;
   const portal = await getPortal(token);
+  const title = portal ? `${portal.clientName} – Slate n' Frame` : "Slate n' Frame";
+  // A link to the portal shared in a chat shows the client's own name, not the team's tool.
+  const description = portal ? (await getTranslations({ locale: portal.locale, namespace: "portal" }))("metaDescription") : undefined;
   return {
     robots: { index: false, follow: false },
+    description,
+    openGraph: { title, description, siteName: "Slate n' Frame" },
+    twitter: { title, description },
     // Installed on a phone, the portal opens as its own app, straight on this client's portal.
     manifest: `/p/${token}/manifest.webmanifest`,
-    title: portal ? `${portal.clientName} – Slate n' Frame` : "Slate n' Frame",
+    title,
     appleWebApp: { capable: true, title: portal?.clientName ?? "Slate n' Frame", statusBarStyle: "black" },
   };
 }
@@ -40,7 +46,7 @@ export default async function PortalLayout({ children, modal, params }: LayoutPr
   ].filter(Boolean) as PortalTab[];
 
   return (
-    <div className="snf-canvas flex min-h-dvh flex-col text-ink">
+    <div className="snf-canvas flex min-h-svh flex-col text-ink">
       <header className="sticky top-0 z-20 flex min-h-16 items-center gap-10 border-b border-line bg-side px-5 pt-[env(safe-area-inset-top)] lg:static lg:h-[72px] lg:bg-transparent lg:px-12">
         <div className="flex min-w-0 items-center gap-3.5">
           <img src="/brand/logo-off-white.png" alt="Slate n' Frame" className="h-5 [filter:var(--logo-filter)] lg:h-6" />

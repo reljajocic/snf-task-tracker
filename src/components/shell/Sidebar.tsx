@@ -43,7 +43,7 @@ export function Sidebar({ profile, initialCollapsed, invoices }: { profile: Prof
 
   return (
     <aside
-      className={`sticky top-0 hidden h-dvh flex-none flex-col gap-7 border-r border-line bg-side pb-5 pt-7 transition-[width] duration-[var(--dur-base)] ease-[var(--ease-standard)] lg:flex ${
+      className={`sticky top-0 hidden h-svh flex-none flex-col gap-7 border-r border-line bg-side pb-5 pt-7 lg:flex ${
         collapsed ? "w-[72px] px-3" : "w-60 px-4"
       }`}
     >

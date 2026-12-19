@@ -47,7 +47,7 @@ export function ClientTeam({ clientId, members, people, canManage, canPickInvoic
           {sorted.map((m) => {
             const invoices = m.role === "manager" && (canPickInvoices || m.seesInvoices);
             return (
-              <li key={m.id} className="flex items-center gap-3 border-b border-line py-2.5 last:border-b-0">
+              <li key={m.id} className="flex items-center gap-3 py-2">
                 <Avatar person={m} size={28} />
                 <span className="flex min-w-0 flex-1 flex-col gap-0.5">
                   <span className="truncate text-[14px] font-medium">{m.full_name}</span>

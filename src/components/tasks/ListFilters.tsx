@@ -80,7 +80,7 @@ export function ListFilters({ people, clients }: { people: Person[]; clients: { 
   const doneToggle = (
     <button type="button" role="switch" aria-checked={showDone} onClick={() => set({ done: showDone ? null : "1" })} className="flex h-[38px] cursor-pointer items-center gap-2.5 whitespace-nowrap px-1 text-[13px] font-medium text-ink2">
       <span className={`relative h-5 w-9 rounded-full transition-colors ${showDone ? "bg-accent" : "bg-line2"}`}>
-        <span className={`absolute top-0.5 size-4 rounded-full bg-offwhite transition-[left] ${showDone ? "left-[18px]" : "left-0.5"}`} />
+        <span className={`absolute top-0.5 size-4 rounded-full bg-offwhite left-0.5 transition-transform ${showDone ? "translate-x-4" : ""}`} />
       </span>
       {t("list.showDone")}
     </button>

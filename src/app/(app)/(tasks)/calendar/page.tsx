@@ -4,7 +4,7 @@ import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { PageHeader } from "@/components/shell/PageHeader";
 import { dueTone } from "@/components/tasks/bits";
-import { ItemWhere, StatusLabel } from "@/components/tasks/item-bits";
+import { ItemWhere, LateTag, StatusLabel } from "@/components/tasks/item-bits";
 import { TaskLink } from "@/components/tasks/links";
 import { TaskCardMobile } from "@/components/tasks/rows";
 import { AvatarStack } from "@/components/ui/Avatar";
@@ -183,6 +183,7 @@ export default async function CalendarPage({ searchParams }: PageProps<"/calenda
                       <TaskLink key={x.id} id={x.id} className={`flex min-w-0 items-center gap-1.5 rounded-sm px-[7px] py-[5px] ${late ? "bg-red-bg" : "bg-surf"} ${done ? "opacity-60" : ""}`}>
                         <span className="size-[7px] flex-none rounded-full" style={{ background: ITEM_STATUS_COLOR[itemStatus(x)] }} />
                         <span className={`truncate text-[12px] font-medium leading-tight ${late ? "text-red-ink" : "text-ink"} ${done ? "line-through" : ""}`}>{x.title}</span>
+                        {late && <LateTag className="ml-auto text-[11px]" />}
                       </TaskLink>
                     );
                   })}
@@ -201,7 +202,7 @@ export default async function CalendarPage({ searchParams }: PageProps<"/calenda
               const list = on(d);
               const isToday = d === today;
               return (
-                <div key={d} className="flex min-h-[calc(100dvh-230px)] flex-col gap-2 rounded-lg bg-chip px-2 py-2.5">
+                <div key={d} className="flex min-h-[calc(100svh-230px)] flex-col gap-2 rounded-lg bg-chip px-2 py-2.5">
                   <div className="flex items-center gap-2 px-1 pb-1">
                     <span className={`whitespace-nowrap rounded-lg px-2 py-[5px] text-[13px] font-semibold leading-none ${isToday ? "bg-accent text-charcoal" : ""}`}>
                       {t("weekday.short", { day: String(weekdayIndex(d)) })} {formatShortDate(d)}
@@ -217,6 +218,7 @@ export default async function CalendarPage({ searchParams }: PageProps<"/calenda
                         {/* The usual order; the column is the deadline, so the card shows no dates. */}
                         <span className="flex flex-col gap-1">
                           <span className={`text-[14px] font-medium leading-snug ${done ? "line-through" : ""}`}>{x.title}</span>
+                          {late && <LateTag />}
                           <ItemWhere task={x} />
                         </span>
                         <div className="flex items-center justify-between gap-2">

@@ -130,14 +130,14 @@ export function ScheduleTable({
           if (!rows.length) return null;
           return (
             <div key={w.from} className="flex flex-col">
-              <div className="flex items-baseline gap-3 px-1 pb-2 pt-[22px] lg:px-4">
+              <div className="flex flex-wrap items-baseline gap-x-3 gap-y-2 px-1 pb-2 pt-[22px] lg:px-4">
                 <span className="display text-[15px] leading-none">{t("schedule.week", { n: w.n })}</span>
                 <span className="whitespace-nowrap text-[13px] font-medium text-ink3">
                   {formatShortDate(w.from)} – {formatDate(w.to)}
                 </span>
                 {w.current && <span className="whitespace-nowrap text-[12px] font-semibold text-accent">{t("schedule.thisWeek")}</span>}
                 {w.shoots?.map((sh) => (
-                  <span key={sh.id} className="self-center">
+                  <span key={sh.id} className="min-w-0 max-w-full self-center">
                     <ShootMarker shoot={sh} label={`${t("shoots.shootDay")} ${formatShortDate(sh.date)}`} />
                   </span>
                 ))}
@@ -170,7 +170,7 @@ export function ScheduleTable({
                             {formatDate(r.date)}
                           </span>
                           <span className="flex min-w-0 flex-col gap-1.5">
-                            <button type="button" aria-expanded={isOpen} onClick={() => setOpen(isOpen ? null : v.id)} className={`cursor-pointer text-left text-[15px] font-medium leading-snug ${stretched}`}>
+                            <button type="button" aria-expanded={isOpen} onClick={() => setOpen(isOpen ? null : v.id)} className={`cursor-pointer whitespace-normal text-left text-[15px] font-medium leading-snug ${stretched}`}>
                               {v.title}
                             </button>
                             <Facts v={v} />
@@ -194,7 +194,7 @@ export function ScheduleTable({
                           </span>
                           <AvatarStack people={v.assignees} size={26} />
                         </div>
-                        <button type="button" aria-expanded={isOpen} onClick={() => setOpen(isOpen ? null : v.id)} className={`cursor-pointer text-left text-[16px] font-medium leading-snug ${stretched}`}>
+                        <button type="button" aria-expanded={isOpen} onClick={() => setOpen(isOpen ? null : v.id)} className={`cursor-pointer whitespace-normal text-left text-[16px] font-medium leading-snug ${stretched}`}>
                           {v.title}
                         </button>
                         <Facts v={v} />

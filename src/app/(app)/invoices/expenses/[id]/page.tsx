@@ -41,7 +41,7 @@ export default async function ExpenseView({ params }: PageProps<"/invoices/expen
 
       <div className={`grid grid-cols-1 items-start gap-6 ${preview ? "xl:grid-cols-[minmax(0,1fr)_minmax(300px,420px)]" : ""}`}>
         {preview && (
-          <iframe src={preview} title={expense.description} className="h-[75vh] w-full rounded-lg border border-line bg-surf" allow="autoplay" />
+          <iframe src={preview} title={expense.description} className="h-[75svh] w-full rounded-lg border border-line bg-surf" allow="autoplay" />
         )}
         <section className="max-w-[560px] rounded-lg border border-line bg-surf px-5 py-3 xl:max-w-none">
           {fact(t("spentOn"), formatDate(expense.spent_on))}

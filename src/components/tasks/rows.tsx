@@ -7,7 +7,7 @@ import { AvatarStack } from "@/components/ui/Avatar";
 import { daysBetween, formatShortDate, type IsoDate } from "@/lib/dates";
 import { taskDue, type Task } from "@/lib/tasks";
 import { PriorityMark, dueTone, useDueText } from "./bits";
-import { ItemDates, ItemWhere } from "./item-bits";
+import { ItemDates, ItemWhere, LateTag } from "./item-bits";
 import { TaskLink } from "./links";
 import { StatusMenu } from "./StatusMenu";
 
@@ -133,7 +133,7 @@ export function TaskCardMobile({ task, today, compact = false }: { task: Task; t
         <span className="relative">
           <StatusMenu task={task} today={today} size="sm" />
         </span>
-        {!compact && <ItemDates task={task} today={today} slots={false} />}
+        {compact ? late && <LateTag /> : <ItemDates task={task} today={today} slots={false} />}
       </div>
     </div>
   );

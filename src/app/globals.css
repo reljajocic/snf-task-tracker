@@ -13,7 +13,7 @@
   --surf2: rgba(244, 243, 237, 0.1);
   --pop: rgba(36, 33, 34, 0.86); /* popovers and menus: glass, still readable over content */
   --glass: rgba(30, 27, 28, 0.72); /* the phone's floating bar */
-  --shadow-glass: 0 12px 32px rgba(0, 0, 0, 0.32);
+  --shadow-glass: 0 12px 32px rgb(13 9 11 / 0.34);
   --glass-active: rgba(244, 243, 237, 0.11); /* the current tab's capsule in the glass bar */
   /* A label over someone else's picture (an embedded post): the same dark pill in both themes. */
   --scrim: rgba(18, 16, 17, 0.82);
@@ -33,6 +33,8 @@
   --rust-bg: rgba(234, 105, 58, 0.16);
   --rust-ink: #f09a78;
   --waiting-ink: #d6a93e; /* amber as text (notes); the dot colour is --status-waiting */
+  --done-bg: rgb(111 174 123 / 0.16); /* --status-done as a quiet fill */
+  --waiting-bg: rgb(214 169 62 / 0.18); /* --status-waiting as a quiet fill */
   --seg: #f4f3ed;
   --seg-ink: #2f2d2e;
   --logo-filter: none;
@@ -44,7 +46,7 @@
   --accent-hover: #ee8560;
   --accent-active: #c6552c;
   --overlay: rgba(12, 11, 12, 0.6);
-  --shadow-overlay: 0 18px 48px rgba(0, 0, 0, 0.45);
+  --shadow-overlay: 0 18px 48px rgb(13 9 11 / 0.48);
   --shadow-focus: 0 0 0 3px rgba(234, 105, 58, 0.35);
 
   /* Semantic colors, identical in both themes */
@@ -80,6 +82,7 @@
   --pop: rgba(255, 255, 255, 0.88);
   --glass: rgba(250, 249, 245, 0.74);
   --shadow-glass: 0 10px 28px rgba(47, 45, 46, 0.12);
+  --shadow-overlay: 0 18px 48px rgb(47 45 46 / 0.2);
   --glass-active: rgba(47, 45, 46, 0.08);
   --glass-edge: rgba(47, 45, 46, 0.1);
   --glass-shine: rgba(255, 255, 255, 0.75);
@@ -150,8 +153,12 @@
   --color-charcoal: #2f2d2e;
   --color-offwhite: #f4f3ed;
   --color-ink-black: #1c1a1b;
+  --poster-top: #3b3839; /* a video's poster without a picture: charcoal fading to ink black */
 }
 
+html {
+  overflow-x: clip;
+}
 html,
 body {
   background: var(--bg);
@@ -160,6 +167,10 @@ body {
 
 body {
   font-family: var(--font-body);
+  /* Nothing on a page ever scrolls sideways (clip, not hidden, so sticky headers keep working). */
+  overflow-x: clip;
+  /* Opening quote marks hang in the margin, so the text's left edge stays straight (Safari; others: .hang-quote). */
+  hanging-punctuation: first allow-end;
   -webkit-font-smoothing: antialiased;
   /* Every digit the same width: counts, times, dates and amounts don't jiggle or misalign in columns. */
   font-variant-numeric: tabular-nums;
@@ -245,7 +256,14 @@ p {
 /* Glass, only for what floats over content (the phone's bar, menus): the content shows through blurred, with a lit top
    edge. Content itself (cards, lists, forms) stays flat. */
 .bg-pop {
-  background-image: linear-gradient(var(--glass-shine), transparent 48px);
+  background-image: linear-gradient(
+    var(--glass-shine),
+    color-mix(in srgb, var(--glass-shine) 74%, rgb(255 255 255 / 0)) 9px,
+    color-mix(in srgb, var(--glass-shine) 38%, rgb(255 255 255 / 0)) 22px,
+    color-mix(in srgb, var(--glass-shine) 13%, rgb(255 255 255 / 0)) 35px,
+    color-mix(in srgb, var(--glass-shine) 3%, rgb(255 255 255 / 0)) 43px,
+    rgb(255 255 255 / 0) 48px
+  );
 }
 .glass {
   background: var(--glass);
@@ -276,6 +294,41 @@ p {
   .bg-pop,
   .glass {
     background: var(--bg);
+  }
+}
+
+/* A paragraph that opens with a quote mark: the mark hangs outside the text (where hanging-punctuation isn't supported). */
+@supports not (hanging-punctuation: first) {
+  .hang-quote {
+    text-indent: -0.42em;
+  }
+}
+
+/* A highlighted word or phrase: the colour reaches a little past the letters on both sides, line by line. */
+.snf-highlight {
+  margin-inline: -0.2em;
+  padding: 0.05em 0.2em;
+  border-radius: var(--radius-xs);
+  background-color: var(--rust-bg);
+  color: inherit;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+/* A text block cut off at the bottom fades out on an eased curve (no hard band where a linear fade ends). */
+.snf-fade-bottom {
+  -webkit-mask-image: linear-gradient(to bottom, #000 65%, rgb(0 0 0 / 0.74) 71.6%, rgb(0 0 0 / 0.38) 79.4%, rgb(0 0 0 / 0.13) 88%, rgb(0 0 0 / 0.03) 94.8%, rgb(0 0 0 / 0));
+  mask-image: linear-gradient(to bottom, #000 65%, rgb(0 0 0 / 0.74) 71.6%, rgb(0 0 0 / 0.38) 79.4%, rgb(0 0 0 / 0.13) 88%, rgb(0 0 0 / 0.03) 94.8%, rgb(0 0 0 / 0));
+}
+
+/* Button labels stay on one line (a button that needs two lines is too long a label). Base layer, so a button that holds
+   a whole card's content (a title, a hint under an option) opts out with whitespace-normal. Rows and cards that act as
+   buttons (role="button") are content, not labels, and wrap as usual. */
+@layer base {
+  button,
+  [role="switch"],
+  summary {
+    white-space: nowrap;
   }
 }
 

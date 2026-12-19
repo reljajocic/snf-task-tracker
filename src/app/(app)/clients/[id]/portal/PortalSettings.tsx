@@ -15,7 +15,7 @@ type PortalPerson = { id: string; label: string; email: string | null; can_appro
 function Switch({ on, onClick, label }: { on: boolean; onClick: () => void; label: string }) {
   return (
     <button type="button" role="switch" aria-checked={on} aria-label={label} onClick={onClick} className={`relative h-6 w-11 flex-none cursor-pointer rounded-full transition-colors ${on ? "bg-accent" : "bg-line2"}`}>
-      <span className={`absolute top-[3px] size-[18px] rounded-full bg-offwhite transition-[left] ${on ? "left-[23px]" : "left-[3px]"}`} />
+      <span className={`absolute top-[3px] size-[18px] rounded-full bg-offwhite left-[3px] transition-transform ${on ? "translate-x-5" : ""}`} />
     </button>
   );
 }

@@ -211,7 +211,7 @@ function PanelBody({
             onChange={(e) => setTitle(e.target.value)}
             onBlur={() => title.trim() && title.trim() !== task.title && save({ title }, { title: title.trim() })}
             onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()}
-            className="focus-visible:shadow-none w-full border-0 border-b border-transparent bg-transparent py-1 text-[24px] font-medium leading-tight text-ink outline-none focus:border-accent"
+            className="w-full border-0 border-b border-transparent bg-transparent py-1 text-[24px] font-medium leading-tight text-ink outline-none focus:border-accent"
           />
           {video && task.dropped_at && (
             <span className="text-[13px] text-ink3">{tw("item.droppedOn", { date: formatDate(task.dropped_at) })}</span>

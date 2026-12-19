@@ -7,7 +7,14 @@ import { formatDate, weekdayIndex } from "@/lib/dates";
 import { getSignup } from "@/lib/signup";
 import { SignupList } from "./SignupList";
 
-export const metadata: Metadata = { robots: { index: false, follow: false } };
+export async function generateMetadata({ params }: PageProps<"/s/[token]">): Promise<Metadata> {
+  const signup = await getSignup((await params).token);
+  if (!signup) return { robots: { index: false, follow: false } };
+  const t = await getTranslations({ locale: signup.locale, namespace: "signup" });
+  // A sign-up link sent to talent shows the client and what it's for, not the team's tool.
+  const title = `${signup.clientName}: ${t("metaTitle")}`;
+  return { robots: { index: false, follow: false }, title, description: t("metaDescription"), openGraph: { title, description: t("metaDescription"), siteName: "Slate n' Frame" }, twitter: { title, description: t("metaDescription") } };
+}
 
 // Talent sign-up for one shoot day: pick the videos you'll be in. No login (the link is the key).
 // ?view=1: the same day for people who only follow it (the client): no sign-up.
@@ -24,7 +31,7 @@ export default async function SignupPage({ params, searchParams }: PageProps<"/s
   ]);
 
   return (
-    <div className="snf-canvas flex min-h-dvh flex-col text-ink">
+    <div className="snf-canvas flex min-h-svh flex-col text-ink">
       <header className="flex h-16 items-center gap-3.5 border-b border-line px-5 lg:h-[72px] lg:px-12">
         <img src="/brand/logo-off-white.png" alt="Slate n' Frame" className="h-5 [filter:var(--logo-filter)] lg:h-6" />
         <span className="text-[16px] text-ink3">×</span>

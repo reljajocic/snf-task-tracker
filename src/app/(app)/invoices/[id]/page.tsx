@@ -65,7 +65,7 @@ export default async function InvoiceView({ params }: PageProps<"/invoices/[id]"
       <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-[auto_minmax(300px,420px)]">
         {/* The document, scaled to fit: 210 mm wide is ~794 px. */}
         <div className="overflow-hidden rounded-lg border border-line bg-[#e9e7e1] p-3 sm:p-5">
-          <InvoiceDocument invoice={invoice} issuer={issuer} buyer={buyer} signature={signature} className="mx-auto shadow-[0_2px_16px_rgba(0,0,0,.12)] [zoom:0.38] sm:[zoom:0.72] lg:[zoom:0.8]" />
+          <InvoiceDocument invoice={invoice} issuer={issuer} buyer={buyer} signature={signature} className="mx-auto shadow-[0_2px_16px_rgb(47_45_46/0.14)] [zoom:0.38] sm:[zoom:0.72] lg:[zoom:0.8]" />
         </div>
 
         <div className="flex flex-col gap-5">

@@ -40,7 +40,7 @@ export function PrintBar({ backHref, fileName }: { backHref: string; fileName: s
 
   return (
     <div className="mx-auto flex max-w-[210mm] flex-wrap items-center justify-between gap-3 px-4 py-4 print:hidden">
-      <a href={backHref} className="text-[14px] font-medium text-[#555] hover:text-black">‹ {t("backToInvoice")}</a>
+      <a href={backHref} className="text-[14px] font-medium text-[#5e5a5c] hover:text-[#1c1a1b]">‹ {t("backToInvoice")}</a>
       <div className="flex items-center gap-2">
         <button type="button" onClick={() => window.print()} className="hidden h-10 cursor-pointer rounded-md border border-[#1c1a1b]/30 px-4 text-[13px] font-semibold uppercase tracking-[0.12em] text-[#1c1a1b] sm:block">
           {t("print")}

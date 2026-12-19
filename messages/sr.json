@@ -862,7 +862,8 @@
     "factOnCamera": "Na kameri",
     "factShoot": "Snimanje",
     "close": "Zatvori",
-    "versionN": "Verzija {n}"
+    "versionN": "Verzija {n}",
+    "metaDescription": "Tvoji videi, raspored objava i snimanja sa Slate n' Frame."
   },
   "shootSheet": {
     "addNote": "+ Napomena",
@@ -948,7 +949,8 @@
     "matching": "{count, plural, one {# objava} few {# objave} other {# objava}}",
     "postedOn": "Objavljeno {date}",
     "sortNewestPosted": "Najnovija objava prva",
-    "sortOldestPosted": "Najstarija objava prva"
+    "sortOldestPosted": "Najstarija objava prva",
+    "shootPassed": "dan je prošao"
   },
   "taskViews": {
     "board": "Tabla",
@@ -981,7 +983,9 @@
     "yourCallNoTime": "Vreme dolaska još nije upisano",
     "yourVideos": "{count, plural, one {Snimaš # video} few {Snimaš # videa} other {Snimaš # videa}}",
     "viewTitle": "Dan snimanja",
-    "viewLead": "Videi za ovaj dan, satnica i ko je u kom videu."
+    "viewLead": "Videi za ovaj dan, satnica i ko je u kom videu.",
+    "metaTitle": "Prijava za snimanje",
+    "metaDescription": "Izaberi videe u kojima ćeš biti."
   },
   "avatar": {
     "add": "Dodaj sliku",
@@ -1377,6 +1381,7 @@
     "posting": "Objava",
     "droppedOn": "Odbačen {date}, neće biti objavljen",
     "publishedOn": "Objavljen {date}",
-    "notSaved": "Nije sačuvano. Pokušaj ponovo."
+    "notSaved": "Nije sačuvano. Pokušaj ponovo.",
+    "late": "Kasni"
   }
 }

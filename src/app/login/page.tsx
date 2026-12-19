@@ -7,7 +7,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
   const { error } = await searchParams;
 
   return (
-    <div className="relative grid min-h-dvh bg-ink-black text-offwhite lg:grid-cols-[1.25fr_1fr]">
+    <div className="relative grid min-h-svh bg-ink-black text-offwhite lg:grid-cols-[1.25fr_1fr]">
       {/* Brand panel (desktop) / backdrop (mobile) */}
       <div className="pointer-events-none absolute inset-0 overflow-hidden lg:pointer-events-auto lg:relative lg:flex lg:flex-col lg:justify-between lg:px-14 lg:py-12">
         <img
@@ -28,7 +28,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
       </div>
 
       {/* Form column */}
-      <div className="relative flex min-h-dvh flex-col lg:items-center lg:justify-center lg:border-l lg:border-[rgba(244,243,237,0.12)] lg:bg-[rgba(244,243,237,0.045)] lg:p-14">
+      <div className="relative flex min-h-svh flex-col lg:items-center lg:justify-center lg:border-l lg:border-[rgba(244,243,237,0.12)] lg:bg-[rgba(244,243,237,0.045)] lg:p-14">
         <div className="px-7 pt-[76px] lg:hidden">
           <img src="/brand/logo-off-white.png" alt="Slate n' Frame" className="h-[30px]" />
         </div>

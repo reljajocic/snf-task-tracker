@@ -169,7 +169,7 @@ export function NotificationSettings({ prefs }: { prefs: Preference[] }) {
             return (
               <button key={channel} type="button" role="switch" aria-checked={on} aria-label={`${t(`events.${event}.title`)}: ${t(channel)}`} onClick={() => toggle(event, channel)}
                 className={`relative h-5 w-9 flex-none cursor-pointer rounded-full transition-colors ${on ? "bg-accent" : "bg-line2"}`}>
-                <span className={`absolute top-0.5 size-4 rounded-full bg-offwhite transition-[left] ${on ? "left-[18px]" : "left-0.5"}`} />
+                <span className={`absolute top-0.5 size-4 rounded-full bg-offwhite left-0.5 transition-transform ${on ? "translate-x-4" : ""}`} />
               </button>
             );
           })}

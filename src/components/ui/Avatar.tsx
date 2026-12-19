@@ -34,15 +34,27 @@ export function Avatar({ person, size = 28 }: { person: Person; size?: number })
   );
 }
 
-export function AvatarStack({ people, size = 28, ring = "var(--surf)" }: { people: Person[]; size?: number; ring?: string }) {
+const OVERLAP = 8;
+const GAP = 2;
+
+/** Overlapping avatars. Each one is cut where the next sits on it (a gap of 2px), so they read apart on any background,
+ *  and a stack that fades (done work) fades as one shape. */
+export function AvatarStack({ people, size = 28 }: { people: Person[]; size?: number; ring?: string }) {
+  const r = size / 2;
+  const cut = `radial-gradient(circle ${r + GAP}px at ${size - OVERLAP + r}px 50%, rgb(0 0 0 / 0) 99%, #000 100%)`;
   return (
-    // Fixed size and aligned to the top: inside a flex row it would otherwise stretch, and the ring with it.
+    // Fixed size and aligned to the top: inside a flex row it would otherwise stretch.
     <span className="inline-flex flex-none items-start self-start">
       {people.map((p, i) => (
         <span
           key={p.initials + i}
           className="flex flex-none rounded-full"
-          style={{ width: size, height: size, marginLeft: i === 0 ? 0 : -8, boxShadow: `0 0 0 2px ${ring}` }}
+          style={{
+            width: size,
+            height: size,
+            marginLeft: i === 0 ? 0 : -OVERLAP,
+            ...(i < people.length - 1 ? { WebkitMaskImage: cut, maskImage: cut } : null),
+          }}
         >
           <Avatar person={p} size={size} />
         </span>

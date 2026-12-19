@@ -119,7 +119,7 @@ export function KanbanBoard({ tasks, today }: { tasks: Task[]; today: IsoDate })
             }}
             onDragLeave={() => setOver((o) => (o === c.status ? null : o))}
             onDrop={drop(c.status)}
-            className={`flex min-h-[calc(100dvh-170px)] flex-col gap-3 rounded-t-lg px-3 pt-3.5 transition-colors ${over === c.status ? "bg-rust-bg" : "bg-chip"}`}
+            className={`flex min-h-[calc(100svh-170px)] flex-col gap-3 rounded-t-lg px-3 pt-3.5 transition-colors ${over === c.status ? "bg-rust-bg" : "bg-chip"}`}
           >
             <div className="flex items-center gap-2.5 px-1 pb-1">
               <span className="size-2.5 rounded-full" style={{ background: STATUS_COLOR[c.status] }} />

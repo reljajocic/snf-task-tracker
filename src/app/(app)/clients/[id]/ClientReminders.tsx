@@ -39,7 +39,7 @@ export function ClientReminders({ clientId, reminders, today }: { clientId: stri
       <h2 className="section-title text-[18px] leading-[1.1] lg:text-[20px]">{t("reminders")}</h2>
       <div className="flex flex-col rounded-lg border border-line bg-surf px-4 py-1.5">
         {reminders.map((r) => (
-          <div key={r.id} className="flex items-center gap-3 border-b border-line py-2.5 last:border-b-0">
+          <div key={r.id} className="flex items-center gap-3 py-2">
             <span className="min-w-0 flex-1 truncate text-[14px] font-medium">{r.title}</span>
             {r.repeat === "monthly" && (
               <span className="rounded-xs border border-line2 px-1.5 py-1 text-[11px] font-semibold uppercase leading-none tracking-[0.08em] text-ink2">{t("monthly")}</span>

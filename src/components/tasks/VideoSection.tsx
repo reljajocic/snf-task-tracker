@@ -203,7 +203,7 @@ function InlineText({
         onChange={(e) => setV(e.target.value)}
         onBlur={() => v.trim() !== (value ?? "") && onSave(v)}
         onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()}
-        className={`min-w-0 flex-1 border-0 bg-transparent text-ink outline-none placeholder:text-ink3 focus-visible:shadow-none ${bare ? "text-[14px]" : "text-[15px] font-medium"}`}
+        className={`min-w-0 flex-1 border-0 bg-transparent text-ink outline-none placeholder:text-ink3 ${bare ? "text-[14px]" : "text-[15px] font-medium"}`}
       />
       {list && (
         <datalist id={id}>

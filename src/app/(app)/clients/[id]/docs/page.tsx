@@ -53,7 +53,7 @@ export default async function ClientDocsPage({ params, searchParams }: PageProps
                   clientId={id}
                   title={t(`starter.${s}.title`)}
                   body={t(`starter.${s}.body`)}
-                  className="flex cursor-pointer flex-col items-start gap-1 rounded-lg border border-line bg-surf px-4 py-3.5 text-left transition-colors hover:border-ink3 disabled:opacity-45"
+                  className="flex cursor-pointer flex-col items-start gap-1 whitespace-normal rounded-lg border border-line bg-surf px-4 py-3.5 text-left transition-colors hover:border-ink3 disabled:opacity-45"
                   label={
                     <>
                       <span className="text-[15px] font-semibold">{t(`starter.${s}.title`)}</span>

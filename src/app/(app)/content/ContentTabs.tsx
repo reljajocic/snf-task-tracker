@@ -45,7 +45,7 @@ export function ContentTabs() {
         {/* Short names, so the three and "+" fit one row. */}
         <Segmented size="sm" nowrap items={CONTENT_NAV.map((item) => ({ key: item.href, label: t(`${item.key}Short`), href: item.href, active: isActive(pathname, item) }))} />
       </div>
-      <Link href={plus.href} scroll={false} aria-label={plus.label} title={plus.label} className="ml-auto grid size-9 flex-none place-items-center rounded-full bg-accent text-[22px] font-light leading-none text-charcoal">
+      <Link href={plus.href} scroll={false} aria-label={plus.label} title={plus.label} className="ml-auto grid size-9 flex-none place-items-center rounded-full bg-accent text-[22px] leading-none text-charcoal">
         +
       </Link>
     </nav>
