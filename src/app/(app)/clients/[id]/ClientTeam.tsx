@@ -4,6 +4,7 @@ import { useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
 import { selectClass } from "@/components/tasks/fields";
 import { Avatar, AvatarStack } from "@/components/ui/Avatar";
+import { ask } from "@/components/ui/Dialog";
 import type { Person } from "@/lib/tasks";
 import { setSeesInvoices } from "../../invoices/actions";
 import { setClientMember } from "../actions";
@@ -52,7 +53,7 @@ export function ClientTeam({ clientId, members, people, canManage, canPickInvoic
                   <span className="truncate text-[14px] font-medium">{m.full_name}</span>
                   {invoices &&
                     (canPickInvoices ? (
-                      <label title={t("invoicesHint")} className="flex cursor-pointer items-center gap-1.5 self-start text-[12px] text-ink2 max-lg:min-h-8">
+                      <label title={t("invoicesHint")} className="flex cursor-pointer items-center gap-1.5 self-start pr-2 text-[12px] text-ink2 max-lg:min-h-11">
                         <input type="checkbox" checked={m.seesInvoices} disabled={pending} onChange={() => toggleInvoices(m)} className="size-3.5 cursor-pointer accent-[var(--accent)]" />
                         {t("seesInvoices")}
                       </label>
@@ -65,8 +66,13 @@ export function ClientTeam({ clientId, members, people, canManage, canPickInvoic
                     value={m.role}
                     disabled={pending}
                     aria-label={t("roleOf", { name: m.full_name })}
-                    onChange={(e) => run(m.id, e.target.value === "remove" ? null : (e.target.value as "manager" | "member"))}
-                    className={`${selectClass} flex-none max-lg:h-11`}
+                    onChange={async (e) => {
+                      const v = e.target.value;
+                      if (v !== "remove") return run(m.id, v as "manager" | "member");
+                      // Taking someone off the client cuts their access, so it asks first.
+                      if (await ask({ title: t("removeFromClient"), body: t("removeConfirm", { name: m.full_name }), confirm: t("remove"), danger: true })) run(m.id, null);
+                    }}
+                    className={`${selectClass} w-[124px] flex-none max-lg:h-11`}
                   >
                     <option value="manager">{t("manager")}</option>
                     <option value="member">{t("member")}</option>
@@ -91,7 +97,7 @@ export function ClientTeam({ clientId, members, people, canManage, canPickInvoic
             onChange={(e) => e.target.value && run(e.target.value, "member")}
             className={`${selectClass} h-10 w-full text-ink2 max-lg:h-11`}
           >
-            <option value="">+ {t("addPerson")}</option>
+            <option value="">{t("addPersonPick")}</option>
             {available.map((p) => (
               <option key={p.id} value={p.id}>{p.full_name}</option>
             ))}

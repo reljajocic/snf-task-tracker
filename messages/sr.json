@@ -231,7 +231,9 @@
     "noVideos": "Nijedan u radu",
     "notPlanned": "Nije zakazano",
     "roleOf": "{name}: uloga",
-    "removeFromClient": "Ukloni sa klijenta"
+    "removeFromClient": "Ukloni sa klijenta",
+    "removeConfirm": "Ukloniti {name} sa ovog klijenta? Gubi pristup njegovom radu.",
+    "addPersonPick": "+ Dodaj osobu"
   },
   "team": {
     "title": "Tim",

@@ -164,7 +164,7 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
         </section>
         <section className="flex flex-col gap-3">
           {sectionTitle(t("home.byClient"))}
-          <div className="flex flex-col rounded-lg border border-line bg-surf px-4 py-1">
+          <div className="flex flex-col overflow-hidden rounded-lg border border-line bg-surf px-4 py-1">
             {clientStats.map((c) => (
               <ClientStatRow key={c.name} id={c.id} className="-mx-4 flex min-h-11 items-center justify-between border-b border-line px-4 py-[13px] text-[15px] font-medium last:border-b-0">
                 <span>{c.name}</span>
@@ -230,7 +230,7 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
             </div>
             <PeopleStats stats={people} />
             {clientStats.length > 0 && (
-              <div className="flex flex-col rounded-lg border border-line bg-surf px-4 py-1.5">
+              <div className="flex flex-col overflow-hidden rounded-lg border border-line bg-surf px-4 py-1.5">
                 {clientStats.map((c) => (
                   <ClientStatRow key={c.name} id={c.id} className="-mx-4 grid grid-cols-[110px_minmax(0,1fr)_24px] items-center gap-3 border-b border-line px-4 py-2.5 last:border-b-0">
                     <span className="truncate text-[14px] font-medium leading-tight">{c.name}</span>

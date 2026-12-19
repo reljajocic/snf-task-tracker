@@ -142,7 +142,7 @@ function ContactEditor({ client, onDone }: { client: ContactClient; onDone: () =
               value={s.platform}
               onChange={(e) => setSocial(i, { platform: e.target.value as SocialPlatform })}
               aria-label={t("clientForm.socialNetwork")}
-              className={`${selectClass} h-[42px] w-[140px] flex-none`}
+              className={`${selectClass} h-[42px] w-[112px] flex-none sm:w-[140px]`}
             >
               {SOCIAL_PLATFORMS.map((p) => <option key={p} value={p}>{SOCIAL_LABEL[p]}</option>)}
             </select>
@@ -195,10 +195,10 @@ function ContactEditor({ client, onDone }: { client: ContactClient; onDone: () =
       </label>
       {error && <p role="alert" className="text-[13px] text-red-ink">{t(`clients.contactError.${error}`)}</p>}
       <div className="flex items-center justify-end gap-2">
-        <button type="button" onClick={onDone} className="flex h-10 cursor-pointer items-center px-3 text-[14px] font-medium text-ink2 hover:text-ink max-lg:h-11">
+        <Button type="button" variant="ghost" size="sm" onClick={onDone} className="max-lg:h-11">
           {t("common.cancel")}
-        </button>
-        <Button type="submit" size="sm" disabled={pending}>
+        </Button>
+        <Button type="submit" size="sm" disabled={pending} className="max-lg:h-11">
           {t("common.save")}
         </Button>
       </div>

@@ -231,7 +231,9 @@
     "noVideos": "None in work",
     "notPlanned": "Not set",
     "roleOf": "{name}: role",
-    "removeFromClient": "Remove from client"
+    "removeFromClient": "Remove from client",
+    "removeConfirm": "Remove {name} from this client? They lose access to its work.",
+    "addPersonPick": "+ Add person"
   },
   "team": {
     "title": "Team",

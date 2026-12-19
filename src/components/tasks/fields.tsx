@@ -120,7 +120,6 @@ export function assignablePeople(lookups: Lookups, clientId: string | null | und
   return lookups.people.filter((p) => client.team.includes(p.id) || keep.includes(p.id));
 }
 
-/** Projects a user may file under for a client (members: only their projects). */
 /** The task's client. Only clients you're on the team of (and the one it already has). */
 export function ClientSelect({
   clients,
@@ -152,7 +151,7 @@ export function ClientSelect({
   if (layout === "grid") {
     return (
       <>
-        <label className="flex flex-col gap-2">
+        <label className="flex flex-col gap-2 sm:col-span-2 sm:max-w-[calc(50%-12px)]">
           <span className="text-[13px] font-medium text-ink3">{t("fields.client")}</span>
           {clientSelect}
         </label>
