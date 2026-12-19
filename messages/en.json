@@ -908,11 +908,12 @@
   "bank": {
     "title": "Content bank",
     "new": "+ New post",
-    "intro": "Every post idea for this client (reels, posts, carousels) until it gets a posting date. Then it goes to the editor as a task. In review shows what's with the client now; Posted and Dropped keep what's done, to look back at.",
+    "intro": "Every post for this client (reels, posts, carousels), from the first idea until it's posted. Scheduled has a posting date; In review is with the client now.",
     "tab": {
       "ready": "Shot, no date",
       "shoot": "On a shoot",
       "ideas": "Ideas",
+      "scheduled": "Scheduled",
       "review": "In review",
       "posted": "Posted",
       "dropped": "Dropped"
@@ -923,7 +924,8 @@
       "ready": "Nothing filmed is waiting for a date.",
       "dropped": "Nothing dropped.",
       "posted": "Nothing posted yet.",
-      "review": "Nothing is with the client for review."
+      "review": "Nothing is with the client for review.",
+      "scheduled": "Nothing has a posting date yet."
     },
     "shootOn": "Shoot {date}",
     "notShotOn": "Not shot {date}",
