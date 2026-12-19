@@ -26,7 +26,7 @@ export type ScheduleWeek = {
   shoots?: ScheduleShoot[];
 };
 
-const GRID = "grid grid-cols-[140px_minmax(0,1fr)_150px_252px_84px] gap-x-4";
+const GRID = "grid grid-cols-[140px_minmax(0,1fr)_150px_272px_84px] gap-x-4";
 
 const stretched = "outline-none after:absolute after:inset-0 after:content-[''] focus-visible:shadow-none focus-visible:after:shadow-[inset_0_0_0_2px_var(--accent)]";
 
@@ -164,7 +164,7 @@ export function ScheduleTable({
                       {/* Desktop row: posting day, then the usual order (title and where it belongs, status, dates,
                           people). The title opens the script under the row; the status changes in place. */}
                       <div className={`@container relative hidden hover:bg-hover lg:block`}>
-                        <div className="grid grid-cols-[120px_minmax(0,1fr)_auto] items-center gap-x-4 gap-y-3 px-4 py-[13px] @[960px]:grid-cols-[140px_minmax(0,1fr)_150px_252px_84px]">
+                        <div className="grid grid-cols-[120px_minmax(0,1fr)_auto] items-center gap-x-4 gap-y-3 px-4 py-[13px] @[960px]:grid-cols-[140px_minmax(0,1fr)_150px_272px_84px]">
                           <span className="flex gap-2 whitespace-nowrap text-[14px] font-medium">
                             <span className="w-[30px] text-ink3">{day(r.date)}</span>
                             {formatDate(r.date)}

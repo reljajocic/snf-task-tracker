@@ -76,24 +76,28 @@ export function ItemDates({ task, today, slots = true, className = "" }: { task:
   const due = taskDue(task, today);
   const tone = dueTone(task, today);
   const day = (d: IsoDate | null) => (d ? t("weekday.short", { day: String(weekdayIndex(d)) }) : null);
-  const cell = "w-[76px] flex-none";
+  // The deadline cell is wide enough for "12 days overdue", so it never runs into the posting date (272px in all,
+  // the date column of the row grids). Cards (no slots) let a cell grow instead; on phones the slots wrap.
+  const cell = slots ? "w-[76px] flex-none" : "min-w-[64px] flex-none";
+  const dueCell = slots ? "w-[96px] flex-none" : cell;
   const shoot = video ? <DateCell label={t("item.shoot")} date={task.shoot?.date ?? null} sub={day(task.shoot?.date ?? null)} className={cell} /> : null;
   const deadline =
     !video || task.due_date || (task.phase ?? 0) >= 2 ? (
-      <DateCell label={t("item.deadline")} date={task.due_date} sub={due ? dueText(due) : null} tone={tone} className={cell} />
+      <DateCell label={t("item.deadline")} date={task.due_date} sub={due ? dueText(due) : null} tone={tone} className={dueCell} />
     ) : null;
   // The posting date is plain: a post that went out late isn't flagged (owner's choice).
   const posting = video ? <DateCell label={t("item.posting")} date={task.publish_date} sub={day(task.publish_date)} className={cell} /> : null;
   const empty = <span className={cell} />;
+  const emptyDue = <span className={dueCell} />;
   if (!slots) {
     const shown = [shoot, deadline, posting].filter(Boolean);
     if (!shown.length) return null;
     return <span className={`flex flex-wrap gap-x-4 gap-y-2 ${className}`}>{shoot}{deadline}{posting}</span>;
   }
   return (
-    <span className={`flex gap-3 ${className}`}>
+    <span className={`flex gap-3 max-lg:flex-wrap ${className}`}>
       {shoot ?? empty}
-      {deadline ?? empty}
+      {deadline ?? emptyDue}
       {posting ?? empty}
     </span>
   );

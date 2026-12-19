@@ -35,11 +35,11 @@ export function Segmented({
   nowrap?: boolean;
 }) {
   // A pill track on glass with the active option as a solid pill inside it.
-  const sz = `rounded-full ${size === "lg" ? "h-11 px-4 text-[15px]" : size === "sm" ? "h-8 px-3 text-[13px]" : "h-9 px-4 text-[14px]"}`;
+  const sz = `rounded-full ${size === "lg" ? "h-11 px-4 text-[15px]" : size === "sm" ? "h-[34px] px-3 text-[13px] max-lg:h-11 max-lg:px-3.5" : "h-9 px-4 text-[14px]"}`;
   // scroll: one row that slides sideways when it doesn't fit (phones), instead of wrapping onto a second line.
   const control = (
     <div
-      className={`glass-chip gap-0.5 rounded-full p-[3px] ${full ? "grid p-1" : `inline-flex ${scroll || nowrap ? "flex-none flex-nowrap" : "max-w-full flex-wrap"}`}`}
+      className={`glass-chip gap-0.5 rounded-full p-[3px] ${size === "sm" ? "max-lg:p-0" : ""} ${full ? "grid p-1" : `inline-flex ${scroll || nowrap ? "flex-none flex-nowrap" : "max-w-full flex-wrap"}`}`}
       style={full ? { gridTemplateColumns: `repeat(${items.length}, minmax(0, 1fr))` } : undefined}
     >
       {items.map((it) => {

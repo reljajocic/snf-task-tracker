@@ -123,7 +123,6 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
             {clientFilter}
           </span>
         )}
-        <PeopleStats stats={people} compact />
         <section className="flex flex-col gap-3">
           <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
             {sectionTitle(t("home.todayLate"))}
@@ -146,6 +145,13 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
               ))
             : empty(t("home.nothingWeek"))}
         </section>
+        <section className="flex flex-col gap-3">
+          <div className="flex items-baseline justify-between">
+            {sectionTitle(t("home.waiting"))}
+            <span className="text-[13px] font-semibold text-ink3">{waiting.length}</span>
+          </div>
+          {waiting.length ? waiting.map((x) => <WaitingCard key={x.id} task={x} today={today} large />) : empty(t("home.nothingWaiting"))}
+        </section>
         {noDeadline.length > 0 && (
           <section className="flex flex-col gap-3">
             <div className="flex items-center gap-2.5">
@@ -155,23 +161,24 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
             {noDeadline.map((x) => <TaskRowMobile key={x.id} task={x} today={today} />)}
           </section>
         )}
+        {/* Who has how much: useful, but not what you open the app for, so it comes after the work. */}
         <section className="flex flex-col gap-3">
           <div className="flex items-baseline justify-between">
-            {sectionTitle(t("home.waiting"))}
-            <span className="text-[13px] font-semibold text-ink3">{waiting.length}</span>
+            {sectionTitle(t("home.open"))}
+            <span className="text-[13px] font-medium text-ink3">{t("home.wholeTeam")}</span>
           </div>
-          {waiting.length ? waiting.map((x) => <WaitingCard key={x.id} task={x} today={today} large />) : empty(t("home.nothingWaiting"))}
-        </section>
-        <section className="flex flex-col gap-3">
-          {sectionTitle(t("home.byClient"))}
-          <div className="flex flex-col overflow-hidden rounded-lg border border-line bg-surf px-4 py-1">
-            {clientStats.map((c) => (
-              <ClientStatRow key={c.name} id={c.id} className="-mx-4 flex min-h-11 items-center justify-between px-4 py-2.5 text-[15px] font-medium">
-                <span>{c.name}</span>
-                <span className="font-semibold">{c.count}</span>
-              </ClientStatRow>
-            ))}
-          </div>
+          <PeopleStats stats={people} compact />
+          {clientStats.length > 0 && <div className="eyebrow pt-2">{t("home.perClient")}</div>}
+          {clientStats.length > 0 && (
+            <div className="flex flex-col overflow-hidden rounded-lg border border-line bg-surf px-4 py-1">
+              {clientStats.map((c) => (
+                <ClientStatRow key={c.name} id={c.id} className="-mx-4 flex min-h-11 items-center justify-between px-4 py-2.5 text-[15px] font-medium">
+                  <span>{c.name}</span>
+                  <span className="font-semibold">{c.count}</span>
+                </ClientStatRow>
+              ))}
+            </div>
+          )}
         </section>
       </div>
 
@@ -225,6 +232,17 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
         <div className="flex flex-col gap-10">
           <section className="flex flex-col gap-3.5">
             <div className="flex items-baseline justify-between">
+              {sectionTitle(t("home.waiting"))}
+              <span className="text-[13px] font-semibold text-ink3">{waiting.length}</span>
+            </div>
+            {waiting.length ? (
+              <div className="flex flex-col gap-2">{waiting.map((x) => <WaitingCard key={x.id} task={x} today={today} />)}</div>
+            ) : (
+              empty(t("home.nothingWaiting"))
+            )}
+          </section>
+          <section className="flex flex-col gap-3.5">
+            <div className="flex items-baseline justify-between">
               {sectionTitle(t("home.open"))}
               <span className="text-[13px] font-medium text-ink3">{t("home.wholeTeam")}</span>
             </div>
@@ -241,17 +259,6 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
                   </ClientStatRow>
                 ))}
               </div>
-            )}
-          </section>
-          <section className="flex flex-col gap-3.5">
-            <div className="flex items-baseline justify-between">
-              {sectionTitle(t("home.waiting"))}
-              <span className="text-[13px] font-semibold text-ink3">{waiting.length}</span>
-            </div>
-            {waiting.length ? (
-              <div className="flex flex-col gap-2">{waiting.map((x) => <WaitingCard key={x.id} task={x} today={today} />)}</div>
-            ) : (
-              empty(t("home.nothingWaiting"))
             )}
           </section>
         </div>
@@ -280,7 +287,7 @@ async function PeopleStats({
           </div>
           <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1.5">
             <span className={`display ${compact ? "text-[30px]" : "text-[40px]"} leading-[0.9]`}>{count}</span>
-            {!compact && <span className="whitespace-nowrap text-[13px] text-ink3">{late ? t("lateShort", { count: late }) : t("noLate")}</span>}
+            <span className="whitespace-nowrap text-[13px] text-ink3">{late ? t("lateShort", { count: late }) : t("noLate")}</span>
           </div>
         </div>
       ))}
@@ -289,7 +296,7 @@ async function PeopleStats({
 }
 
 
-/** A client's row in "By client": the whole row leads to the client's page (tasks without a client stay plain). */
+/** A client's row in the open-work-per-client list: the whole row leads to the client's page (tasks without a client stay plain). */
 function ClientStatRow({ id, className, children }: { id: string | null; className: string; children: React.ReactNode }) {
   return id ? (
     <Link href={`/clients/${id}`} className={`${className} hover:bg-hover`}>

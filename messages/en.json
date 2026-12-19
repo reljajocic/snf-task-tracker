@@ -101,7 +101,6 @@
     "dueShort": "Due {date}",
     "noClientShort": "Personal",
     "noLate": "no overdue",
-    "byClient": "By client",
     "weekRange": "{from} – {to}",
     "noDeadline": "No deadline",
     "noDeadlineHint": "Open tasks nobody has set a date for",
@@ -109,7 +108,8 @@
     "clientsHidden": "{count, plural, one {# client hidden} other {# clients hidden}}",
     "clientsHint": "Clients whose work shows here. Hiding one only changes your Home.",
     "clientsHideError": "Couldn't hide {name}. Try again.",
-    "clientsShowError": "Couldn't show {name}. Try again."
+    "clientsShowError": "Couldn't show {name}. Try again.",
+    "perClient": "Per client"
   },
   "kanban": {
     "title": "Kanban",

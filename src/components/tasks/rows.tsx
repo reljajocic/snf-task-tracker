@@ -15,7 +15,7 @@ import { StatusMenu } from "./StatusMenu";
  * Title | status | dates | people. Shared by every desktop list so the same thing sits in the same column. Rows
  * measure their own width: in a narrow column (Home beside its sidebar) status and dates go on a second line.
  */
-export const ROW_GRID = "grid grid-cols-[minmax(0,1fr)_150px_252px_84px] items-center gap-5";
+export const ROW_GRID = "grid grid-cols-[minmax(0,1fr)_150px_272px_84px] items-center gap-5";
 
 // The title's link covers its row or card; its focus ring is drawn on that whole area (and not again on the text).
 const stretched = "outline-none after:absolute after:inset-0 after:rounded-lg after:content-[''] focus-visible:shadow-none focus-visible:after:shadow-[inset_0_0_0_2px_var(--accent)]";
@@ -36,7 +36,7 @@ export function TaskRow({ task, today, inClient = false }: { task: Task; today: 
   const done = task.status === "done";
   return (
     <div className={`@container relative hover:bg-hover ${late ? "bg-red-bg hover:bg-red-bg" : ""}`}>
-      <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-5 gap-y-3 px-[18px] py-3.5 @[720px]:grid-cols-[minmax(0,1fr)_150px_252px_84px]">
+      <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-5 gap-y-3 px-[18px] py-3.5 @[720px]:grid-cols-[minmax(0,1fr)_150px_272px_84px]">
         <div className="flex min-w-0 flex-col gap-1.5">
           <TaskLink id={task.id} className={`line-clamp-2 text-[15px] font-medium leading-snug ${done ? "text-ink2 line-through" : ""} ${stretched}`}>
             {task.title}

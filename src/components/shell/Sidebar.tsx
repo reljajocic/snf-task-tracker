@@ -16,18 +16,22 @@ function NavLink({ item, active, label, collapsed }: { item: NavItem; active: bo
       href={item.href}
       aria-current={active ? "page" : undefined}
       title={collapsed ? label : undefined}
-      className={`relative flex h-11 items-center gap-3 whitespace-nowrap rounded-md text-[15px] font-medium transition-colors duration-[var(--dur-fast)] ${
-        collapsed ? "justify-center px-0" : "px-3"
-      } ${active ? "bg-chip text-ink" : "text-ink2 hover:text-ink"}`}
+      className={`flex h-11 items-center gap-3 whitespace-nowrap rounded-full text-[15px] font-medium transition-colors duration-[var(--dur-fast)] ${
+        collapsed ? "justify-center px-0" : "px-3.5"
+      } ${active ? "glass-chip text-ink" : "menu-item text-ink2 hover:text-ink"}`}
     >
-      <span className={`h-[18px] w-[3px] flex-none rounded-[2px] ${active ? "bg-accent" : "bg-transparent"} ${collapsed ? "absolute left-0" : ""}`} />
-      <span className="flex-none">{NAV_ICONS[item.icon]}</span>
+      {/* The page you're on: a glass pill, its icon in rust. */}
+      <span className={`flex-none ${active ? "text-accent" : ""}`}>{NAV_ICONS[item.icon]}</span>
       {!collapsed && <span className="truncate">{label}</span>}
     </Link>
   );
 }
 
-/** Desktop sidebar: 240px, or a 72px icon rail when collapsed (remembered in a cookie). */
+/**
+ * Desktop sidebar: a floating glass panel inset from the window's edges, like the menus. 240px, or a 72px icon rail
+ * when collapsed (remembered in a cookie). Pages are pills; the one you're on is lit, its icon in rust. You (avatar,
+ * name, sign out) sit at the bottom in a pill of your own.
+ */
 export function Sidebar({ profile, initialCollapsed, invoices }: { profile: Profile; initialCollapsed: boolean; invoices: boolean }) {
   const t = useTranslations();
   const pathname = usePathname();
@@ -43,8 +47,8 @@ export function Sidebar({ profile, initialCollapsed, invoices }: { profile: Prof
 
   return (
     <aside
-      className={`sticky top-0 hidden h-svh flex-none flex-col gap-7 border-r border-line bg-side pb-5 pt-7 lg:flex ${
-        collapsed ? "w-[72px] px-3" : "w-60 px-4"
+      className={`sticky top-3 my-3 ml-3 hidden h-[calc(100svh-24px)] flex-none flex-col gap-7 rounded-[var(--radius-menu)] bg-side pb-3 pt-6 shadow-[inset_0_1px_0_var(--glass-shine),inset_0_0_0_1px_var(--glass-edge),var(--shadow-glass)] lg:flex ${
+        collapsed ? "w-[72px] px-2.5" : "w-60 px-3"
       }`}
     >
       <div className={`flex items-center ${collapsed ? "flex-col gap-4" : "gap-3 px-2.5"}`}>
@@ -64,7 +68,7 @@ export function Sidebar({ profile, initialCollapsed, invoices }: { profile: Prof
           aria-label={toggleLabel}
           title={toggleLabel}
           aria-expanded={!collapsed}
-          className={`grid size-8 flex-none cursor-pointer place-items-center rounded-md text-ink3 hover:bg-hover hover:text-ink ${collapsed ? "" : "ml-auto"}`}
+          className={`menu-item grid size-8 flex-none cursor-pointer place-items-center rounded-full text-ink3 hover:text-ink ${collapsed ? "" : "ml-auto"}`}
         >
           {collapsed ? NAV_ICONS.expand : NAV_ICONS.collapse}
         </button>
@@ -75,32 +79,32 @@ export function Sidebar({ profile, initialCollapsed, invoices }: { profile: Prof
         {(profile.role === "admin" ? [...ADMIN_ONLY_NAV, ...(invoices ? [INVOICES_NAV] : [])] : [...SIDEBAR_NAV, ...(invoices ? [INVOICES_NAV] : [])]).map((item) => (
           <NavLink key={item.href} item={item} active={isActive(pathname, item)} label={t(`nav.${item.key}`)} collapsed={collapsed} />
         ))}
-        {profile.role !== "admin" && (collapsed ? <div className="mx-3 my-3 border-t border-line" /> : <div className="eyebrow px-3 pb-2 pt-5">{t("nav.contentGroup")}</div>)}
+        {profile.role !== "admin" && (collapsed ? <div aria-hidden className="mx-3 my-3 border-t border-line" /> : <div className="eyebrow px-3.5 pb-1.5 pt-5">{t("nav.contentGroup")}</div>)}
         {profile.role !== "admin" &&
           CONTENT_NAV.map((item) => (
             <NavLink key={item.href} item={item} active={isActive(pathname, item)} label={t(`nav.${item.key}`)} collapsed={collapsed} />
           ))}
       </nav>
 
-      <div className="mt-auto flex flex-col gap-3">
+      <div className="mt-auto flex flex-col gap-2">
         <NavLink item={SETTINGS_NAV} active={isActive(pathname, SETTINGS_NAV)} label={t("nav.settings")} collapsed={collapsed} />
-        <div className={`flex items-center gap-2.5 ${collapsed ? "flex-col" : "px-1"}`}>
+        <div className={`flex items-center gap-1 ${collapsed ? "flex-col gap-2" : "glass-chip rounded-full p-1.5 pr-1"}`}>
           <Link
             href="/settings"
             title={t("nav.settings")}
-            className={`flex min-w-0 items-center gap-2.5 rounded-md hover:text-ink ${collapsed ? "" : "flex-1"}`}
+            className={`flex min-w-0 items-center gap-2.5 rounded-full ${collapsed ? "" : "flex-1"}`}
           >
-            <Avatar person={profile} size={28} />
-            {!collapsed && <span className="min-w-0 flex-1 truncate text-[13px] text-ink2">{profile.full_name}</span>}
+            <Avatar person={profile} size={32} />
+            {!collapsed && <span className="min-w-0 flex-1 truncate text-[14px] font-medium text-ink">{profile.full_name}</span>}
           </Link>
           <form action="/auth/signout" method="post">
             <button
               type="submit"
               title={t("common.signOut")}
               aria-label={t("common.signOut")}
-              className="cursor-pointer text-[12px] text-ink3 hover:text-ink"
+              className="menu-item grid size-9 flex-none cursor-pointer place-items-center rounded-full text-ink3 hover:text-ink"
             >
-              {collapsed ? NAV_ICONS.signOut : t("common.signOut")}
+              {NAV_ICONS.signOut}
             </button>
           </form>
         </div>
