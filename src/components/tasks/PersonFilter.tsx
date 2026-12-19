@@ -29,7 +29,7 @@ export function PersonFilter({ people, value, hrefFor }: { people: Person[]; val
 
   const norm = (s: string) => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
   const shown = people.filter((p) => norm(p.full_name).includes(norm(q.trim())));
-  const item = "flex h-10 items-center gap-2.5 rounded-md px-2.5 text-[14px] font-medium hover:bg-hover";
+  const item = "menu-item flex h-10 items-center gap-2.5 px-2.5 text-[14px] font-medium";
 
   return (
     <div ref={ref} className="relative">
@@ -47,7 +47,7 @@ export function PersonFilter({ people, value, hrefFor }: { people: Person[]; val
         <span className="text-ink3">▾</span>
       </button>
       {open && (
-        <div className="absolute right-0 top-[50px] z-30 flex w-[280px] flex-col gap-1 rounded-lg border border-line2 bg-pop p-2 shadow-[var(--shadow-overlay)]">
+        <div className="absolute right-0 top-[50px] z-30 flex w-[280px] flex-col gap-1 menu menu-right bg-pop p-2">
           <input
             autoFocus
             value={q}

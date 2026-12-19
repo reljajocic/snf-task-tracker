@@ -14,7 +14,8 @@
     "ok": "OK",
     "back": "Back",
     "showMore": "More",
-    "showLess": "Less"
+    "showLess": "Less",
+    "close": "Close"
   },
   "theme": {
     "toLight": "Light theme",

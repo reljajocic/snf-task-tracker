@@ -687,7 +687,7 @@ function useShareLinks(shootId: string, onDone: () => void) {
   return { copy, copied, pending, turnOff };
 }
 
-const menuItem = "flex w-full cursor-pointer whitespace-normal flex-col items-start justify-center gap-0.5 max-lg:min-h-11 rounded-sm px-3 py-2.5 text-left hover:bg-hover disabled:opacity-45";
+const menuItem = "flex w-full cursor-pointer whitespace-normal flex-col items-start justify-center gap-0.5 max-lg:min-h-11 menu-item px-3 py-2.5 text-left disabled:opacity-45";
 
 function ShareOptions({ share, token }: { share: ReturnType<typeof useShareLinks>; token: string | null }) {
   const t = useTranslations("shoots");
@@ -702,7 +702,7 @@ function ShareOptions({ share, token }: { share: ReturnType<typeof useShareLinks
       {option("signup")}
       {option("view")}
       {token && (
-        <button type="button" disabled={share.pending} onClick={share.turnOff} className="mt-1 cursor-pointer border-t border-line px-3 pb-1.5 pt-2.5 text-left text-[13px] font-medium text-red-ink">
+        <button type="button" disabled={share.pending} onClick={share.turnOff} className="menu-item mt-1.5 flex min-h-10 cursor-pointer items-center px-3 text-left text-[13px] font-medium text-red-ink max-lg:min-h-11">
           {t("signupOff")}
         </button>
       )}
@@ -739,7 +739,7 @@ function Popover({ open, onClose, children, width = "w-[300px]" }: { open: boole
   return (
     <>
       <button type="button" aria-label={t("close")} tabIndex={-1} onClick={onClose} className="fixed inset-0 z-20 cursor-default" />
-      <div ref={panel} className={`absolute right-0 top-[calc(100%+6px)] z-30 flex ${width} max-w-[calc(100vw-40px)] flex-col gap-0.5 rounded-md border border-line2 bg-pop p-1.5 shadow-[var(--shadow-overlay)]`}>
+      <div ref={panel} className={`absolute right-0 top-[calc(100%+6px)] z-30 flex ${width} max-w-[calc(100vw-40px)] flex-col gap-0.5 menu menu-right bg-pop p-2`}>
         {children}
       </div>
     </>

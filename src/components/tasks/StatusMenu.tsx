@@ -137,7 +137,7 @@ export function StatusMenu({
     });
   };
 
-  const item = "flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-md px-3 text-left text-[14px] font-medium text-ink hover:bg-hover focus-visible:bg-hover sm:min-h-9";
+  const item = "flex min-h-11 w-full cursor-pointer items-center gap-2.5 menu-item px-3 text-left text-[14px] font-medium text-ink focus-visible:bg-[var(--glass-active)] sm:min-h-9";
   // Phones: 44px to tap (it's the one thing in a row that doesn't open the item).
   const sz = size === "sm" ? "h-8 px-2.5 text-[13px] max-lg:h-11 max-lg:px-3" : "h-9 px-3 text-[14px] max-lg:h-11";
 
@@ -203,7 +203,7 @@ export function StatusMenu({
               e.preventDefault();
               items[to]?.focus();
             }}
-            className={`fixed z-[60] flex w-[240px] flex-col gap-0.5 rounded-lg border border-line2 bg-pop p-1.5 shadow-[var(--shadow-overlay)] ${pos.up ? "-translate-y-full" : ""}`}
+            className={`fixed z-[60] flex w-[240px] flex-col gap-0.5 menu bg-pop p-2 ${pos.up ? "menu-up -translate-y-full" : ""}`}
           >
             {options(current, today).map((o) => (
               <button
@@ -217,7 +217,7 @@ export function StatusMenu({
                   e.stopPropagation();
                   pick(o);
                 }}
-                className={`${item} ${o.key === "dropped" ? "mt-1 border-t border-line pt-1 text-ink2" : ""}`}
+                className={`${item} ${o.key === "dropped" ? "mt-2 text-ink2" : ""}`}
               >
                 <span className="size-2 flex-none rounded-full" style={{ background: ITEM_STATUS_COLOR[o.key] }} />
                 <span className="flex-1">{o.key === "dropped" ? t("drop") : label(o.key)}</span>

@@ -64,10 +64,10 @@ export function AssignPicker({ videos, onPick }: { videos: Task[]; onPick: (id: 
           <div
             ref={panel}
             style={anchor ? ({ "--top": `${anchor.top}px`, "--right": `${anchor.right}px` } as React.CSSProperties) : undefined}
-            className={`fixed inset-x-4 bottom-4 z-50 flex max-h-[70svh] flex-col overflow-hidden rounded-lg border border-line2 bg-pop shadow-[var(--shadow-overlay)] sm:inset-x-auto sm:bottom-auto sm:right-[var(--right)] sm:top-[var(--top)] sm:max-h-[460px] sm:w-[420px] ${anchor?.up ? "sm:-translate-y-full" : ""}`}
+            className={`fixed inset-x-4 bottom-4 z-50 flex max-h-[70svh] flex-col overflow-hidden menu bg-pop p-2 sm:inset-x-auto sm:bottom-auto sm:right-[var(--right)] sm:top-[var(--top)] sm:max-h-[460px] sm:w-[420px] ${anchor?.up ? "menu-up sm:-translate-y-full" : "max-sm:origin-bottom"}`}
           >
             {types.length > 1 && (
-              <div className="flex flex-wrap gap-1.5 border-b border-line px-3.5 py-3">
+              <div className="flex flex-wrap gap-1.5 px-1.5 pb-2.5 pt-1.5">
                 <button type="button" onClick={() => setType(null)} className={chip(type === null)}>
                   {t("pickAll")}
                 </button>
@@ -78,7 +78,7 @@ export function AssignPicker({ videos, onPick }: { videos: Task[]; onPick: (id: 
                 ))}
               </div>
             )}
-            <div className="flex flex-col overflow-y-auto">
+            <div className="flex flex-col gap-0.5 overflow-y-auto">
               {shown.map((v) => {
                 const first = v.script.find((s) => s.text.trim());
                 return (
@@ -89,7 +89,7 @@ export function AssignPicker({ videos, onPick }: { videos: Task[]; onPick: (id: 
                       setOpen(false);
                       onPick(v.id);
                     }}
-                    className="flex cursor-pointer flex-col gap-1.5 border-t border-line px-3.5 py-3 text-left first:border-t-0 hover:bg-hover"
+                    className="menu-item flex cursor-pointer flex-col gap-1.5 px-3 py-3 text-left"
                   >
                     <span className="flex items-center gap-2">
                       <PostTags format={v.format} type={v.content_type} formatLabel={tf(v.format)} />

@@ -173,10 +173,10 @@ export function DatePicker({
         <div
           ref={panel}
           style={{ top: pos.top, left: pos.left }}
-          className={`fixed z-[60] flex w-[300px] flex-col gap-2.5 rounded-lg border border-line2 bg-pop p-3.5 shadow-[var(--shadow-overlay)] ${pos.up ? "-translate-y-full" : ""}`}
+          className={`fixed z-[60] flex w-[300px] flex-col gap-3 menu bg-pop p-4 ${pos.up ? "menu-up -translate-y-full" : ""}`}
         >
           <MonthGrid value={value} today={today} onPick={pick} />
-          <div className="flex flex-wrap gap-1.5 border-t border-line pt-2.5">
+          <div className="flex flex-wrap gap-1.5 pt-1">
             {quickDates(today).map((q) => (
               <Pill key={q.key} size="sm" selected={value === q.date} onClick={() => pick(q.date)}>
                 {t(`quick.${q.key}`)}

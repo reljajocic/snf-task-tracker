@@ -70,9 +70,9 @@ export function HomeClientFilter({ clients, hidden }: { clients: { id: string; n
           role="group"
           aria-label={t("clientsAll")}
           onBlur={(e) => !ref.current?.contains(e.relatedTarget as Node | null) && e.relatedTarget && setOpen(false)}
-          className="absolute inset-x-0 top-[calc(100%+6px)] z-40 flex max-h-[min(420px,70svh)] flex-col overflow-y-auto rounded-lg border border-line2 bg-pop p-1.5 shadow-[var(--shadow-overlay)] lg:left-auto lg:right-0 lg:w-64"
+          className="absolute inset-x-0 top-[calc(100%+6px)] z-40 flex max-h-[min(420px,70svh)] flex-col overflow-y-auto menu lg:origin-top-right bg-pop p-2 lg:left-auto lg:right-0 lg:w-64"
         >
-          <p className="px-3 pb-1.5 pt-2 text-[13px] leading-snug text-ink3">{t("clientsHint")}</p>
+          <p className="px-3 pb-2 pt-2 text-[13px] leading-snug text-ink3">{t("clientsHint")}</p>
           {clients.map((c) => {
             const on = !shownHidden.includes(c.id);
             return (
@@ -82,7 +82,7 @@ export function HomeClientFilter({ clients, hidden }: { clients: { id: string; n
                 role="switch"
                 aria-checked={on}
                 onClick={() => toggle(c, on)}
-                className="flex min-h-11 cursor-pointer items-center justify-between gap-3 rounded-md px-3 text-left text-[15px] hover:bg-hover"
+                className="menu-item flex min-h-11 cursor-pointer items-center justify-between gap-3 px-3 text-left text-[15px]"
               >
                 <span className={`truncate ${on ? "text-ink" : "text-ink3"}`}>{c.name}</span>
                 <span aria-hidden className={`relative h-5 w-9 flex-none rounded-full transition-colors ${on ? "bg-accent" : "bg-line2"}`}>
