@@ -7,7 +7,7 @@ import { LOCALES, type Locale } from "@/lib/locale";
 export function PortalLang({ current }: { current: Locale }) {
   const router = useRouter();
   return (
-    <div className="flex flex-none items-center rounded-full border border-line2 p-[3px] text-[12px] font-semibold uppercase tracking-[0.08em]">
+    <div className="flex flex-none items-center glass-chip rounded-full p-[3px] text-[12px] font-semibold uppercase tracking-[0.08em]">
       {LOCALES.map((l) => (
         <button
           key={l}

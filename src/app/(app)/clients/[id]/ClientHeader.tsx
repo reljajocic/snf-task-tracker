@@ -45,7 +45,7 @@ export async function ClientHeader({ client, active, canManage, invoices }: { cl
             </a>
           )}
           {canManage && (
-            <Link href={`${base}/edit`} className={`${quiet} border-l border-line2 pl-4 lg:hidden`}>
+            <Link href={`${base}/edit`} className={`${quiet} border-l border-line pl-4 lg:hidden`}>
               {t("clients.edit")}
             </Link>
           )}

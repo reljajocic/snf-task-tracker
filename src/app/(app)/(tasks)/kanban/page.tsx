@@ -62,7 +62,7 @@ export default async function KanbanPage({ searchParams }: PageProps<"/kanban">)
       <TaskPhoneBar
         filters={
           <details className="static">
-            <summary className={`inline-flex h-9 cursor-pointer list-none items-center rounded-full border px-3.5 text-[13px] font-medium [&::-webkit-details-marker]:hidden ${activeFilters ? "border-ink2 text-ink" : "border-line2 text-ink2"}`}>
+            <summary className={`glass-chip inline-flex h-9 cursor-pointer list-none items-center rounded-full border px-3.5 text-[13px] font-medium [&::-webkit-details-marker]:hidden ${activeFilters ? "border-ink2 text-ink" : "border-line2 text-ink2"}`}>
               {activeFilters ? t("list.filtersN", { count: activeFilters }) : t("list.filters")}
             </summary>
             {/* Drops down under the whole row, over the cards. */}

@@ -34,17 +34,17 @@ export function Segmented({
   /** One row, never shrinking (for a row of several controls that scrolls as a whole). */
   nowrap?: boolean;
 }) {
-  // Inner radius = outer radius − padding, so the active pill sits concentric in its track (7 − 3, 10 − 4).
-  const sz = `${full ? "rounded-sm" : "rounded-sm"} ${size === "lg" ? "h-11 px-4 text-[15px]" : size === "sm" ? "h-8 px-3 text-[13px]" : "h-9 px-4 text-[14px]"}`;
+  // A pill track on glass with the active option as a solid pill inside it.
+  const sz = `rounded-full ${size === "lg" ? "h-11 px-4 text-[15px]" : size === "sm" ? "h-8 px-3 text-[13px]" : "h-9 px-4 text-[14px]"}`;
   // scroll: one row that slides sideways when it doesn't fit (phones), instead of wrapping onto a second line.
   const control = (
     <div
-      className={`gap-0.5 border border-line2 p-[3px] ${full ? "grid rounded-md p-1" : `inline-flex rounded-md ${scroll || nowrap ? "flex-none flex-nowrap" : "max-w-full flex-wrap"}`}`}
+      className={`glass-chip gap-0.5 rounded-full p-[3px] ${full ? "grid p-1" : `inline-flex ${scroll || nowrap ? "flex-none flex-nowrap" : "max-w-full flex-wrap"}`}`}
       style={full ? { gridTemplateColumns: `repeat(${items.length}, minmax(0, 1fr))` } : undefined}
     >
       {items.map((it) => {
         const cls = `flex cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap font-medium transition-colors duration-[var(--dur-fast)] ${sz} ${
-          it.active ? "bg-seg text-seg-ink" : "text-ink2 hover:text-ink"
+          it.active ? "bg-seg text-seg-ink shadow-[var(--shadow-seg)]" : "text-ink2 hover:text-ink"
         }`;
         const body = (
           <>

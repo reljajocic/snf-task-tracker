@@ -154,7 +154,7 @@ export function StatusMenu({
         onKeyDown={(e) => {
           if (!open && (e.key === "ArrowDown" || e.key === "ArrowUp")) toggle(e);
         }}
-        className={`inline-flex max-w-full cursor-pointer items-center gap-2 whitespace-nowrap rounded-full border border-line2 font-medium text-ink hover:border-ink3 disabled:cursor-default disabled:hover:border-line2 ${sz}`}
+        className={`inline-flex max-w-full cursor-pointer items-center gap-2 whitespace-nowrap rounded-full border border-line2 font-medium text-ink disabled:cursor-default ${sz}`}
       >
         <span className="size-2 flex-none rounded-full" style={{ background: ITEM_STATUS_COLOR[s] }} />
         <span className="truncate">{label(s)}</span>

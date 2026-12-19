@@ -258,7 +258,7 @@ export function ShootBoard({
           tapped(`shot-${v.id}`);
           set(v.id, v.shot_status === "shot" ? "to_shoot" : "shot");
         }}
-        className={`flex h-14 cursor-pointer items-center justify-center gap-2 rounded-lg border text-[15px] font-semibold ${
+        className={`flex h-14 cursor-pointer items-center justify-center gap-2 rounded-full border text-[15px] font-semibold ${
           v.shot_status === "shot" ? "border-[var(--status-in-progress)] bg-[var(--status-in-progress)] text-ink-black" : "border-line2 text-ink"
         } ${tap.id === `shot-${v.id}` ? "snf-pop" : ""}`}
       >
@@ -272,7 +272,7 @@ export function ShootBoard({
           tapped(`notshot-${v.id}`);
           set(v.id, v.shot_status === "not_shot" ? "to_shoot" : "not_shot");
         }}
-        className={`h-14 cursor-pointer rounded-lg border text-[15px] font-medium ${
+        className={`h-14 cursor-pointer rounded-full border text-[15px] font-medium ${
           v.shot_status === "not_shot" ? "border-[var(--prio-urgent)] bg-red-bg text-red-ink" : "border-line2 text-ink2"
         } ${tap.id === `notshot-${v.id}` ? "snf-pop" : ""}`}
       >

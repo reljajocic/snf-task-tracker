@@ -10,7 +10,7 @@ import { shortNames } from "@/lib/short-names";
 export const LIST_FILTER_KEYS = ["who", "client", "status", "priority", "type"] as const;
 
 const pillSelect =
-  "h-[38px] cursor-pointer appearance-none rounded-full border bg-transparent px-3.5 text-[13px] font-medium outline-none";
+  "glass-chip h-[38px] cursor-pointer appearance-none rounded-full border bg-transparent px-3.5 text-[13px] font-medium outline-none";
 
 /** 5a filter bar (desktop) and the "Filters (N)" sheet with people chips on top (mobile). State lives in the URL. */
 export function ListFilters({ people, clients }: { people: Person[]; clients: { id: string; name: string }[] }) {
@@ -95,7 +95,7 @@ export function ListFilters({ people, clients }: { people: Person[]; clients: { 
 
       <div className="flex flex-col gap-3 px-5 pb-3 lg:hidden">
         <div className="flex items-center justify-between">
-          <button type="button" onClick={() => setSheet((s) => !s)} className={`h-10 cursor-pointer rounded-full border px-4 text-[14px] font-medium ${active ? "border-ink2 text-ink" : "border-line2 text-ink2"}`}>
+          <button type="button" onClick={() => setSheet((s) => !s)} className={`glass-chip h-10 cursor-pointer rounded-full border px-4 text-[14px] font-medium ${active ? "border-ink2 text-ink" : "border-line2 text-ink2"}`}>
             {active ? t("list.filtersN", { count: active }) : t("list.filters")}
           </button>
           {doneToggle}

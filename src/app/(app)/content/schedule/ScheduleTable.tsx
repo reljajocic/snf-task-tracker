@@ -81,7 +81,7 @@ export function ScheduleTable({
     });
 
   const day = (d: IsoDate) => t("weekday.short", { day: String(weekdayIndex(d)) });
-  const pill = "h-9 flex-none cursor-pointer appearance-none rounded-full border bg-transparent px-3 text-[13px] font-medium outline-none";
+  const pill = "glass-chip h-9 flex-none cursor-pointer appearance-none rounded-full border bg-transparent px-3 text-[13px] font-medium outline-none";
   const tone = (active: boolean) => (active ? "border-ink2 text-ink" : "border-line2 text-ink2");
 
   const assignSelect = (date: IsoDate) =>

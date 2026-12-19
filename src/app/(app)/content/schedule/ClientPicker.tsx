@@ -20,7 +20,7 @@ export function ClientPicker({ clients, value, allLabel }: { clients: { id: stri
         router.push(`${pathname}?${next}`);
       }}
       aria-label={t("client")}
-      className="h-9 max-w-[260px] flex-none cursor-pointer appearance-none truncate rounded-full border border-line2 bg-transparent bg-[url(/brand/chevron.svg)] bg-[length:9px] bg-[right_14px_center] bg-no-repeat pl-3.5 pr-9 text-[13px] font-semibold text-ink outline-none hover:border-ink3"
+      className="glass-chip h-9 max-w-[260px] flex-none cursor-pointer appearance-none truncate rounded-full border border-line2 bg-transparent bg-[url(/brand/chevron.svg)] bg-[length:9px] bg-[right_14px_center] bg-no-repeat pl-3.5 pr-9 text-[13px] font-semibold text-ink outline-none hover:border-ink3"
     >
       {allLabel && <option value="all">{allLabel}</option>}
       {clients.map((c) => (

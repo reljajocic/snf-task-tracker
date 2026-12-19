@@ -20,6 +20,9 @@
   --scrim-ink: #f4f3ed;
   --glass-edge: rgba(244, 243, 237, 0.14);
   --glass-shine: rgba(255, 255, 255, 0.09);
+  --chip-edge: rgba(244, 243, 237, 0.14); /* the hairline of light round a glass control */
+  --shadow-seg: 0 1px 4px rgb(13 9 11 / 0.28); /* the active option lifted in a segmented track */
+  --shadow-accent: inset 0 1px 0 rgb(255 255 255 / 0.28), 0 6px 18px rgb(158 64 33 / 0.28); /* rust button: lit top, rust glow */
   --line: rgba(244, 243, 237, 0.09);
   --line2: rgba(244, 243, 237, 0.17);
   --ink: #f4f3ed;
@@ -40,7 +43,6 @@
   --logo-filter: none;
   --field: rgba(244, 243, 237, 0.05); /* text fields: a filled well with a visible edge */
   --field-line: rgba(244, 243, 237, 0.26);
-  --btn-secondary-line: rgba(244, 243, 237, 0.36);
 
   --accent: #ea693a;
   --accent-hover: #ee8560;
@@ -86,6 +88,9 @@
   --glass-active: rgba(47, 45, 46, 0.08);
   --glass-edge: rgba(47, 45, 46, 0.1);
   --glass-shine: rgba(255, 255, 255, 0.75);
+  --chip-edge: rgba(47, 45, 46, 0.18); /* stronger on the light canvas, so controls don't fade into white cards */
+  --shadow-seg: 0 1px 4px rgb(47 45 46 / 0.22);
+  --shadow-accent: inset 0 1px 0 rgb(255 255 255 / 0.3), 0 6px 18px rgb(158 64 33 / 0.2);
   --card-edge: rgba(47, 45, 46, 0.12);
   --line: rgba(47, 45, 46, 0.1);
   --line2: rgba(47, 45, 46, 0.2);
@@ -105,7 +110,6 @@
   --logo-filter: brightness(0.19);
   --field: rgba(255, 255, 255, 0.85);
   --field-line: rgba(47, 45, 46, 0.32);
-  --btn-secondary-line: rgba(47, 45, 46, 0.36);
   --accent-hover: #c6552c;
   --accent-active: #9e4021;
 
@@ -312,6 +316,34 @@ p {
   to { opacity: 1; scale: 1; }
 }
 
+/* Controls on glass, like the menus: chips, filters, pickers, small buttons and the tracks of segmented controls.
+   No outline: a faint fill, a hairline of light and a lit top edge; under the pointer the fill lights up. Every
+   clickable pill drawn with the plain hairline (border-line2) gets it, so one rule keeps them all the same; fields
+   you type in (inputs, text areas, form selects) keep their outline. Selects that act as filters are pills and opt in
+   with glass-chip. A control marked active with a stronger border (border-ink2) keeps that border, without the inner
+   hairline. Specificity 0 (:where), so the focus ring and a control's own active state still win. */
+:where(.glass-chip),
+:where(button, a, summary):where([class~="border-line2"]):where(:not([class*="size-"], [class~="border-dashed"])) {
+  background-color: var(--chip);
+  background-clip: padding-box;
+  box-shadow:
+    inset 0 1px 0 var(--glass-shine),
+    inset 0 0 0 1px var(--chip-edge);
+}
+:where(button, a, summary):where([class~="border-line2"]):where(:not([class*="size-"], [class~="border-dashed"])) {
+  border-color: transparent;
+  border-radius: 9999px;
+}
+:where(.glass-chip):where([class~="border-ink2"], [class~="border-ink3"]) {
+  box-shadow: inset 0 1px 0 var(--glass-shine);
+}
+@media (hover: hover) {
+  :where(button, a, summary, select):where(.glass-chip):where(:not(:disabled)):hover,
+  :where(button, a, summary):where([class~="border-line2"]):where(:not([class*="size-"], [class~="border-dashed"], :disabled)):hover {
+    background-color: var(--glass-active);
+  }
+}
+
 /* The phone's account menu: covers the screen, the page behind it heavily blurred and dimmed. */
 .menu-sheet {
   background: color-mix(in srgb, var(--canvas) 72%, rgb(0 0 0 / 0));
@@ -437,11 +469,11 @@ p {
 /* Text fields read as text fields everywhere: a filled well with a clear edge, rust while typing. Matches every
    bordered field (border-line2 / border-accent, a wrapper around a bare input, a script section) without touching
    the bare inputs that sit inside them. Unlayered on purpose, so it wins over bg-transparent. */
-:is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"], [type="submit"], [type="button"]), textarea, select):is([class~="border-line2"], [class~="border-accent"]),
+:is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"], [type="submit"], [type="button"]), textarea, select:not(.glass-chip)):is([class~="border-line2"], [class~="border-accent"]),
 :is([class~="focus-within:border-accent"], [class~="focus-within:border-line2"]):has(input, textarea) {
   background-color: var(--field);
 }
-:is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"], [type="submit"], [type="button"]), textarea, select)[class~="border-line2"],
+:is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"], [type="submit"], [type="button"]), textarea, select:not(.glass-chip))[class~="border-line2"],
 [class~="focus-within:border-accent"][class~="border-line2"],
 [class~="focus-within:border-line2"]:has(input, textarea) {
   border-color: var(--field-line);
@@ -568,4 +600,9 @@ p {
    phone tab bar isn't needed. */
 [data-in-modal] [data-back-link] {
   display: none;
+}
+
+/* A select that acts as a filter (glass-chip): a glass pill, no outline. */
+select.glass-chip[class~="border-line2"] {
+  border-color: transparent;
 }

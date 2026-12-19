@@ -80,7 +80,7 @@ export default async function ClientDocsPage({ params, searchParams }: PageProps
                   href={`${base}?d=${x.id}`}
                   scroll={false}
                   aria-current={active ? "page" : undefined}
-                  className={`flex flex-col gap-0.5 rounded-md border px-3.5 py-3 transition-colors lg:py-2.5 ${active ? "border-line2 bg-surf" : "border-transparent hover:bg-surf"} max-lg:border-line max-lg:bg-surf`}
+                  className={`flex flex-col gap-0.5 rounded-md border px-3.5 py-3 transition-colors lg:py-2.5 ${active ? "border-transparent bg-surf" : "border-transparent hover:bg-surf"} max-lg:border-line max-lg:bg-surf`}
                 >
                   <span className="truncate text-[15px] font-semibold lg:text-[14px]">{x.title}</span>
                   {docSnippet(x.body) && <span className="truncate text-[13px] text-ink3">{docSnippet(x.body, 60)}</span>}

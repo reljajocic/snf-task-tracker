@@ -82,7 +82,7 @@ export function VideoBank({ tab, videos, shoots, today }: { tab: "ideas" | "shoo
     );
   const activeFilters = [needle, type, location, profile, shootFilter !== "all", sort !== "newest"].filter(Boolean).length;
   // Phones: the two selects share a row under the search field (they used to take a row each).
-  const selectCls = "h-9 min-w-0 flex-1 cursor-pointer appearance-none rounded-full border border-line2 bg-transparent px-3.5 text-[13px] font-medium text-ink2 outline-none hover:text-ink sm:flex-none";
+  const selectCls = "glass-chip h-9 min-w-0 flex-1 cursor-pointer appearance-none rounded-full border border-line2 bg-transparent px-3.5 text-[13px] font-medium text-ink2 outline-none hover:text-ink sm:flex-none";
   const chip = (active: boolean) =>
     `h-8 flex-none cursor-pointer whitespace-nowrap rounded-full border px-3 text-[13px] font-semibold tracking-[0.08em] ${active ? "border-seg bg-seg text-seg-ink" : "border-line2 text-ink2 hover:text-ink"}`;
   const action = "h-8 cursor-pointer whitespace-nowrap rounded-md border border-line2 bg-transparent px-2.5 text-[13px] font-medium text-ink2 hover:border-ink3 hover:text-ink disabled:opacity-50";
@@ -114,7 +114,7 @@ export function VideoBank({ tab, videos, shoots, today }: { tab: "ideas" | "shoo
         />
       )}
       <div className="flex items-center gap-3 sm:hidden">
-        <button type="button" onClick={() => setFiltersOpen((o) => !o)} className={`h-10 cursor-pointer rounded-full border px-4 text-[14px] font-medium ${activeFilters ? "border-ink2 text-ink" : "border-line2 text-ink2"}`}>
+        <button type="button" onClick={() => setFiltersOpen((o) => !o)} className={`glass-chip h-10 cursor-pointer rounded-full border px-4 text-[14px] font-medium ${activeFilters ? "border-ink2 text-ink" : "border-line2 text-ink2"}`}>
           {activeFilters ? tAll("list.filtersN", { count: activeFilters }) : tAll("list.filters")}
         </button>
         {activeFilters > 0 && <span className="text-[13px] text-ink3">{t("matching", { count: shown.length })}</span>}

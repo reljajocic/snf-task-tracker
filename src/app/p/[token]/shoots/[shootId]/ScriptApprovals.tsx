@@ -136,7 +136,7 @@ export function ScriptApprovals({
                         setOpen(v.id);
                         setChangesFor(changesFor === v.id ? null : v.id);
                       }}
-                      className={`h-9 cursor-pointer rounded-md border px-3 text-[13px] font-medium disabled:opacity-45 ${
+                      className={`h-9 cursor-pointer rounded-full border px-3 text-[13px] font-medium disabled:opacity-45 ${
                         state === "changes" ? "border-[var(--status-waiting)] bg-[var(--waiting-bg)] text-[var(--waiting-ink)]" : "border-line2 text-ink2"
                       }`}
                     >
@@ -150,7 +150,7 @@ export function ScriptApprovals({
                         setJustApproved(v.id);
                         run(() => decideScript(token, v.id, "approved", name, ""));
                       }}
-                      className={`flex h-9 cursor-pointer items-center gap-1.5 rounded-md border px-3 text-[13px] font-semibold disabled:cursor-default ${
+                      className={`flex h-9 cursor-pointer items-center gap-1.5 rounded-full border px-3 text-[13px] font-semibold disabled:cursor-default ${
                         state === "approved" ? "border-[var(--status-done)] bg-[var(--status-done)] text-ink-black" : "border-line2 text-ink disabled:opacity-45"
                       } ${state === "approved" && justApproved === v.id ? "snf-pop" : ""}`}
                     >

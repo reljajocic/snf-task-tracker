@@ -293,7 +293,7 @@ export function InvoiceForm({
                 {o.label}
               </button>
             ))}
-            <div className="ml-auto flex h-9 rounded-full border border-line2 p-0.5" role="group" aria-label={t("splitUnit")}>
+            <div className="ml-auto flex h-9 glass-chip rounded-full p-0.5" role="group" aria-label={t("splitUnit")}>
               {(["rsd", "pct"] as const).map((u) => (
                 <button
                   key={u}

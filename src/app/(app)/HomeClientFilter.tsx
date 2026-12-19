@@ -56,7 +56,7 @@ export function HomeClientFilter({ clients, hidden }: { clients: { id: string; n
         aria-expanded={open}
         aria-controls={panelId}
         onClick={() => setOpen((o) => !o)}
-        className={`flex h-10 cursor-pointer items-center gap-2 whitespace-nowrap rounded-md border px-3.5 text-[13px] font-medium max-lg:h-11 ${
+        className={`glass-chip flex h-10 cursor-pointer items-center gap-2 whitespace-nowrap rounded-full border px-3.5 text-[13px] font-medium max-lg:h-11 ${
           n ? "border-ink3 text-ink" : "border-line2 text-ink2 hover:border-ink3 hover:text-ink"
         }`}
       >
