@@ -49,7 +49,7 @@ export default async function ExpenseView({ params }: PageProps<"/invoices/expen
           {fact(t("receivedNo"), expense.invoice_no)}
           {expense.invoice_no &&
             fact(t("paidOn"), expense.paid_on ? formatDate(expense.paid_on) : <span className="text-red-ink">{t("receivedUnpaid")}</span>)}
-          {fact(t("forClient"), client?.name)}
+          {fact(t("forClient"), client && <Link href={`/clients/${client.id}`} className="hover:underline">{client.name}</Link>)}
           {fact(t("paidBy"), payer ? t("onlyFor", { name: payer.full_name }) : t("splitBetween"))}
           {fact(t("fromSubscription"), subscription && <Link href={`/invoices/expenses/subscriptions/${subscription.id}`} className="hover:underline">{subscription.name}</Link>)}
           {fact(

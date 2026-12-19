@@ -5,7 +5,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireProfile } from "@/lib/auth";
 import { REMINDER_REPEATS } from "@/lib/reminders";
-import { parseSocials } from "@/lib/socials";
+import { parseSocials, type Social } from "@/lib/socials";
 import { createClient } from "@/lib/supabase/server";
 
 // RLS enforces who may do what (admins create clients and staff them, managers edit their
@@ -14,7 +14,6 @@ import { createClient } from "@/lib/supabase/server";
 export type FormState = { error: string | null } | null;
 
 const CLIENT_STATUSES = ["active", "prospect", "paused", "finished"] as const;
-const PROJECT_STATUSES = ["active", "on_hold", "completed", "archived"] as const;
 
 const list = (v: FormDataEntryValue | null) =>
   String(v ?? "")
@@ -64,10 +63,6 @@ export async function saveClient(_prev: FormState, form: FormData): Promise<Form
         return [];
       }
     })(),
-    posting_days: form
-      .getAll("posting_days")
-      .map(Number)
-      .filter((d) => Number.isInteger(d) && d >= 0 && d <= 6),
   };
   if (!fields.name) return { error: "Name is required." };
 
@@ -86,6 +81,33 @@ export async function saveClient(_prev: FormState, form: FormData): Promise<Form
   }
   revalidatePath("/", "layout");
   redirect(`/clients/${clientId}`);
+}
+
+/** Contact details and notes, edited in place on the client page. Managers only (RLS). */
+export async function updateClientContact(
+  clientId: string,
+  input: { email: string; city: string; locations: string; drive_url: string; notes: string; socials: Social[] },
+): Promise<{ error: "badEmail" | "notAllowed" | "saveFailed" | null }> {
+  await requireProfile();
+  const email = input.email.trim();
+  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { error: "badEmail" };
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("clients")
+    .update({
+      email: email || null,
+      city: input.city.trim() || null,
+      locations: list(input.locations),
+      drive_url: input.drive_url.trim() || null,
+      notes: input.notes.trim() || null,
+      socials: parseSocials(input.socials),
+    })
+    .eq("id", clientId)
+    .select("id");
+  if (error) return { error: "saveFailed" };
+  if (!data?.length) return { error: "notAllowed" };
+  revalidatePath(`/clients/${clientId}`);
+  return { error: null };
 }
 
 /** Admins and the client's managers (RLS decides). */
@@ -113,60 +135,7 @@ export async function setClientMember(clientId: string, userId: string, role: "m
   return { error: null };
 }
 
-export async function saveProject(_prev: FormState, form: FormData): Promise<FormState> {
-  await requireProfile();
-  const id = text(form.get("id"));
-  const clientId = text(form.get("client_id"));
-  if (!clientId) return { error: "Missing client." };
-  const fields = {
-    client_id: clientId,
-    name: text(form.get("name")),
-    status: oneOf(form.get("status"), PROJECT_STATUSES, "active"),
-    description: text(form.get("description")),
-    starts_on: date(form.get("starts_on")),
-    ends_on: date(form.get("ends_on")),
-    drive_url: text(form.get("drive_url")),
-  };
-  if (!fields.name) return { error: "Name is required." };
-  const members = form.getAll("members").map(String);
 
-  const supabase = await createClient();
-  let projectId = id;
-  if (id) {
-    const { data, error } = await supabase.from("projects").update(fields).eq("id", id).select("id");
-    if (error) return { error: error.message };
-    if (!data?.length) return { error: "You can't edit this project." };
-  } else {
-    const { data, error } = await supabase.from("projects").insert(fields).select("id").single();
-    if (error) return { error: error.message };
-    projectId = data.id;
-  }
-
-  // Sync project members.
-  const { data: current } = await supabase.from("project_members").select("user_id").eq("project_id", projectId);
-  const have = new Set((current ?? []).map((r) => r.user_id));
-  const add = members.filter((u) => !have.has(u));
-  const remove = [...have].filter((u) => !members.includes(u));
-  if (add.length) {
-    const { error } = await supabase.from("project_members").insert(add.map((user_id) => ({ project_id: projectId, user_id })));
-    if (error) return { error: error.message };
-  }
-  if (remove.length) {
-    const { error } = await supabase.from("project_members").delete().eq("project_id", projectId).in("user_id", remove);
-    if (error) return { error: error.message };
-  }
-  revalidatePath("/", "layout");
-  redirect(`/clients/${clientId}`);
-}
-
-export async function deleteProject(id: string, clientId: string) {
-  await requireProfile();
-  const supabase = await createClient();
-  const { error } = await supabase.from("projects").delete().eq("id", id);
-  if (error) return { error: error.message };
-  revalidatePath("/", "layout");
-  redirect(`/clients/${clientId}`);
-}
 
 /** Adds a content-type tag to a client's own list (from the new-video form). Managers only (RLS). */
 export async function addClientContentType(clientId: string, tag: string) {

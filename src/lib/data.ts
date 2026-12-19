@@ -28,7 +28,7 @@ export type ClientOption = {
   id: string;
   name: string;
   status: string;
-  /** Admin, or manager of this client: may file tasks without a project, create projects. */
+  /** Admin, or manager of this client. */
   canManage: boolean;
   /** On the client's team (any role) or admin: may create and edit all of the client's work. */
   isTeam: boolean;
@@ -37,21 +37,19 @@ export type ClientOption = {
   locations: string[];
   /** Social profiles with their own posting schedule (empty: just one). */
   profiles: string[];
-  postingDays: number[];
   /** Who is on the client's team (user ids): the people work can be assigned to. */
   team: string[];
-  projects: { id: string; name: string; isMember: boolean }[];
 };
 
 export type Lookups = { me: { id: string; isAdmin: boolean }; people: Person[]; clients: ClientOption[] };
 
-/** Options for task forms: people to assign, clients and projects the user can file under. */
+/** Options for task forms: people to assign and clients the user can file under. */
 export const getLookups = cache(async (): Promise<Lookups> => {
   // Everything in one parallel batch: the profile query runs alongside the rest.
   const userId = await requireUserId();
   const supabase = await createClient();
 
-  const [profile, people, clients, projects, memberships, projectMemberships, teams] = await Promise.all([
+  const [profile, people, clients, memberships, teams] = await Promise.all([
     requireProfile(),
     // The admin account oversees everything but never does the work: it's left out of every
     // people picker (assignees, crew, editors, teams, filters). The Team page lists it separately.
@@ -62,10 +60,8 @@ export const getLookups = cache(async (): Promise<Lookups> => {
       .neq("role", "admin")
       .order("full_name")
       .returns<Person[]>(),
-    supabase.from("clients").select("id, name, status, content_types, locations, profiles, posting_days, default_editor_id").order("name"),
-    supabase.from("projects").select("id, name, client_id, status").neq("status", "archived").order("name"),
+    supabase.from("clients").select("id, name, status, content_types, locations, profiles, default_editor_id").order("name"),
     supabase.from("client_members").select("client_id, role").eq("user_id", userId),
-    supabase.from("project_members").select("project_id").eq("user_id", userId),
     supabase.from("client_members").select("client_id, user_id"),
   ]);
   const isAdmin = profile.role === "admin";
@@ -74,7 +70,6 @@ export const getLookups = cache(async (): Promise<Lookups> => {
   const managerOf = new Set(
     (memberships.data ?? []).filter((m) => m.role === "manager").map((m) => m.client_id),
   );
-  const memberOf = new Set((projectMemberships.data ?? []).map((m) => m.project_id));
 
   return {
     me: { id: profile.id, isAdmin },
@@ -91,11 +86,7 @@ export const getLookups = cache(async (): Promise<Lookups> => {
         contentTypes: c.content_types ?? [],
         locations: c.locations ?? [],
         profiles: c.profiles ?? [],
-        postingDays: c.posting_days ?? [0, 2, 4],
         team: (teams.data ?? []).filter((m) => m.client_id === c.id).map((m) => m.user_id),
-        projects: (projects.data ?? [])
-          .filter((p) => p.client_id === c.id)
-          .map((p) => ({ id: p.id, name: p.name, isMember: memberOf.has(p.id) })),
       };
     }),
   };

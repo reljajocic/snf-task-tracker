@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { AutoRefresh } from "@/components/AutoRefresh";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
@@ -51,7 +52,11 @@ export default async function ShootPage({ params, searchParams }: PageProps<"/co
       <header className="px-5 pb-5 pt-6 lg:px-10 lg:pt-9">
         <PageTitle
           back={{ href: "/content/shoots", label: t("nav.shoots") }}
-          title={client.name}
+          title={
+            <Link href={`/clients/${client.id}`} className="hover:underline hover:decoration-2 hover:underline-offset-[6px]">
+              {client.name}
+            </Link>
+          }
           sub={
             <>
               <span className="flex flex-wrap items-baseline gap-x-1.5 gap-y-1 text-[16px] leading-snug lg:text-[18px]">

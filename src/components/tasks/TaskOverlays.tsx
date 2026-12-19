@@ -10,7 +10,7 @@ import { TaskPanel } from "./TaskPanel";
 
 /**
  * Mounted once in the app layout. Shows the task panel for ?task=<id> and the new-task
- * form for ?new=1 (optionally prefilled with &client=, &project=, &due=, &status=).
+ * form for ?new=1 (optionally prefilled with &client=, &due=, &status=).
  */
 export function TaskOverlays({ lookups, today }: { lookups: Lookups; today: IsoDate }) {
   const params = useSearchParams();
@@ -40,7 +40,6 @@ export function TaskOverlays({ lookups, today }: { lookups: Lookups; today: IsoD
           onClose={close}
           defaults={{
             client_id: params.get("client"),
-            project_id: params.get("project"),
             due_date: params.get("due"),
             status: STATUSES.includes(status as TaskStatus) ? (status as TaskStatus) : undefined,
             kind: params.get("kind") === "video" ? "video" : undefined,

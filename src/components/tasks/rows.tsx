@@ -24,14 +24,14 @@ const stretched = "outline-none after:absolute after:inset-0 after:rounded-lg af
 function WhereLine({ task, client = true }: { task: Task; client?: boolean }) {
   return (
     <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
-      <ItemWhere task={task} client={client} project={!client} />
+      <ItemWhere task={task} client={client} />
       {task.priority !== "medium" && <PriorityMark priority={task.priority} />}
     </span>
   );
 }
 
 /** Desktop row (design 1a), in a surface list or the task list table. */
-export function TaskRow({ task, today, inClient = false }: { task: Task; today: IsoDate; /** On the client's own page: its name is the title, so the project shows instead. */ inClient?: boolean }) {
+export function TaskRow({ task, today, inClient = false }: { task: Task; today: IsoDate; /** On the client's own page: its name is the title, so it is left out. */ inClient?: boolean }) {
   const late = dueTone(task, today) === "late";
   const done = task.status === "done";
   return (

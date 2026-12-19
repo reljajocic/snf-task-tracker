@@ -3,16 +3,16 @@
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useActionState, useState, useTransition } from "react";
-import { PeoplePicker, inputClass, selectClass } from "@/components/tasks/fields";
+import { inputClass, selectClass } from "@/components/tasks/fields";
 import { Button } from "@/components/ui/Button";
-import { CLIENT_STATUSES, PROJECT_STATUSES } from "@/lib/client-status";
-import type { Client, Project } from "@/lib/clients";
+import { CLIENT_STATUSES } from "@/lib/client-status";
+import type { Client } from "@/lib/clients";
 import type { EditorRule } from "@/lib/editor-rules";
 import { AVATAR_COLORS } from "@/lib/team";
 import { ClientMark } from "@/components/ClientMark";
 import type { Person } from "@/lib/tasks";
 import { SOCIAL_LABEL, SOCIAL_PLATFORMS, type Social, type SocialPlatform } from "@/lib/socials";
-import { deleteClient, deleteProject, saveClient, saveProject, type FormState } from "./actions";
+import { deleteClient, saveClient, type FormState } from "./actions";
 import { ask } from "@/components/ui/Dialog";
 import { PageTitle } from "@/components/shell/PageTitle";
 import { COLOR_WHEEL } from "@/lib/color";
@@ -142,7 +142,6 @@ export function ClientForm({ client, canDelete, people }: { client?: Client; can
         <Field label={t("clientForm.contentTypes")} hint={t("clientForm.contentTypesHint")} wide>
           <input name="content_types" defaultValue={(client?.content_types ?? []).join(", ")} className={inputClass} />
         </Field>
-        <PostingDays initial={client?.posting_days ?? [0, 2, 4]} label={t("clientForm.postingDays")} />
         </FormGroup>
         <FormGroup title={t("clientForm.groupEditing")}>
         <EditorRules initial={client?.editor_rules ?? []} people={people} />
@@ -162,98 +161,6 @@ export function ClientForm({ client, canDelete, people }: { client?: Client; can
   );
 }
 
-export function ProjectForm({ clientId, project, people }: { clientId: string; project?: Project; people: Person[] }) {
-  const t = useTranslations();
-  const [state, action, pending] = useActionState<FormState, FormData>(saveProject, null);
-  const [members, setMembers] = useState<string[]>(project?.members ?? []);
-  const [deleting, startDelete] = useTransition();
-  const back = `/clients/${clientId}`;
-
-  return (
-    <form action={action}>
-      <input type="hidden" name="client_id" value={clientId} />
-      {project && <input type="hidden" name="id" value={project.id} />}
-      {members.map((m) => <input key={m} type="hidden" name="members" value={m} />)}
-      <FormShell
-        title={project ? t("projectForm.editTitle") : t("projectForm.newTitle")}
-        backHref={back}
-        footer={
-          <>
-            {state?.error && <p role="alert" className="mr-auto text-[13px] text-red-ink">{state.error}</p>}
-            {project && (
-              <button
-                type="button"
-                disabled={deleting}
-                onClick={async () =>
-                  (await ask({ title: t("projectForm.deleteConfirm"), confirm: t("projectForm.delete"), danger: true })) &&
-                  startDelete(async () => void (await deleteProject(project.id, clientId)))
-                }
-                className="mr-auto h-10 cursor-pointer px-2 text-[13px] font-medium text-red-ink"
-              >
-                {t("projectForm.delete")}
-              </button>
-            )}
-            <Link href={back} className="flex h-10 items-center px-4 text-[14px] font-medium text-ink2">{t("projectForm.cancel")}</Link>
-            <Button type="submit" size="sm" disabled={pending}>{t("projectForm.save")}</Button>
-          </>
-        }
-      >
-        <Field label={t("projectForm.name")} wide>
-          <input name="name" required defaultValue={project?.name} autoFocus={!project} className={inputClass} />
-        </Field>
-        <Field label={t("projectForm.status")}>
-          <select name="status" defaultValue={project?.status ?? "active"} className={`${selectClass} h-[42px]`}>
-            {PROJECT_STATUSES.map((s) => <option key={s} value={s}>{t(`projectStatus.${s}`)}</option>)}
-          </select>
-        </Field>
-        <Field label={t("projectForm.drive")}>
-          <input name="drive_url" placeholder="drive.google.com/…" defaultValue={project?.drive_url ?? ""} className={inputClass} />
-        </Field>
-        <Field label={t("projectForm.starts")}>
-          <input name="starts_on" type="date" defaultValue={project?.starts_on ?? ""} className={inputClass} />
-        </Field>
-        <Field label={t("projectForm.ends")}>
-          <input name="ends_on" type="date" defaultValue={project?.ends_on ?? ""} className={inputClass} />
-        </Field>
-        <Field label={t("projectForm.description")} wide>
-          <textarea name="description" rows={3} defaultValue={project?.description ?? ""} className="resize-y rounded-md border border-line2 bg-transparent px-3 py-2.5 text-[14px] text-ink outline-none focus:border-accent" />
-        </Field>
-        <div className="flex flex-col gap-2 sm:col-span-2">
-          <span className="text-[13px] font-medium text-ink3">{t("projectForm.members")}</span>
-          <PeoplePicker size="lg" people={people} value={members} onChange={setMembers} />
-          <span className="text-[12px] text-ink3">{t("projectForm.membersHint")}</span>
-        </div>
-      </FormShell>
-    </form>
-  );
-}
-
-function PostingDays({ initial, label }: { initial: number[]; label: string }) {
-  const t = useTranslations("weekday");
-  const [days, setDays] = useState<number[]>(initial);
-  return (
-    <div className="flex flex-col gap-2 sm:col-span-2">
-      <span className="text-[13px] font-medium text-ink3">{label}</span>
-      {days.map((d) => <input key={d} type="hidden" name="posting_days" value={d} />)}
-      <div className="flex flex-wrap gap-1.5">
-        {[0, 1, 2, 3, 4, 5, 6].map((d) => {
-          const on = days.includes(d);
-          return (
-            <button
-              key={d}
-              type="button"
-              aria-pressed={on}
-              onClick={() => setDays(on ? days.filter((x) => x !== d) : [...days, d].sort())}
-              className={`h-[34px] cursor-pointer rounded-full border px-3 text-[13px] font-medium ${on ? "border-seg bg-seg text-seg-ink" : "border-line2 text-ink2"}`}
-            >
-              {t("short", { day: String(d) })}
-            </button>
-          );
-        })}
-      </div>
-    </div>
-  );
-}
 
 /** The client's mark in lists: a preset or custom colour, and initials (generated if empty). */
 function MarkField({ name, initialColor, initialInitials }: { name: string; initialColor: string | null; initialInitials: string }) {

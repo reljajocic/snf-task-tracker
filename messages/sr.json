@@ -181,11 +181,15 @@
     "openTab": "Otvoreni",
     "doneTab": "Završeni",
     "noTasks": "Ovde nema zadataka.",
-    "projects": "Projekti",
-    "newProject": "+ Novi projekat",
-    "noProjects": "Još nema projekata.",
-    "projectCounts": "{open} otvoreno, {done} gotovo",
     "contact": "Kontakt",
+    "editContact": "Izmeni",
+    "addContact": "Dodaj kontakt podatke",
+    "editContactLabel": "Izmeni kontakt podatke",
+    "contactError": {
+      "badEmail": "Email ne izgleda ispravno. Proveri ga i sačuvaj ponovo.",
+      "notAllowed": "Samo menadžeri ovog klijenta mogu da menjaju ove podatke.",
+      "saveFailed": "Čuvanje nije uspelo. Proveri internet i pokušaj ponovo."
+    },
     "email": "Email",
     "instagram": "Instagram",
     "city": "Grad",
@@ -200,8 +204,6 @@
     "noTeam": "Još niko nije dodeljen.",
     "addPerson": "Dodaj osobu",
     "remove": "Ukloni",
-    "makeManager": "Postavi za menadžera",
-    "makeMember": "Postavi za člana",
     "reminders": "Podsetnici",
     "reminderDefault": "Pošalji fakturu",
     "reminderWhat": "Na šta da te podseti",
@@ -213,11 +215,10 @@
     "removeReminder": "Ukloni podsetnik",
     "noReminders": "Nema podsetnika.",
     "remindersHint": "Vidiš ih samo ti. Obaveštenje stiže ujutru tog dana (push se uključuje po uređaju u Podešavanjima).",
-    "teamHint": "Svi ovde vide i menjaju sav rad za ovog klijenta. Menadžeri vode i projekte, portal i podešavanja klijenta.",
+    "teamHint": "Svi ovde vide i menjaju sav rad za ovog klijenta. Menadžeri vode i portal i podešavanja klijenta.",
     "editor": "Stalni editor",
     "invoicesHint": "Da li ovaj menadžer vidi i pravi fakture ovog klijenta (bira partner).",
-    "seesInvoices": "Fakture",
-    "noInvoices": "Bez faktura",
+    "seesInvoices": "Vidi fakture",
     "tabOverview": "Pregled",
     "tabPortal": "Portal",
     "elsewhere": "Ovaj klijent na drugim mestima u aplikaciji",
@@ -228,7 +229,9 @@
     "nextPost": "Objava",
     "videos": "Videi",
     "noVideos": "Nijedan u radu",
-    "notPlanned": "Nije zakazano"
+    "notPlanned": "Nije zakazano",
+    "roleOf": "{name}: uloga",
+    "removeFromClient": "Ukloni sa klijenta"
   },
   "team": {
     "title": "Tim",
@@ -274,8 +277,8 @@
     "other": "Ostalo"
   },
   "task": {
+    "openClient": "Stranica klijenta",
     "noClient": "Lično",
-    "noProject": "Bez projekta",
     "noDue": "Bez roka",
     "waitingFor": "{days, plural, =0 {Čeka od danas} one {Čeka # dan} few {Čeka # dana} other {Čeka # dana}}",
     "dueOn": "Rok {date}",
@@ -286,7 +289,6 @@
       "assignees": "Zaduženi",
       "due": "Rok",
       "client": "Klijent",
-      "project": "Projekat",
       "type": "Tip",
       "estimate": "Procena",
       "drive": "Google Drive",
@@ -326,7 +328,6 @@
     },
     "addPerson": "+ Član tima",
     "notOnTeam": "Nisi u timu klijenta {client}, pa ovo ne može tamo. Izaberi klijenta na kom radiš ili zamoli admina da te doda u {client}.",
-    "pickProject": "Izaberi projekat. Samo menadžeri mogu da prave zadatke bez projekta.",
     "notFound": "Ovaj zadatak ne postoji ili nemaš pristup.",
     "saveFailed": "Nije sačuvano: {message}",
     "subtaskOf": "↳ {title}",
@@ -345,12 +346,6 @@
     "prospect": "Potencijalni",
     "paused": "Pauziran",
     "finished": "Završen"
-  },
-  "projectStatus": {
-    "active": "Aktivan",
-    "on_hold": "Na čekanju",
-    "completed": "Završen",
-    "archived": "Arhiviran"
   },
   "clientForm": {
     "groupAbout": "O klijentu",
@@ -381,7 +376,6 @@
     "nameRequired": "Naziv je obavezan.",
     "contentTypes": "Tipovi sadržaja",
     "contentTypesHint": "Odvojeno zarezom, npr. FUN, INFO, GYM",
-    "postingDays": "Dani objave",
     "socials": "Profili na mrežama",
     "socialNetwork": "Mreža",
     "socialHandle": "@nalog ili link do profila",
@@ -399,23 +393,6 @@
     "markNoColor": "Bez boje",
     "markCustom": "Izaberi bilo koju boju",
     "markInitials": "Inicijali, npr. NLG"
-  },
-  "projectForm": {
-    "newTitle": "Novi projekat",
-    "editTitle": "Izmeni projekat",
-    "name": "Naziv projekta",
-    "status": "Status",
-    "description": "Opis",
-    "starts": "Početak",
-    "ends": "Kraj",
-    "drive": "Google Drive folder",
-    "members": "Ljudi na projektu",
-    "membersHint": "Članovi vide sve zadatke u projektu.",
-    "save": "Sačuvaj projekat",
-    "cancel": "Otkaži",
-    "delete": "Obriši projekat",
-    "deleteConfirm": "Obrisati ovaj projekat? Zadaci ostaju kod klijenta, bez projekta.",
-    "nameRequired": "Naziv je obavezan."
   },
   "settings": {
     "title": "Podešavanja",

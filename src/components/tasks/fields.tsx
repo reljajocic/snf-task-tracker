@@ -1,6 +1,7 @@
 "use client";
 
 // Form controls shared by the task panel (3a/3c) and the new-task form (3b/3d).
+import Link from "next/link";
 import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 import { Avatar } from "@/components/ui/Avatar";
@@ -120,62 +121,29 @@ export function assignablePeople(lookups: Lookups, clientId: string | null | und
 }
 
 /** Projects a user may file under for a client (members: only their projects). */
-export function allowedProjects(client: ClientOption | undefined) {
-  if (!client) return [];
-  return client.isTeam ? client.projects : client.projects.filter((p) => p.isMember);
-}
-
-export function ClientProjectSelects({
+/** The task's client. Only clients you're on the team of (and the one it already has). */
+export function ClientSelect({
   clients,
   clientId,
-  projectId,
   onChange,
   disabled,
   layout = "rows",
 }: {
   clients: ClientOption[];
   clientId: string | null;
-  projectId: string | null;
-  onChange: (next: { client_id: string | null; project_id: string | null }) => void;
+  onChange: (clientId: string | null) => void;
   disabled?: boolean;
   layout?: "rows" | "grid";
 }) {
   const t = useTranslations("task");
-  // A member who isn't on any project of a client can't file tasks there.
-  const selectable = clients.filter((c) => c.isTeam || c.projects.some((p) => p.isMember) || c.id === clientId);
-  const client = clients.find((c) => c.id === clientId);
-  const projects = allowedProjects(client);
-  const currentProjectHidden = projectId && !projects.some((p) => p.id === projectId);
-
-  const pickClient = (id: string) => {
-    const next = clients.find((c) => c.id === id);
-    const options = allowedProjects(next);
-    onChange({ client_id: id || null, project_id: next && !next.isTeam ? (options[0]?.id ?? null) : null });
-  };
+  const selectable = clients.filter((c) => c.isTeam || c.id === clientId);
 
   const clientSelect = (
-    <select value={clientId ?? ""} disabled={disabled} onChange={(e) => pickClient(e.target.value)} className={`${selectClass} ${layout === "grid" ? "h-[42px] w-full" : ""}`}>
+    <select value={clientId ?? ""} disabled={disabled} onChange={(e) => onChange(e.target.value || null)} className={`${selectClass} ${layout === "grid" ? "h-[42px] w-full" : ""}`}>
       <option value="">{t("noClient")}</option>
       {selectable.map((c) => (
         <option key={c.id} value={c.id}>
           {c.name}
-        </option>
-      ))}
-    </select>
-  );
-
-  const projectSelect = (
-    <select
-      value={projectId ?? ""}
-      disabled={disabled || !client}
-      onChange={(e) => onChange({ client_id: clientId, project_id: e.target.value || null })}
-      className={`${selectClass} ${layout === "grid" ? "h-[42px] w-full" : ""}`}
-    >
-      {(client?.isTeam || !client) && <option value="">{t("noProject")}</option>}
-      {currentProjectHidden && <option value={projectId}>…</option>}
-      {projects.map((p) => (
-        <option key={p.id} value={p.id}>
-          {p.name}
         </option>
       ))}
     </select>
@@ -188,17 +156,22 @@ export function ClientProjectSelects({
           <span className="text-[13px] font-medium text-ink3">{t("fields.client")}</span>
           {clientSelect}
         </label>
-        <label className="flex flex-col gap-2">
-          <span className="text-[13px] font-medium text-ink3">{t("fields.project")}</span>
-          {projectSelect}
-        </label>
       </>
     );
   }
   return (
     <>
-      <FieldRow label={t("fields.client")}>{clientSelect}</FieldRow>
-      <FieldRow label={t("fields.project")}>{projectSelect}</FieldRow>
+      <FieldRow label={t("fields.client")}>
+        <span className="flex items-center gap-3 [&>select]:min-w-0 [&>select]:flex-1 sm:[&>select]:flex-none">
+          {clientSelect}
+          {/* The client's own page, one tap from any video or task of theirs. */}
+          {clientId && (
+            <Link href={`/clients/${clientId}`} aria-label={t("openClient")} className="-mx-1.5 inline-flex flex-none items-center gap-1 whitespace-nowrap px-1.5 text-[13px] font-medium text-ink2 hover:text-ink max-lg:min-h-11 max-lg:min-w-11 max-lg:justify-center">
+              <span className="max-sm:hidden">{t("openClient")}</span> <span aria-hidden>↗</span>
+            </Link>
+          )}
+        </span>
+      </FieldRow>
     </>
   );
 }

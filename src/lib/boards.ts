@@ -67,8 +67,6 @@ async function getOrMakeBoard(owner: "project_id" | "client_id", id: string, pat
   return null;
 }
 
-/** The project's board (its client's team and the project's members). */
-export const getProjectBoard = (projectId: string) => getOrMakeBoard("project_id", projectId, `/projects/${projectId}/board`);
 
 /** The client's own board, for brand, style and references (the client's team). */
 export const getClientBoard = (clientId: string) => getOrMakeBoard("client_id", clientId, `/clients/${clientId}/board`);

@@ -30,12 +30,11 @@ export function StatusLabel({ task, className = "" }: { task: Pick<Task, "kind" 
 }
 
 /** Where it belongs: the client's name, then the post's format and type as tags (videos). No separators. */
-export function ItemWhere({ task, client = true, project = false, className = "" }: { task: Task; client?: boolean; project?: boolean; className?: string }) {
+export function ItemWhere({ task, client = true, className = "" }: { task: Task; client?: boolean; className?: string }) {
   const t = useTranslations();
   return (
     <span className={`flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-1 text-[13px] leading-tight text-ink2 ${className}`}>
       {client && <span className="truncate">{task.client?.name ?? t("task.noClient")}</span>}
-      {project && task.project && <span className={`truncate ${client ? "text-ink3" : ""}`}>{task.project.name}</span>}
       {task.kind === "video" ? (
         <PostTags format={task.format} type={task.content_type} formatLabel={t(`format.${task.format}`)} />
       ) : (

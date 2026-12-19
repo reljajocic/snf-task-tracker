@@ -16,7 +16,6 @@ export function ScheduleCalendar({
   month,
   videos,
   unscheduled,
-  postingDays,
   today,
   profile = null,
   shoots = [],
@@ -24,7 +23,6 @@ export function ScheduleCalendar({
   month: IsoDate;
   videos: Task[];
   unscheduled: Task[];
-  postingDays: number[];
   today: IsoDate;
   /** The profile being planned: a video without one gets it when it is put on a date. */
   profile?: string | null;
@@ -110,7 +108,6 @@ export function ScheduleCalendar({
               {monthCells(mo).map((d, i) => {
                 const inMonth = d.slice(0, 7) === mo.slice(0, 7);
                 const list = on(d);
-                const isPostingDay = postingDays.includes(weekdayIndex(d));
                 return (
                   <div key={d} className="contents">
                     {i % 7 === 0 && (
@@ -127,7 +124,7 @@ export function ScheduleCalendar({
                       onDrop={drop(d)}
                       onClick={() => setPicked(d)}
                       className={`flex min-h-[64px] flex-col gap-1 border-b border-r border-line p-1.5 ${
-                        over === d ? "bg-rust-bg" : isPostingDay && inMonth ? "bg-chip" : ""
+                        over === d ? "bg-rust-bg" : ""
                       } ${inMonth ? "" : "[&>*]:opacity-50"
                       } ${picked === d ? "max-lg:ring-1 max-lg:ring-inset max-lg:ring-ink2" : ""}`}
                     >

@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { PageHeader } from "@/components/shell/PageHeader";
 import { AdminDashboard } from "./AdminDashboard";
@@ -88,11 +89,11 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
     })
     .filter((s) => s.count > 0 || s.person.id === me.id);
 
-  const byClient = new Map<string, { name: string; count: number }>();
+  const byClient = new Map<string, { id: string | null; name: string; count: number }>();
   for (const x of visible) {
     const key = x.client?.id ?? "personal";
     const name = x.client?.name ?? t("task.noClient");
-    byClient.set(key, { name, count: (byClient.get(key)?.count ?? 0) + 1 });
+    byClient.set(key, { id: x.client?.id ?? null, name, count: (byClient.get(key)?.count ?? 0) + 1 });
   }
   const clientStats = [...byClient.values()].sort((a, b) => b.count - a.count);
   const maxCount = Math.max(1, ...clientStats.map((c) => c.count));
@@ -165,10 +166,10 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
           {sectionTitle(t("home.byClient"))}
           <div className="flex flex-col rounded-lg border border-line bg-surf px-4 py-1">
             {clientStats.map((c) => (
-              <div key={c.name} className="flex items-center justify-between border-b border-line py-[13px] text-[15px] font-medium last:border-b-0">
+              <ClientStatRow key={c.name} id={c.id} className="-mx-4 flex min-h-11 items-center justify-between border-b border-line px-4 py-[13px] text-[15px] font-medium last:border-b-0">
                 <span>{c.name}</span>
                 <span className="font-semibold">{c.count}</span>
-              </div>
+              </ClientStatRow>
             ))}
           </div>
         </section>
@@ -231,13 +232,13 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
             {clientStats.length > 0 && (
               <div className="flex flex-col rounded-lg border border-line bg-surf px-4 py-1.5">
                 {clientStats.map((c) => (
-                  <div key={c.name} className="grid grid-cols-[110px_minmax(0,1fr)_24px] items-center gap-3 border-b border-line py-2.5 last:border-b-0">
+                  <ClientStatRow key={c.name} id={c.id} className="-mx-4 grid grid-cols-[110px_minmax(0,1fr)_24px] items-center gap-3 border-b border-line px-4 py-2.5 last:border-b-0">
                     <span className="truncate text-[14px] font-medium leading-tight">{c.name}</span>
                     <div className="h-1.5 overflow-hidden rounded-xs bg-chip">
                       <div className="h-full rounded-xs bg-ink3" style={{ width: `${(c.count / maxCount) * 100}%` }} />
                     </div>
                     <span className="text-right text-[14px] font-semibold">{c.count}</span>
-                  </div>
+                  </ClientStatRow>
                 ))}
               </div>
             )}
@@ -287,3 +288,14 @@ async function PeopleStats({
   );
 }
 
+
+/** A client's row in "By client": the whole row leads to the client's page (tasks without a client stay plain). */
+function ClientStatRow({ id, className, children }: { id: string | null; className: string; children: React.ReactNode }) {
+  return id ? (
+    <Link href={`/clients/${id}`} className={`${className} hover:bg-hover`}>
+      {children}
+    </Link>
+  ) : (
+    <div className={className}>{children}</div>
+  );
+}

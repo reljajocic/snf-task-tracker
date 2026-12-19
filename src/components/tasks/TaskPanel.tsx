@@ -19,7 +19,7 @@ import { dueLabel, formatDate, weekdayIndex, type IsoDate } from "@/lib/dates";
 import { formatEstimate, parseEstimate, type Task } from "@/lib/tasks";
 import { dueTone, useDueText } from "./bits";
 import { DatePicker } from "./DatePicker";
-import { ClientProjectSelects, FieldRow, PeoplePicker, assignablePeople, PriorityPicker, TypePicker } from "./fields";
+import { ClientSelect, FieldRow, PeoplePicker, assignablePeople, PriorityPicker, TypePicker } from "./fields";
 import { ItemWhere } from "./item-bits";
 import { ReturnToIdeas } from "./Reshoot";
 import { StatusMenu } from "./StatusMenu";
@@ -184,7 +184,7 @@ function PanelBody({
     <>
       {/* Header: where it belongs on the left, its status (a button that changes it) on the right. */}
       <div className="flex items-center justify-between gap-3 border-b border-line px-5 py-3.5 lg:px-10 lg:py-5">
-        <ItemWhere task={task} project className="min-w-0" />
+        <ItemWhere task={task} className="min-w-0" />
         <div className="flex flex-none items-center gap-1.5">
           <StatusMenu task={task} today={today} save={save} disabled={disabled} onReshoot={video ? () => setReshooting(true) : undefined} />
           <button type="button" onClick={copyLink} className="hidden h-9 cursor-pointer whitespace-nowrap rounded-md px-3 text-[13px] font-medium text-ink2 hover:text-ink sm:block">
@@ -324,18 +324,14 @@ function PanelBody({
               className="h-9 w-32 rounded-md border border-line2 bg-transparent px-3 text-[14px] font-medium text-ink outline-none placeholder:font-normal placeholder:text-ink3 focus:border-accent"
             />
           </FieldRow>
-          <ClientProjectSelects
+          <ClientSelect
             clients={lookups.clients}
             clientId={task.client?.id ?? null}
-            projectId={task.project?.id ?? null}
             disabled={disabled}
-            onChange={(next) => {
-              const client = lookups.clients.find((c) => c.id === next.client_id);
-              const project = client?.projects.find((p) => p.id === next.project_id);
-              save(next, {
-                client: client ? { id: client.id, name: client.name } : null,
-                project: project ? { id: project.id, name: project.name } : null,
-              });
+            onChange={(client_id) => {
+              const client = lookups.clients.find((c) => c.id === client_id);
+              // A task moved to another client leaves its old project behind.
+              save({ client_id, project_id: null }, { client: client ? { id: client.id, name: client.name } : null, project: null });
             }}
           />
           <FieldRow label={t("fields.drive")}>

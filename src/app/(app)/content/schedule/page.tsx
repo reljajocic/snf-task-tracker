@@ -7,7 +7,7 @@ import { Segmented } from "@/components/ui/Segmented";
 import { getClientVideos, getShootDays } from "@/lib/content";
 import { getLookups } from "@/lib/data";
 import { rememberedClient } from "@/lib/remembered-client";
-import { addDays, isoWeek, startOfWeek, today as getToday, weekdayIndex, type IsoDate } from "@/lib/dates";
+import { addDays, isoWeek, startOfWeek, today as getToday, type IsoDate } from "@/lib/dates";
 import { postingStatus } from "@/lib/tasks";
 import { ClientPicker } from "./ClientPicker";
 import { FILTER_ROW } from "./filter-row";
@@ -89,8 +89,7 @@ export default async function SchedulePage({ searchParams }: PageProps<"/content
       const d = addDays(wk, i);
       if (d < m || d > periodEnd) continue;
       const list = byDate.get(d) ?? [];
-      if (list.length) list.forEach((v) => rows.push({ date: d, video: v }));
-      else if (client.postingDays.includes(weekdayIndex(d))) rows.push({ date: d, video: null });
+      list.forEach((v) => rows.push({ date: d, video: v }));
     }
     const weekShoots = shoots.filter((s) => s.date >= wk && s.date <= addDays(wk, 6));
     if (rows.length || weekShoots.length) weeks.push({ n: isoWeek(wk), from: wk, to: addDays(wk, 6), current: wk === startOfWeek(today), rows, shoots: weekShoots });
@@ -176,7 +175,7 @@ export default async function SchedulePage({ searchParams }: PageProps<"/content
       ) : (
         <>
           <div className={FILTER_ROW}>{picker}</div>
-          <ScheduleCalendar month={m} videos={videos} unscheduled={unscheduled} postingDays={client.postingDays} today={today} profile={profile} shoots={shoots} />
+          <ScheduleCalendar month={m} videos={videos} unscheduled={unscheduled} today={today} profile={profile} shoots={shoots} />
         </>
       )}
     </>

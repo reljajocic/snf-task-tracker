@@ -181,11 +181,15 @@
     "openTab": "Open",
     "doneTab": "Done",
     "noTasks": "No tasks here.",
-    "projects": "Projects",
-    "newProject": "+ New project",
-    "noProjects": "No projects yet.",
-    "projectCounts": "{open} open, {done} done",
     "contact": "Contact",
+    "editContact": "Edit",
+    "addContact": "Add contact details",
+    "editContactLabel": "Edit contact details",
+    "contactError": {
+      "badEmail": "That email doesn't look right. Check it and save again.",
+      "notAllowed": "Only this client's managers can change these details.",
+      "saveFailed": "Couldn't save. Check your connection and try again."
+    },
     "email": "Email",
     "instagram": "Instagram",
     "city": "City",
@@ -200,8 +204,6 @@
     "noTeam": "Nobody assigned yet.",
     "addPerson": "Add person",
     "remove": "Remove",
-    "makeManager": "Make manager",
-    "makeMember": "Make member",
     "reminders": "Reminders",
     "reminderDefault": "Send invoice",
     "reminderWhat": "What to remind you about",
@@ -213,11 +215,10 @@
     "removeReminder": "Remove reminder",
     "noReminders": "No reminders.",
     "remindersHint": "Only you see these. You get a notification on the morning of the day (push is turned on per device in Settings).",
-    "teamHint": "Everyone here sees and edits all of this client's work. Managers also run projects, the portal and client settings.",
+    "teamHint": "Everyone here sees and edits all of this client's work. Managers also run the portal and client settings.",
     "editor": "Regular editor",
     "invoicesHint": "Whether this manager sees and makes this client's invoices (a partner decides).",
-    "seesInvoices": "Invoices",
-    "noInvoices": "No invoices",
+    "seesInvoices": "Sees invoices",
     "tabOverview": "Overview",
     "tabPortal": "Portal",
     "elsewhere": "This client elsewhere in the app",
@@ -228,7 +229,9 @@
     "nextPost": "Posting",
     "videos": "Videos",
     "noVideos": "None in work",
-    "notPlanned": "Not set"
+    "notPlanned": "Not set",
+    "roleOf": "{name}: role",
+    "removeFromClient": "Remove from client"
   },
   "team": {
     "title": "Team",
@@ -274,8 +277,8 @@
     "other": "Other"
   },
   "task": {
+    "openClient": "Client page",
     "noClient": "Personal",
-    "noProject": "No project",
     "noDue": "No deadline",
     "waitingFor": "{days, plural, =0 {Waiting since today} one {Waiting # day} other {Waiting # days}}",
     "dueOn": "Due {date}",
@@ -286,7 +289,6 @@
       "assignees": "Assigned",
       "due": "Deadline",
       "client": "Client",
-      "project": "Project",
       "type": "Type",
       "estimate": "Estimate",
       "drive": "Google Drive",
@@ -326,7 +328,6 @@
     },
     "addPerson": "+ Team member",
     "notOnTeam": "You're not on {client}'s team, so this can't go there. Pick a client you work on, or ask an admin to add you to {client}.",
-    "pickProject": "Pick a project. Only managers can file tasks without one.",
     "notFound": "This task doesn't exist or you don't have access to it.",
     "saveFailed": "Couldn't save: {message}",
     "subtaskOf": "↳ {title}",
@@ -345,12 +346,6 @@
     "prospect": "Prospect",
     "paused": "Paused",
     "finished": "Finished"
-  },
-  "projectStatus": {
-    "active": "Active",
-    "on_hold": "On hold",
-    "completed": "Completed",
-    "archived": "Archived"
   },
   "clientForm": {
     "groupAbout": "About",
@@ -381,7 +376,6 @@
     "nameRequired": "Name is required.",
     "contentTypes": "Content types",
     "contentTypesHint": "Comma-separated, e.g. FUN, INFO, GYM",
-    "postingDays": "Posting days",
     "socials": "Social profiles",
     "socialNetwork": "Network",
     "socialHandle": "@handle or profile link",
@@ -399,23 +393,6 @@
     "markNoColor": "No colour",
     "markCustom": "Pick any colour",
     "markInitials": "Initials, e.g. NLG"
-  },
-  "projectForm": {
-    "newTitle": "New project",
-    "editTitle": "Edit project",
-    "name": "Project name",
-    "status": "Status",
-    "description": "Description",
-    "starts": "Starts",
-    "ends": "Ends",
-    "drive": "Google Drive folder",
-    "members": "People on this project",
-    "membersHint": "Members see every task in the project.",
-    "save": "Save project",
-    "cancel": "Cancel",
-    "delete": "Delete project",
-    "deleteConfirm": "Delete this project? Its tasks stay with the client, without a project.",
-    "nameRequired": "Name is required."
   },
   "settings": {
     "title": "Settings",

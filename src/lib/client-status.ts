@@ -9,16 +9,6 @@ export const CLIENT_STATUS_COLOR: Record<ClientStatus, string> = {
   finished: "var(--client-finished)",
 };
 
-export const PROJECT_STATUSES = ["active", "on_hold", "completed", "archived"] as const;
-export type ProjectStatus = (typeof PROJECT_STATUSES)[number];
-
-export const PROJECT_STATUS_COLOR: Record<ProjectStatus, string> = {
-  active: "var(--client-active)",
-  on_hold: "var(--client-paused)",
-  completed: "var(--client-finished)",
-  archived: "var(--client-finished)",
-};
-
 /** "NoLimit Gym" → "NG" */
 export function clientInitials(name: string) {
   return name

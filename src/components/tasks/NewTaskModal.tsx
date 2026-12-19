@@ -12,13 +12,12 @@ import { ScriptFields } from "./ScriptFields";
 import { SCRIPT_SECTIONS, parseEstimate, type ScriptSection, type TaskPriority, type TaskStatus, type TaskType } from "@/lib/tasks";
 import { Pill } from "./bits";
 import { MonthGrid, quickDates } from "./DatePicker";
-import { ClientProjectSelects, allowedProjects, PeoplePicker, assignablePeople, PriorityPicker, StatusPicker, TypePicker, inputClass } from "./fields";
+import { ClientSelect, PeoplePicker, assignablePeople, PriorityPicker, StatusPicker, TypePicker, inputClass } from "./fields";
 import { FORMATS, FORMAT_COLOR, typeColor, type PostFormat } from "@/lib/formats";
 import { Segmented } from "@/components/ui/Segmented";
 
 type Defaults = {
   client_id?: string | null;
-  project_id?: string | null;
   due_date?: string | null;
   status?: TaskStatus;
   kind?: "task" | "video";
@@ -41,19 +40,12 @@ export function NewTaskModal({ lookups, today, defaults, onClose }: { lookups: L
   const [title, setTitle] = useState("");
   const [kind, setKind] = useState<"task" | "video">(defaults.kind ?? "task");
   // The page's client (posting schedule, video bank, a client page) is only a suggestion: if I'm not on its team
-  // and on none of its projects I can't file anything there (RLS refuses it), so the form starts without it and says
-  // why, instead of leaving Save greyed out with no way forward. Not on the team but on a project: that project.
+  // I can't file anything there (RLS refuses it), so the form starts without it and says why.
   const [blocked] = useState(() => {
     const c = lookups.clients.find((x) => x.id === defaults.client_id);
-    return c && !c.isTeam && !allowedProjects(c).length ? c.name : null;
+    return c && !c.isTeam ? c.name : null;
   });
-  const [where, setWhere] = useState(() => {
-    const c = lookups.clients.find((x) => x.id === defaults.client_id);
-    if (!c || blocked) return { client_id: blocked ? null : (defaults.client_id ?? null), project_id: blocked ? null : (defaults.project_id ?? null) };
-    const allowed = allowedProjects(c);
-    const project = defaults.project_id && (c.isTeam || allowed.some((p) => p.id === defaults.project_id)) ? defaults.project_id : c.isTeam ? null : (allowed[0]?.id ?? null);
-    return { client_id: c.id, project_id: project };
-  });
+  const [where, setWhere] = useState<{ client_id: string | null }>(() => ({ client_id: blocked ? null : (defaults.client_id ?? null) }));
   // Tasks start with me on them; a video has one editor and starts without one (set by the client's rules once it's dated).
   const [assignees, setAssignees] = useState<string[]>(defaults.kind === "video" ? [] : [lookups.me.id]);
   const [drive, setDrive] = useState("");
@@ -90,7 +82,6 @@ export function NewTaskModal({ lookups, today, defaults, onClose }: { lookups: L
   const [pending, startTransition] = useTransition();
 
   const client = lookups.clients.find((c) => c.id === where.client_id);
-  const needsProject = Boolean(client && !client.isTeam && !where.project_id);
   const isVideo = kind === "video";
   const tags = [...(client?.contentTypes ?? []), ...extraTags.filter((x) => !client?.contentTypes.includes(x))];
 
@@ -107,7 +98,7 @@ export function NewTaskModal({ lookups, today, defaults, onClose }: { lookups: L
   }, [asksShoot, where.client_id, today]);
   // Until the client's shoots are in, nothing is picked (and it can't be saved), so nothing jumps or is guessed.
   const loadingShoots = asksShoot && shoots?.clientId !== where.client_id;
-  const canSave = title.trim().length > 0 && !needsProject && !pending && !loadingShoots;
+  const canSave = title.trim().length > 0 && !pending && !loadingShoots;
   const recent = shoots?.clientId === where.client_id ? shoots.list : [];
   // Unless picked: the client's latest shoot if it was this past week (most likely the one), otherwise no shoot.
   const filmed: { shoot?: string; date?: IsoDate } =
@@ -188,9 +179,8 @@ export function NewTaskModal({ lookups, today, defaults, onClose }: { lookups: L
 
   const shared = (
     <>
-      <ClientProjectSelects layout="grid" clients={lookups.clients} clientId={where.client_id} projectId={where.project_id} onChange={setWhere} />
+      <ClientSelect layout="grid" clients={lookups.clients} clientId={where.client_id} onChange={(client_id) => setWhere({ client_id })} />
       {blocked && !where.client_id && <p className="text-[13px] text-ink2 sm:col-span-2">{t("notOnTeam", { client: blocked })}</p>}
-      {needsProject && <p className="text-[13px] text-rust-ink sm:col-span-2">{t("pickProject")}</p>}
       <div className="flex flex-col gap-2 sm:col-span-2">
         {label(t(kind === "video" ? "fields.editor" : "fields.assignees"))}
         <PeoplePicker
