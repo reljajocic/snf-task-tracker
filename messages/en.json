@@ -584,7 +584,6 @@
     "assignPick": "Pick a video…",
     "unscheduled": "Shot, no date",
     "unscheduledHint": "Drag onto a day, or assign from an empty slot.",
-    "notPublishedCount": "{count, plural, one {# video wasn't published on time} other {# videos weren't published on time}}",
     "noClient": "Pick a client to see their schedule.",
     "empty": "No posting days in this period.",
     "allTypes": "Type: all",

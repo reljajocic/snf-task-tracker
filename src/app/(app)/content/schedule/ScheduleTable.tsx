@@ -60,8 +60,8 @@ export function ScheduleTable({
   const t = useTranslations();
   const [open, setOpen] = useState<string | null>(null);
   const [type, setType] = useState("all");
-  // The same statuses the rows show (the video's phase), plus "Not published": its date passed and it isn't out.
-  const [status, setStatus] = useState<"all" | "not_published" | ItemStatus>("all");
+  // The same statuses the rows show (the video's phase).
+  const [status, setStatus] = useState<"all" | ItemStatus>("all");
   const [location, setLocation] = useState("all");
   const [, startTransition] = useTransition();
 
@@ -70,7 +70,7 @@ export function ScheduleTable({
   const locations = [...new Set(all.map((v) => v.location).filter(Boolean))] as string[];
   const matches = (v: Task) =>
     (type === "all" || v.content_type === type) &&
-    (status === "all" || (status === "not_published" ? postingStatus(v, today) === "not_published" : itemStatus(v) === status)) &&
+    (status === "all" || itemStatus(v) === status) &&
     (location === "all" || v.location === location);
   const filtering = type !== "all" || status !== "all" || location !== "all";
 
@@ -97,7 +97,6 @@ export function ScheduleTable({
           {([...PHASES, "published"] as const).map((s) => (
             <option key={s} value={s}>{t(`phase.${s}`)}</option>
           ))}
-          <option value="not_published">{t("postingStatus.not_published")}</option>
         </select>
         {types.length > 0 && (
           <select value={type} onChange={(e) => setType(e.target.value)} className={`${pill} ${tone(type !== "all")}`}>
@@ -164,7 +163,7 @@ export function ScheduleTable({
                     <div key={v.id} className="flex flex-col border-t border-line first:border-t-0">
                       {/* Desktop row: posting day, then the usual order (title and where it belongs, status, dates,
                           people). The title opens the script under the row; the status changes in place. */}
-                      <div className={`@container relative hidden hover:bg-hover lg:block ${s === "not_published" ? "bg-red-bg hover:bg-red-bg" : ""}`}>
+                      <div className={`@container relative hidden hover:bg-hover lg:block`}>
                         <div className="grid grid-cols-[120px_minmax(0,1fr)_auto] items-center gap-x-4 gap-y-3 px-4 py-[13px] @[960px]:grid-cols-[140px_minmax(0,1fr)_150px_252px_84px]">
                           <span className="flex gap-2 whitespace-nowrap text-[14px] font-medium">
                             <span className="w-[30px] text-ink3">{day(r.date)}</span>
@@ -188,7 +187,7 @@ export function ScheduleTable({
                         </div>
                       </div>
                       {/* Phone card: the same pieces stacked. */}
-                      <div className={`relative flex flex-col gap-2.5 px-4 py-3.5 lg:hidden ${s === "not_published" ? "bg-red-bg" : ""}`}>
+                      <div className={`relative flex flex-col gap-2.5 px-4 py-3.5 lg:hidden`}>
                         <div className="flex items-center justify-between gap-3">
                           <span className="whitespace-nowrap text-[13px] font-medium text-ink3">
                             {day(r.date)} {formatShortDate(r.date)}

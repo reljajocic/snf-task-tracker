@@ -8,7 +8,6 @@ import { getClientVideos, getShootDays } from "@/lib/content";
 import { getLookups } from "@/lib/data";
 import { rememberedClient } from "@/lib/remembered-client";
 import { addDays, isoWeek, startOfWeek, today as getToday, type IsoDate } from "@/lib/dates";
-import { postingStatus } from "@/lib/tasks";
 import { ClientPicker } from "./ClientPicker";
 import { FILTER_ROW } from "./filter-row";
 import { ScheduleCalendar } from "./ScheduleCalendar";
@@ -99,7 +98,6 @@ export default async function SchedulePage({ searchParams }: PageProps<"/content
   const unscheduled = videos
     .filter((v) => !v.publish_date && !v.dropped_at && (v.phase ?? 0) < 5 && (v.shot_status === "shot" || (v.phase ?? 0) >= 2))
     .sort((a, b) => (b.phase ?? 0) - (a.phase ?? 0));
-  const late = videos.filter((v) => postingStatus(v, today) === "not_published").length;
 
   const viewSeg = [
     { key: "calendar", label: t("schedule.calendar"), href: href({ view: null }), active: view === "calendar" },
@@ -167,9 +165,6 @@ export default async function SchedulePage({ searchParams }: PageProps<"/content
       <div className="flex px-5 pb-3 pt-3 lg:hidden">
         <PeriodNav label={period} prevHref={prev} nextHref={next} prevLabel={t("schedule.prevMonth")} nextLabel={t("schedule.nextMonth")} fill />
       </div>
-      {late > 0 && (
-        <p className="px-5 pb-3 text-[13px] font-medium text-red-ink lg:px-10">{t("schedule.notPublishedCount", { count: late })}</p>
-      )}
       {view === "table" ? (
         <ScheduleTable weeks={weeks} unscheduled={unscheduled} today={today} clientPicker={picker} profile={profile} />
       ) : (

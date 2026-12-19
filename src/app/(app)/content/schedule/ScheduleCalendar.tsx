@@ -5,7 +5,7 @@ import { useOptimistic, useState, useTransition, type DragEvent } from "react";
 import { updateTask } from "@/app/(app)/task-actions";
 import { TaskLink } from "@/components/tasks/links";
 import { addDays, formatDate, isoWeek, startOfWeek, weekdayIndex, type IsoDate } from "@/lib/dates";
-import { ITEM_STATUS_COLOR, itemStatus, postingStatus, type Task } from "@/lib/tasks";
+import { ITEM_STATUS_COLOR, itemStatus, type Task } from "@/lib/tasks";
 import { PostTags } from "@/components/tasks/tags";
 import { FORMAT_COLOR } from "@/lib/formats";
 import { ShootMarker, type ScheduleShoot } from "./ShootMarker";
@@ -65,7 +65,6 @@ export function ScheduleCalendar({
 
   // In the shot-no-date column (big) titles are read, not just recognised: whole titles at reading size.
   const chip = (v: Task, big = false) => {
-    const s = postingStatus(v, today);
     return (
       <TaskLink
         key={v.id}
@@ -74,7 +73,7 @@ export function ScheduleCalendar({
         onDragStart={drag(v.id)}
         // The left edge in the format's colour: video, photo or carousel at a glance.
         style={{ borderLeftColor: FORMAT_COLOR[v.format] }}
-        className={`flex cursor-grab flex-col rounded-sm border border-l-[3px] active:cursor-grabbing ${big ? "gap-1.5 px-3.5 py-3" : "gap-1 px-2 py-1.5"} ${s === "not_published" ? "border-red-line bg-red-bg" : "border-line bg-surf"}`}
+        className={`flex cursor-grab flex-col rounded-sm border border-l-[3px] active:cursor-grabbing ${big ? "gap-1.5 px-3.5 py-3" : "gap-1 px-2 py-1.5"} border-line bg-surf`}
       >
         {/* The usual order, small: title, then tags and who's on camera; the dot is its status. */}
         <span className={`flex items-start gap-1.5 ${big ? "text-[15px] font-medium leading-snug" : "text-[12px] font-medium leading-tight"}`}>

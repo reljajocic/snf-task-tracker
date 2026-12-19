@@ -584,7 +584,6 @@
     "assignPick": "Izaberi video…",
     "unscheduled": "Snimljeno, bez datuma",
     "unscheduledHint": "Prevuci na dan ili dodeli iz slobodnog termina.",
-    "notPublishedCount": "{count, plural, one {# video nije objavljen na vreme} few {# videa nisu objavljena na vreme} other {# videa nije objavljeno na vreme}}",
     "noClient": "Izaberi klijenta da vidiš njegov raspored.",
     "empty": "Nema dana objave u ovom periodu.",
     "allTypes": "Tip: svi",
