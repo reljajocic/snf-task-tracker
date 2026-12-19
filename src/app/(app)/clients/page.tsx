@@ -11,9 +11,6 @@ import { getTasks } from "@/lib/data";
 import { formatDate, today as getToday } from "@/lib/dates";
 import { byDue, taskOverdue } from "@/lib/tasks";
 
-const GRID =
-  "grid grid-cols-[minmax(200px,1.2fr)_110px_minmax(0,1.3fr)_100px_minmax(0,1.4fr)] gap-4 xl:grid-cols-[minmax(210px,1.2fr)_120px_minmax(0,1.3fr)_110px_minmax(0,1.4fr)_110px]";
-
 // 6a / 6c
 export default async function ClientsPage({ searchParams }: PageProps<"/clients">) {
   const [{ status }, , clients, tasks, t] = await Promise.all([
@@ -58,73 +55,57 @@ export default async function ClientsPage({ searchParams }: PageProps<"/clients"
         <Segmented scroll items={tabs.map((tb) => ({ ...tb, dot: tb.key === "all" ? undefined : CLIENT_STATUS_COLOR[tb.key as ClientStatus] }))} />
       </div>
 
-      {/* Mobile cards (6c) */}
-      <div className="flex flex-col gap-2.5 px-5 pb-[calc(120px+env(safe-area-inset-bottom))] pt-4 lg:hidden">
-        {rows.map(({ client: c, open, late }) => (
-          <Link key={c.id} href={`/clients/${c.id}`} className="flex items-center gap-3 rounded-lg border border-line bg-surf p-4">
-            <ClientMark client={c} />
-            <div className="flex min-w-0 flex-1 flex-col gap-1.5">
-              <span className="truncate text-[18px] font-medium leading-tight">{c.name}</span>
-              <span className="flex items-center gap-2 text-[13px] text-ink2">
-                <span className="size-2 rounded-full" style={{ background: CLIENT_STATUS_COLOR[c.status] }} />
-                {t(`clientStatus.${c.status}`)}
-                {c.city && <span className="ml-1.5 text-ink3">{c.city}</span>}
-              </span>
-            </div>
-            <div className="flex flex-col items-end gap-1">
-              <span className="display text-[24px] leading-none">{open}</span>
-              {late > 0 && <span className="whitespace-nowrap text-[12px] font-semibold text-red-ink">{t("clients.late", { count: late })}</span>}
-            </div>
-          </Link>
-        ))}
-        {!rows.length && <p className="py-12 text-center text-[15px] text-ink3">{clients.length ? t("clients.empty") : t("clients.none")}</p>}
-      </div>
-
-      {/* Desktop table (6a) */}
-      <div className="hidden px-10 pb-10 lg:block">
-        <div className={`${GRID} border-b border-line px-4 pb-2.5 pt-3.5 text-[11px] font-semibold uppercase leading-none tracking-[0.12em] text-ink3`}>
-          <span>{t("clients.col.client")}</span>
-          <span>{t("clients.col.status")}</span>
-          <span>{t("clients.col.services")}</span>
-          <span>{t("clients.col.open")}</span>
-          <span>{t("clients.col.next")}</span>
-          <span className="hidden xl:block">{t("clients.col.since")}</span>
-        </div>
-        {rows.map(({ client: c, open, late, next }) => (
-          <Link key={c.id} href={`/clients/${c.id}`} className={`${GRID} items-center border-b border-line p-4 hover:bg-hover`}>
-            <div className="flex min-w-0 items-center gap-3">
-              <ClientMark client={c} size={38} />
-              <div className="flex min-w-0 flex-col gap-1">
-                <span className="truncate text-[16px] font-medium leading-tight">{c.name}</span>
-                <span className="text-[13px] leading-tight text-ink3">{c.city ?? ""}</span>
+      {/* One card per client, the same on phones and desktop: who, how much is open, what's due next. Status shows
+          only when it isn't Active (the tabs filter by it); services and "since" live on the client's page. */}
+      <div className="grid grid-cols-1 gap-3 px-5 pb-[calc(120px+env(safe-area-inset-bottom))] pt-5 sm:grid-cols-[repeat(auto-fill,minmax(320px,1fr))] lg:px-10 lg:pb-12">
+        {rows.map(({ client: c, open, late, next }) => {
+          const nextLate = next ? taskOverdue(next, today) : false;
+          return (
+            <Link
+              key={c.id}
+              href={`/clients/${c.id}`}
+              className="flex flex-col gap-4 rounded-lg border border-line bg-surf p-5 transition-colors duration-[var(--dur-fast)] hover:border-line2"
+            >
+              <div className="flex items-start gap-3.5">
+                <ClientMark client={c} size={44} />
+                <div className="flex min-w-0 flex-1 flex-col gap-1.5 pt-0.5">
+                  <span className="truncate text-[16px] font-semibold leading-tight text-ink">{c.name}</span>
+                  <span className="flex min-w-0 items-center gap-2 text-[13px] leading-tight text-ink3">
+                    {c.status !== "active" && (
+                      <span className="flex flex-none items-center gap-1.5 font-medium text-ink2">
+                        <span className="size-2 rounded-full" style={{ background: CLIENT_STATUS_COLOR[c.status] }} />
+                        {t(`clientStatus.${c.status}`)}
+                      </span>
+                    )}
+                    {c.city && <span className="truncate">{c.city}</span>}
+                  </span>
+                </div>
+                <div className="flex flex-none flex-col items-end gap-1.5">
+                  <span className="display text-[32px] leading-[0.85]">{open}</span>
+                  <span className="whitespace-nowrap text-[12px] font-medium leading-none text-ink3">{t("clients.open")}</span>
+                  {late > 0 && <span className="whitespace-nowrap text-[12px] font-semibold leading-none text-red-ink">{t("clients.late", { count: late })}</span>}
+                </div>
               </div>
-            </div>
-            <span className="flex items-center gap-[7px] whitespace-nowrap text-[13px] font-medium text-ink2">
-              <span className="size-2 rounded-full" style={{ background: CLIENT_STATUS_COLOR[c.status] }} />
-              {t(`clientStatus.${c.status}`)}
-            </span>
-            <div className="flex flex-wrap gap-[5px]">
-              {c.services.map((s) => (
-                <span key={s} className="whitespace-nowrap rounded-lg border border-line2 px-2 py-[5px] text-[12px] font-medium leading-none text-ink2">{s}</span>
-              ))}
-            </div>
-            <div className="flex items-baseline gap-2">
-              <span className="display text-[24px] leading-none">{open}</span>
-              {late > 0 && <span className="whitespace-nowrap text-[12px] font-semibold text-red-ink">{t("clients.late", { count: late })}</span>}
-            </div>
-            <div className="flex min-w-0 flex-col gap-[5px]">
-              <span className="truncate text-[14px] font-medium leading-snug">{next?.title ?? "—"}</span>
-              {next?.due_date && (
-                <span className={`flex items-center gap-2 text-[13px] font-medium leading-none ${taskOverdue(next, today) ? "text-red-ink" : "text-ink2"}`}>
-                  {formatDate(next.due_date)}
-                  {taskOverdue(next, today) && <LateTag />}
-                </span>
-              )}
-            </div>
-            <span className="hidden text-[14px] text-ink2 xl:block">{c.since ? `${c.since.slice(5, 7)}.${c.since.slice(0, 4)}` : "—"}</span>
-          </Link>
-        ))}
-        {!rows.length && <div className="px-4 py-12 text-center text-[15px] text-ink3">{clients.length ? t("clients.empty") : t("clients.none")}</div>}
+              <div className="flex min-w-0 flex-col gap-1.5 pl-[58px]">
+                <span className="text-[12px] leading-none text-ink3">{t("clients.nextDeadline")}</span>
+                {next ? (
+                  <>
+                    <span className="truncate text-[14px] font-medium leading-snug text-ink">{next.title}</span>
+                    {next.due_date && (
+                      <span className={`flex items-center gap-2 text-[13px] font-medium leading-none ${nextLate ? "text-red-ink" : "text-ink2"}`}>
+                        {formatDate(next.due_date)}
+                        {nextLate && <LateTag />}
+                      </span>
+                    )}
+                  </>
+                ) : (
+                  <span className="text-[14px] leading-snug text-ink3">{t("clients.nothingDue")}</span>
+                )}
+              </div>
+            </Link>
+          );
+        })}
+        {!rows.length && <p className="col-span-full py-12 text-center text-[15px] text-ink3">{clients.length ? t("clients.empty") : t("clients.none")}</p>}
       </div>
     </>
   );

@@ -9,7 +9,7 @@ import { TASK_SELECT, toTask, type Person, type RawTask, type Task } from "@/lib
  *  - bank: not dated and not finished (ideas, on a shoot, shot without a date)
  *  - dropped: dropped videos
  */
-export type VideoScope = { posting: { from: string; to: string } } | { bank: true } | { dropped: true } | { posted: true };
+export type VideoScope = { posting: { from: string; to: string } } | { bank: true } | { dropped: true } | { posted: true } | { review: true };
 
 export async function getClientVideos(clientId: string, scope: VideoScope): Promise<Task[]> {
   const supabase = await createClient();
@@ -19,6 +19,10 @@ export async function getClientVideos(clientId: string, scope: VideoScope): Prom
     query = query.or(`and(publish_date.gte.${from},publish_date.lte.${to}),and(publish_date.is.null,dropped_at.is.null,phase.lt.5)`);
   } else if ("bank" in scope) {
     query = query.is("publish_date", null).is("dropped_at", null).lt("phase", 5);
+  } else if ("review" in scope) {
+    // With the client for review (phase 3, Revision), whatever their posting date.
+    // Those without a date already come with the bank; this adds the ones that have one.
+    query = query.is("dropped_at", null).eq("phase", 3).not("publish_date", "is", null);
   } else if ("posted" in scope) {
     query = query.is("dropped_at", null).gte("phase", 5);
   } else {

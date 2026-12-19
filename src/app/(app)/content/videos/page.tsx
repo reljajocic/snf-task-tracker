@@ -15,7 +15,7 @@ import { ShownClient } from "../ContentTabs";
 
 // Most-used first: filmed and waiting for a date, then what's on a shoot, then ideas; last, what's done with
 // (posted, dropped), to look back at.
-const TABS = ["ready", "shoot", "ideas", "posted", "dropped"] as const;
+const TABS = ["ready", "shoot", "ideas", "review", "posted", "dropped"] as const;
 type Tab = (typeof TABS)[number];
 
 const shot = (v: Task) => v.shot_status === "shot" || (v.phase ?? 0) >= 2;
@@ -24,13 +24,15 @@ const shot = (v: Task) => v.shot_status === "shot" || (v.phase ?? 0) >= 2;
 function shelf(v: Task): Tab | null {
   if (v.dropped_at) return "dropped";
   if ((v.phase ?? 0) >= 5) return "posted";
+  // With the client for review: shown here too (they're also work, on the schedule), so they're easy to find.
+  if (v.phase === 3) return "review";
   if (v.publish_date) return null;
   if (shot(v)) return "ready";
   return v.shoot_id ? "shoot" : "ideas";
 }
 
 // Video bank: every video of a client that isn't work yet, and the ones that are done with (posted, dropped).
-// URL: ?client=<id>&tab=ideas|shoot|ready|posted|dropped
+// URL: ?client=<id>&tab=ideas|shoot|ready|review|posted|dropped
 export default async function VideoBankPage({ searchParams }: PageProps<"/content/videos">) {
   const [params, lookups, t, remembered] = await Promise.all([searchParams, getLookups(), getTranslations(), rememberedClient()]);
   const today = getToday();
@@ -52,15 +54,16 @@ export default async function VideoBankPage({ searchParams }: PageProps<"/conten
   }
 
   // The dropped and posted shelves can be long (NoLimit: ~350 dropped), so they're loaded only when open; otherwise just counted.
-  const [videos, done, droppedCount, postedCount, shoots] = await Promise.all([
+  const [videos, inReview, done, droppedCount, postedCount, shoots] = await Promise.all([
     getClientVideos(client.id, { bank: true }),
+    getClientVideos(client.id, { review: true }),
     tab === "dropped" ? getClientVideos(client.id, { dropped: true }) : tab === "posted" ? getClientVideos(client.id, { posted: true }) : Promise.resolve([]),
     countShelf(client.id, "dropped"),
     countShelf(client.id, "posted"),
     getShootDays(),
   ]);
   const groups = Object.fromEntries(TABS.map((k) => [k, [] as Task[]])) as Record<Tab, Task[]>;
-  for (const v of [...videos, ...done]) {
+  for (const v of [...videos, ...inReview, ...done]) {
     const s = shelf(v);
     if (s) groups[s].push(v);
   }
@@ -68,6 +71,8 @@ export default async function VideoBankPage({ searchParams }: PageProps<"/conten
   groups.ideas.sort((a, b) => b.created_at.localeCompare(a.created_at));
   groups.shoot.sort((a, b) => (b.shoot?.date ?? "").localeCompare(a.shoot?.date ?? ""));
   groups.ready.sort((a, b) => (b.shoot?.date ?? "").localeCompare(a.shoot?.date ?? ""));
+  // The soonest post first: that's the review to chase.
+  groups.review.sort((a, b) => (a.publish_date ?? "9999").localeCompare(b.publish_date ?? "9999"));
   groups.posted.sort((a, b) => (b.published_at ?? b.publish_date ?? "").localeCompare(a.published_at ?? a.publish_date ?? ""));
   groups.dropped.sort((a, b) => (b.dropped_at ?? "").localeCompare(a.dropped_at ?? ""));
 

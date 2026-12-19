@@ -165,14 +165,6 @@
       "paused": "Paused",
       "finished": "Finished"
     },
-    "col": {
-      "client": "Client",
-      "status": "Status",
-      "services": "Services",
-      "open": "Open",
-      "next": "Next deadline",
-      "since": "Client since"
-    },
     "late": "{count} late",
     "empty": "No clients with this status.",
     "none": "No clients yet.",
@@ -234,7 +226,10 @@
     "roleOf": "{name}: role",
     "removeFromClient": "Remove from client",
     "removeConfirm": "Remove {name} from this client? They lose access to its work.",
-    "addPersonPick": "+ Add person"
+    "addPersonPick": "+ Add person",
+    "nothingDue": "Nothing with a deadline",
+    "open": "Open",
+    "nextDeadline": "Next deadline"
   },
   "team": {
     "title": "Team",
@@ -913,11 +908,12 @@
   "bank": {
     "title": "Content bank",
     "new": "+ New post",
-    "intro": "Every post idea for this client (reels, posts, carousels) until it gets a posting date. Then it goes to the editor as a task. Posted and Dropped keep what's done, to look back at.",
+    "intro": "Every post idea for this client (reels, posts, carousels) until it gets a posting date. Then it goes to the editor as a task. In review shows what's with the client now; Posted and Dropped keep what's done, to look back at.",
     "tab": {
       "ready": "Shot, no date",
       "shoot": "On a shoot",
       "ideas": "Ideas",
+      "review": "In review",
       "posted": "Posted",
       "dropped": "Dropped"
     },
@@ -926,7 +922,8 @@
       "shoot": "Nothing waiting on a shoot.",
       "ready": "Nothing filmed is waiting for a date.",
       "dropped": "Nothing dropped.",
-      "posted": "Nothing posted yet."
+      "posted": "Nothing posted yet.",
+      "review": "Nothing is with the client for review."
     },
     "shootOn": "Shoot {date}",
     "notShotOn": "Not shot {date}",
@@ -951,7 +948,9 @@
     "postedOn": "Posted {date}",
     "sortNewestPosted": "Newest post first",
     "sortOldestPosted": "Oldest post first",
-    "shootPassed": "day passed"
+    "shootPassed": "day passed",
+    "sortSoonestPosting": "Soonest posting first",
+    "sortLatestPosting": "Latest posting first"
   },
   "taskViews": {
     "board": "Board",

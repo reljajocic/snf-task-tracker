@@ -23,7 +23,7 @@ const stretched = "outline-none after:absolute after:inset-0 after:content-[''] 
 type Shoot = { id: string; date: IsoDate; location: string | null };
 
 /** One shelf of the video bank, with the move that takes a video to the next step. */
-export function VideoBank({ tab, videos, shoots, today }: { tab: "ideas" | "shoot" | "ready" | "posted" | "dropped"; videos: Task[]; shoots: Shoot[]; today: IsoDate }) {
+export function VideoBank({ tab, videos, shoots, today }: { tab: "ideas" | "shoot" | "ready" | "review" | "posted" | "dropped"; videos: Task[]; shoots: Shoot[]; today: IsoDate }) {
   const t = useTranslations("bank");
   const tf = useTranslations("format");
   const tAll = useTranslations();
@@ -66,7 +66,9 @@ export function VideoBank({ tab, videos, shoots, today }: { tab: "ideas" | "shoo
   );
   const norm = (x: string) => x.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
   const needle = norm(q.trim());
-  const when = (v: Task) => (tab === "posted" ? (v.published_at ?? v.publish_date) : null) ?? v.shoot?.date ?? v.dropped_at ?? v.created_at.slice(0, 10);
+  const when = (v: Task) => (tab === "posted" ? (v.published_at ?? v.publish_date) : tab === "review" ? (v.publish_date ?? "9999") : null) ?? v.shoot?.date ?? v.dropped_at ?? v.created_at.slice(0, 10);
+  // In review, the default order is the soonest posting first (the review to chase), not the newest.
+  const soonestFirst = tab === "review";
   const shown = videos
     .filter(
       (v) =>
@@ -78,7 +80,11 @@ export function VideoBank({ tab, videos, shoots, today }: { tab: "ideas" | "shoo
         (!needle || norm([v.title, v.on_camera ?? "", ...v.script.map((sec) => sec.text)].join(" ")).includes(needle)),
     )
     .sort((a, b) =>
-      sort === "title" ? a.title.localeCompare(b.title) : sort === "oldest" ? when(a).localeCompare(when(b)) : when(b).localeCompare(when(a)),
+      sort === "title"
+        ? a.title.localeCompare(b.title)
+        : (sort === "oldest") !== soonestFirst
+          ? when(a).localeCompare(when(b))
+          : when(b).localeCompare(when(a)),
     );
   const activeFilters = [needle, type, location, profile, shootFilter !== "all", sort !== "newest"].filter(Boolean).length;
   // Phones: the two selects share a row under the search field (they used to take a row each).
@@ -128,8 +134,8 @@ export function VideoBank({ tab, videos, shoots, today }: { tab: "ideas" | "shoo
             className="h-9 w-full rounded-full border border-line2 bg-transparent px-4 text-[14px] text-ink outline-none focus:border-accent sm:w-auto sm:min-w-[200px] sm:max-w-[320px] sm:flex-1"
           />
           <select value={sort} onChange={(e) => setSort(e.target.value as typeof sort)} aria-label={t("sort")} className={selectCls}>
-            <option value="newest">{t(tab === "posted" ? "sortNewestPosted" : "sortNewest")}</option>
-            <option value="oldest">{t(tab === "posted" ? "sortOldestPosted" : "sortOldest")}</option>
+            <option value="newest">{t(tab === "posted" ? "sortNewestPosted" : tab === "review" ? "sortSoonestPosting" : "sortNewest")}</option>
+            <option value="oldest">{t(tab === "posted" ? "sortOldestPosted" : tab === "review" ? "sortLatestPosting" : "sortOldest")}</option>
             <option value="title">{t("sortTitle")}</option>
           </select>
           {shootOptions.length > 0 && (
@@ -260,7 +266,7 @@ export function VideoBank({ tab, videos, shoots, today }: { tab: "ideas" | "shoo
                     >
                       {t("restore")}
                     </button>
-                  ) : tab === "posted" ? null : (
+                  ) : tab === "posted" || tab === "review" ? null : (
                     <button type="button" disabled={disabled} onClick={() => run(v.id, () => updateTask(v.id, { dropped_at: today }))} className={`${action} text-ink3`}>
                       {t("drop")}
                     </button>
