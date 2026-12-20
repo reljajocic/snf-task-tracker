@@ -42,3 +42,22 @@ export function dropboxVideoUrl(url: string): string | null {
     return null;
   }
 }
+
+/**
+ * A still image for a share link (Drive's own thumbnail, YouTube's poster), or null. Drive serves it only for files
+ * shared with anyone who has the link; callers fall back to the plain poster when it doesn't load.
+ */
+export function thumbUrl(url: string, width = 720): string | null {
+  try {
+    const u = new URL(url);
+    const host = u.hostname.replace(/^www\./, "");
+    if (host === "drive.google.com") {
+      const id = u.pathname.match(/\/file\/d\/([^/]+)/)?.[1] ?? u.searchParams.get("id");
+      return id ? `https://drive.google.com/thumbnail?id=${encodeURIComponent(id)}&sz=w${width}` : null;
+    }
+    const yt = host === "youtu.be" ? u.pathname.slice(1) : host.endsWith("youtube.com") ? u.searchParams.get("v") ?? u.pathname.match(/\/(?:shorts|embed)\/([^/]+)/)?.[1] : null;
+    return yt ? `https://i.ytimg.com/vi/${encodeURIComponent(yt)}/hqdefault.jpg` : null;
+  } catch {
+    return null;
+  }
+}

@@ -859,7 +859,24 @@
     "factShoot": "Snimanje",
     "close": "Zatvori",
     "versionN": "Verzija {n}",
-    "metaDescription": "Tvoji videi, raspored objava i snimanja sa Slate n' Frame."
+    "metaDescription": "Tvoji videi, raspored objava i snimanja sa Slate n' Frame.",
+    "dash": {
+      "awaiting": "Čeka Vas",
+      "next7": "Objava u narednih 7 dana",
+      "postedMonth": "Objavljeno ovog meseca",
+      "nextShoot": "Sledeće snimanje",
+      "noShootShort": "Nema zakazanog snimanja",
+      "week": "Narednih 7 dana",
+      "today": "Danas",
+      "free": "Bez objave",
+      "later": "Kasnije",
+      "pipeline": "Gde je šta",
+      "inWorks": "{n, plural, one {# u izradi} few {# u izradi} other {# u izradi}}",
+      "recent": "Nedavno objavljeno",
+      "noRecent": "Ništa nije objavljeno u poslednjih mesec dana.",
+      "scripts": "Skripte: odobreno {approved} od {total}",
+      "reportHint": "Šta je izašlo svakog meseca i kako je prošlo."
+    }
   },
   "shootSheet": {
     "addNote": "+ Napomena",

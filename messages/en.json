@@ -859,7 +859,24 @@
     "factShoot": "Shoot day",
     "close": "Close",
     "versionN": "Version {n}",
-    "metaDescription": "Your videos, posting schedule and shoots with Slate n' Frame."
+    "metaDescription": "Your videos, posting schedule and shoots with Slate n' Frame.",
+    "dash": {
+      "awaiting": "Waiting for you",
+      "next7": "Posting in the next 7 days",
+      "postedMonth": "Posted this month",
+      "nextShoot": "Next shoot",
+      "noShootShort": "No shoot scheduled",
+      "week": "Next 7 days",
+      "today": "Today",
+      "free": "No post",
+      "later": "Later",
+      "pipeline": "Where everything is",
+      "inWorks": "{n, plural, one {# in the works} other {# in the works}}",
+      "recent": "Recently posted",
+      "noRecent": "Nothing posted in the last month.",
+      "scripts": "Scripts: {approved} of {total} approved",
+      "reportHint": "What went out each month and how it did."
+    }
   },
   "shootSheet": {
     "addNote": "+ Note",

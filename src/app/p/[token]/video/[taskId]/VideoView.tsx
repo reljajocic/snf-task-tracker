@@ -59,12 +59,12 @@ export async function VideoView({ token, taskId, versionParam, inModal = false }
             <video src={file} title={video.title} controls playsInline preload="metadata" className="absolute inset-0 size-full bg-ink-black object-contain" />
           ) : !url ? (
             <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 px-6 text-center">
-              <Poster className="size-[76px] rounded-full text-[24px]" />
+              <Poster large disc={false} className="size-[76px] rounded-full" />
               <span className="text-[14px] font-medium text-offwhite">{t("portal.noVideo")}</span>
             </div>
           ) : (
             <a href={safeHref(url)} target="_blank" rel="noreferrer" className="absolute inset-0 flex flex-col items-center justify-center gap-3">
-              <Poster className="size-[76px] rounded-full text-[24px]" />
+              <Poster large disc={false} className="size-[76px] rounded-full" />
               <span className="text-[14px] font-medium text-offwhite">{t("portal.openVideo")}</span>
             </a>
           )}

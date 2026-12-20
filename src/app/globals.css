@@ -14,6 +14,7 @@
   --pop: rgba(36, 33, 34, 0.86); /* popovers and menus: glass, still readable over content */
   --glass: rgba(30, 27, 28, 0.72); /* the phone's floating bar */
   --shadow-glass: 0 12px 32px rgb(13 9 11 / 0.34);
+  --shadow-card: 0 1px 2px rgb(13 9 11 / 0.22), 0 6px 18px rgb(13 9 11 / 0.14); /* cards: a soft lift, like the glass chrome */
   --glass-active: rgba(244, 243, 237, 0.11); /* the current tab's capsule in the glass bar */
   /* A label over someone else's picture (an embedded post): the same dark pill in both themes. */
   --scrim: rgba(18, 16, 17, 0.82);
@@ -84,6 +85,7 @@
   --pop: rgba(255, 255, 255, 0.88);
   --glass: rgba(250, 249, 245, 0.74);
   --shadow-glass: 0 10px 28px rgba(47, 45, 46, 0.12);
+  --shadow-card: 0 1px 2px rgb(47 45 46 / 0.06), 0 6px 18px rgb(47 45 46 / 0.06);
   --shadow-overlay: 0 18px 48px rgb(47 45 46 / 0.2);
   --glass-active: rgba(47, 45, 46, 0.08);
   --glass-edge: rgba(47, 45, 46, 0.1);
@@ -160,6 +162,14 @@
   --color-offwhite: #f4f3ed;
   --color-ink-black: #1c1a1b;
   --poster-top: #3b3839; /* a video's poster without a picture: charcoal fading to ink black */
+  /* Glows of the stand-in posters (same in both themes: the poster is always dark). Kept off the status colours. */
+  --poster-glow-0: #ea693a;
+  --poster-glow-1: #6b6fd4;
+  --poster-glow-2: #c9a27a;
+  --poster-glow-3: #c25a8c;
+  --poster-glow-4: #2f7f9e;
+  --poster-glow-5: #9a8fd0;
+  --poster-disc: rgb(13 9 11 / 0.35); /* the play button's disc over a poster */
 }
 
 html {
@@ -196,9 +206,20 @@ p {
   background-color: var(--canvas);
 }
 
-/* Cards: a flat surface with a hairline. */
+/* Cards: a surface with a hairline. */
 .bg-surf.border-line {
   border-color: var(--card-edge);
+}
+/* Cards and rows speak the same glass language as the controls on them and the floating chrome: a lit top edge
+   and a soft lift. In a layer, so utilities (shadow-none) and the focus ring win; fields and dense calendar chips
+   (rounded-sm) stay flat, and stacks that scroll sideways keep only the edge (their clip would cut the lift). */
+@layer components {
+  :where(.bg-surf.border-line.rounded-lg, .bg-surf.border-accent.rounded-lg, .snf-stack > *) {
+    box-shadow: inset 0 1px 0 var(--glass-shine), var(--shadow-card);
+  }
+  :where(.snf-stack.overflow-x-auto > *, .snf-rows > tbody > tr > td) {
+    box-shadow: inset 0 1px 0 var(--glass-shine);
+  }
 }
 /* A list of separate cards (videos, posts, tasks) instead of one block with dividers. */
 @layer components {
@@ -606,3 +627,18 @@ p {
 select.glass-chip[class~="border-line2"] {
   border-color: transparent;
 }
+
+/* Stand-in posters for videos with no picture yet: dark like a phone screen, lit by one glow. Six glows, picked
+   from the video's id, so a list of placeholders doesn't read as one grey block; none is a status colour. */
+.poster-fill {
+  --glow: var(--poster-glow-0);
+  background:
+    radial-gradient(120% 70% at var(--gx, 30%) var(--gy, 20%), color-mix(in oklab, var(--glow) 62%, transparent), transparent 62%),
+    radial-gradient(90% 50% at calc(100% - var(--gx, 30%)) 95%, color-mix(in oklab, var(--glow) 22%, transparent), transparent 70%),
+    linear-gradient(170deg, var(--poster-top), var(--color-ink-black) 70%);
+}
+.poster-fill[data-v="1"] { --glow: var(--poster-glow-1); --gx: 75%; --gy: 15%; }
+.poster-fill[data-v="2"] { --glow: var(--poster-glow-2); --gx: 20%; --gy: 75%; }
+.poster-fill[data-v="3"] { --glow: var(--poster-glow-3); --gx: 70%; --gy: 60%; }
+.poster-fill[data-v="4"] { --glow: var(--poster-glow-4); --gx: 50%; --gy: 10%; }
+.poster-fill[data-v="5"] { --glow: var(--poster-glow-5); --gx: 25%; --gy: 40%; }
