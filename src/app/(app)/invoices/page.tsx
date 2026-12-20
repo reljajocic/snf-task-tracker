@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { IntentLink as Link } from "@/components/ui/IntentLink";
 import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { AvatarStack } from "@/components/ui/Avatar";

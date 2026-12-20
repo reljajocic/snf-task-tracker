@@ -22,6 +22,7 @@
   --glass-edge: rgba(244, 243, 237, 0.14);
   --glass-shine: rgba(255, 255, 255, 0.09);
   --chip-edge: rgba(244, 243, 237, 0.14); /* the hairline of light round a glass control */
+  --card-control-edge: transparent; /* controls inside a card: no hairline on dark */
   --shadow-seg: 0 1px 4px rgb(13 9 11 / 0.28); /* the active option lifted in a segmented track */
   --shadow-accent: inset 0 1px 0 rgb(255 255 255 / 0.28), 0 6px 18px rgb(158 64 33 / 0.28); /* rust button: lit top, rust glow */
   --line: rgba(244, 243, 237, 0.09);
@@ -91,6 +92,7 @@
   --glass-edge: rgba(47, 45, 46, 0.1);
   --glass-shine: rgba(255, 255, 255, 0.75);
   --chip-edge: rgba(47, 45, 46, 0.18); /* stronger on the light canvas, so controls don't fade into white cards */
+  --card-control-edge: var(--chip-edge); /* a faint fill alone vanishes on a white card: keep the hairline */
   --shadow-seg: 0 1px 4px rgb(47 45 46 / 0.22);
   --shadow-accent: inset 0 1px 0 rgb(255 255 255 / 0.3), 0 6px 18px rgb(158 64 33 / 0.2);
   --card-edge: rgba(47, 45, 46, 0.12);
@@ -364,6 +366,14 @@ p {
   :where(button, a, summary):where([class~="border-line2"]):where(:not([class*="size-"], [class~="border-dashed"], :disabled)):hover {
     background-color: var(--glass-active);
   }
+}
+
+/* Inside a card the controls are flat: a plain fill, no lit edge or hairline. Glass on glass would read as a card in
+   a card. Same selectors as above (specificity 0 too), so this later rule wins and the hover fill still applies. */
+:where(.snf-stack > *, .bg-surf.rounded-lg:is(.border-line, .border-line2, [class*="border-accent"]))
+  :where(.glass-chip, :is(button, a, summary)[class~="border-line2"]:not([class*="size-"], [class~="border-dashed"])) {
+  box-shadow: inset 0 0 0 1px var(--card-control-edge);
+  background-color: var(--chip);
 }
 
 /* The phone's account menu: covers the screen, the page behind it heavily blurred and dimmed. */

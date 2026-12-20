@@ -73,16 +73,17 @@
     "invalidEmail": "Unesi ispravnu email adresu.",
     "genericError": "Nešto nije u redu. Probaj ponovo za minut.",
     "checkTitle": "Proveri email",
-    "checkLead": "Poslali smo link na <b>{email}</b>. Važi 15 minuta.",
-    "checkLeadMobile": "Link stiže na {email}. Otvori ga na ovom telefonu.",
-    "codeLabel": "Ili unesi kod iz emaila",
-    "codeSubmit": "Prijavi se kodom",
-    "codeInvalid": "Kod nije ispravan ili je istekao.",
+    "checkLead": "Poslali smo link i kod na <b>{email}</b>. Otvori link ili ovde upiši kod. Oba važe 15 minuta.",
+    "checkLeadMobile": "Poslali smo link i kod na {email}. Otvori link na ovom telefonu ili ovde upiši kod.",
+    "codeLabel": "Kod iz emaila",
+    "codeSubmit": "Prijavi se",
+    "codeInvalid": "Kod nije ispravan ili je istekao. Proveri email ili pošalji novi.",
     "resend": "Pošalji ponovo",
     "resent": "Poslato ponovo",
     "changeEmail": "Promeni email",
     "linkExpired": "Link za prijavu nije ispravan ili je istekao. Zatraži novi.",
-    "inactive": "Pristup ti je uklonjen. Javi se adminu ako je greška."
+    "inactive": "Pristup ti je uklonjen. Javi se adminu ako je greška.",
+    "signingIn": "Prijavljujem…"
   },
   "home": {
     "title": "Početna",

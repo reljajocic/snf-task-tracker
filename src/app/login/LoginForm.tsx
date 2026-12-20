@@ -14,6 +14,8 @@ export function LoginForm({ initialError }: { initialError: "linkExpired" | "ina
   const [code, setCode] = useState("");
   const [error, setError] = useState<string | null>(initialError ? t(initialError) : null);
   const [resent, setResent] = useState(false);
+  // Which wait is on: checking the code (the button says so) or sending again.
+  const [verifying, setVerifying] = useState(false);
   const [pending, startTransition] = useTransition();
 
   const handle = (result: LoginResult, onOk: () => void) => {
@@ -27,13 +29,17 @@ export function LoginForm({ initialError }: { initialError: "linkExpired" | "ina
       handle(await sendLoginLink(email), () => {
         setStep("sent");
         setResent(again);
+        // A new code replaces the old one.
+        if (again) setCode("");
       });
     });
 
   const verify = () =>
     startTransition(async () => {
       setError(null);
+      setVerifying(true);
       handle(await verifyLoginCode(email, code), () => {});
+      setVerifying(false);
     });
 
   const errorLine = error && (
@@ -73,13 +79,13 @@ export function LoginForm({ initialError }: { initialError: "linkExpired" | "ina
             placeholder={t("emailPlaceholder")}
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            className="h-14 rounded-md border border-offwhite/36 bg-offwhite/6 px-4 text-[18px] text-offwhite outline-none placeholder:text-offwhite/40 focus:border-accent lg:h-[52px] lg:rounded-none lg:border-0 lg:border-b-2 lg:border-offwhite/36 lg:focus:border-accent lg:bg-transparent lg:px-0 lg:text-[18px]"
+            className="h-14 rounded-md border border-offwhite/36 bg-offwhite/6 px-4 text-[18px] text-offwhite outline-none placeholder:text-offwhite/40 focus:border-accent"
           />
         </label>
 
         {errorLine}
 
-        <Button type="submit" size="lg" disabled={pending} className="h-14 w-full font-semibold lg:h-[52px] lg:w-auto lg:self-start lg:font-medium">
+        <Button type="submit" size="lg" disabled={pending} className="h-14 w-full font-semibold">
           {pending ? t("sending") : t("send")}
         </Button>
 
@@ -92,7 +98,7 @@ export function LoginForm({ initialError }: { initialError: "linkExpired" | "ina
     <div className="flex flex-col gap-[22px] lg:gap-7">
       <div className="flex flex-col gap-2.5 lg:gap-3">
         <h1 className="display text-[32px] lg:text-[40px]">{t("checkTitle")}</h1>
-        <p className="text-[15px] leading-[1.55] text-offwhite/70 lg:text-[16px]">
+        <p id="check-lead" className="text-[15px] leading-[1.55] text-offwhite/70 lg:text-[16px]">
           <span className="lg:hidden">{t("checkLeadMobile", { email })}</span>
           <span className="hidden lg:inline">
             {t.rich("checkLead", { email, b: (chunks) => <span className="text-offwhite">{chunks}</span> })}
@@ -100,42 +106,45 @@ export function LoginForm({ initialError }: { initialError: "linkExpired" | "ina
         </p>
       </div>
 
+      {/* One thing to do here: type the code and sign in. Sending again and changing the email are quiet links below. */}
       <form
-        className="flex flex-col gap-2.5"
+        className="flex flex-col gap-4"
         onSubmit={(e) => {
           e.preventDefault();
           verify();
         }}
       >
-        <span className="eyebrow" style={{ color: "rgba(244,243,237,.48)" }}>
-          {t("codeLabel")}
-        </span>
-        <div className="flex gap-2">
+        <label className="flex flex-col gap-2.5">
+          <span className="eyebrow" style={{ color: "rgba(244,243,237,.64)" }}>
+            {t("codeLabel")}
+          </span>
           <input
             name="code"
             inputMode="numeric"
             autoComplete="one-time-code"
             maxLength={8}
+            autoFocus
+            aria-describedby="check-lead"
             value={code}
-            onChange={(e) => setCode(e.target.value)}
-            aria-label={t("codeLabel")}
-            className="h-12 min-w-0 flex-1 rounded-md border border-offwhite/36 bg-offwhite/6 px-4 text-[18px] tracking-[0.3em] text-offwhite outline-none focus:border-accent"
+            onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))}
+            className="h-16 w-full rounded-md border border-offwhite/36 bg-offwhite/6 px-4 indent-[0.4em] text-center text-[32px] font-semibold tracking-[0.4em] text-offwhite outline-none focus:border-accent"
           />
-          {/* The main action on this screen: the brand button, clearly a button even before the code is in. */}
-          <Button type="submit" size="sm" disabled={pending || code.length < 6} className="h-12 flex-none px-5">
-            {t("codeSubmit")}
-          </Button>
-        </div>
+        </label>
+
+        {errorLine}
+
+        <Button type="submit" size="lg" disabled={pending || code.length < 6} className="h-14 w-full font-semibold">
+          {pending && verifying ? t("signingIn") : t("codeSubmit")}
+        </Button>
       </form>
 
-      {errorLine}
-
-      <div className="flex flex-col gap-3 lg:flex-row lg:gap-4">
+      <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
         <button
           type="button"
           onClick={() => send(true)}
           disabled={pending}
-          className="hidden h-11 cursor-pointer rounded-md border border-offwhite/36 px-4 text-[14px] font-medium text-offwhite disabled:opacity-45 lg:block"
+          aria-live="polite"
+          className="h-11 cursor-pointer text-[14px] font-medium text-offwhite/70 underline-offset-4 hover:text-offwhite hover:underline disabled:opacity-45"
         >
           {resent ? t("resent") : t("resend")}
         </button>
@@ -146,7 +155,7 @@ export function LoginForm({ initialError }: { initialError: "linkExpired" | "ina
             setCode("");
             setError(null);
           }}
-          className="h-14 cursor-pointer rounded-md border border-offwhite/36 text-[15px] font-medium text-offwhite lg:h-11 lg:border-0 lg:px-2 lg:text-[14px] lg:text-offwhite/70"
+          className="h-11 cursor-pointer text-[14px] font-medium text-offwhite/70 underline-offset-4 hover:text-offwhite hover:underline"
         >
           {t("changeEmail")}
         </button>

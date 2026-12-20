@@ -5,7 +5,7 @@ import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 import { useOverlayHref } from "@/components/tasks/links";
 import { Segmented } from "@/components/ui/Segmented";
-import Link from "next/link";
+import { IntentLink as Link } from "@/components/ui/IntentLink";
 
 const VIEWS = [
   { href: "/kanban", key: "board" },

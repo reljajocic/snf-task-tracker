@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import { IntentLink as Link } from "@/components/ui/IntentLink";
 import { usePathname, useSearchParams } from "next/navigation";
 import { useEffect } from "react";
 import { contentHref, rememberClient, useRememberedClient } from "@/lib/client-memory";

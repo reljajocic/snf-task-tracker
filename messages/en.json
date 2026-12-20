@@ -73,16 +73,17 @@
     "invalidEmail": "Enter a valid email address.",
     "genericError": "Something went wrong. Try again in a minute.",
     "checkTitle": "Check your email",
-    "checkLead": "We sent a link to <b>{email}</b>. It's valid for 15 minutes.",
-    "checkLeadMobile": "The link is on its way to {email}. Open it on this phone.",
-    "codeLabel": "Or enter the code from the email",
-    "codeSubmit": "Sign in with code",
-    "codeInvalid": "That code is wrong or has expired.",
+    "checkLead": "We sent a sign-in link and a code to <b>{email}</b>. Open the link, or type the code here. Both work for 15 minutes.",
+    "checkLeadMobile": "We sent a link and a code to {email}. Open the link on this phone, or type the code here.",
+    "codeLabel": "Code from the email",
+    "codeSubmit": "Sign in",
+    "codeInvalid": "That code is wrong or has expired. Check the email or send a new one.",
     "resend": "Send again",
     "resent": "Sent again",
     "changeEmail": "Change email",
     "linkExpired": "That sign-in link is invalid or has expired. Request a new one.",
-    "inactive": "Your access has been removed. Ask the admin if this is a mistake."
+    "inactive": "Your access has been removed. Ask the admin if this is a mistake.",
+    "signingIn": "Signing in…"
   },
   "home": {
     "title": "Home",

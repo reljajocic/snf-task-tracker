@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { IntentLink as Link } from "@/components/ui/IntentLink";
 import { getTranslations } from "next-intl/server";
 import { ClientMark } from "@/components/ClientMark";
 import { BackLink } from "@/components/shell/PageTitle";

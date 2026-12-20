@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { IntentLink as Link } from "@/components/ui/IntentLink";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { TaskLine } from "@/components/tasks/rows";
