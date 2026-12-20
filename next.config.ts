@@ -31,7 +31,9 @@ const nextConfig: NextConfig = {
     serverActions: { bodySizeLimit: "4mb" },
     // Going back to a screen seen in the last 30 s shows it at once instead of asking the server again.
     // Saving anything clears this (revalidatePath / router.refresh), and AutoRefresh keeps it current.
-    staleTimes: { dynamic: 30 },
+    // Pages loaded ahead (the content pages prefetch each other) keep for 30 s too, not the default 5 min, so a
+    // switch never shows minutes-old work; past that, hovering the link loads it again.
+    staleTimes: { dynamic: 30, static: 30 },
   },
 };
 

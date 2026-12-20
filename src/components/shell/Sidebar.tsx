@@ -8,12 +8,14 @@ import { Avatar } from "@/components/ui/Avatar";
 import type { Profile } from "@/lib/auth";
 import { SIDEBAR_COOKIE } from "@/lib/theme";
 import { NAV_ICONS } from "./icons";
+import { contentHref, useRememberedClient } from "@/lib/client-memory";
 import { ADMIN_ONLY_NAV, CONTENT_NAV, INVOICES_NAV, SIDEBAR_NAV, SETTINGS_NAV, isActive, type NavItem } from "./nav";
 
-function NavLink({ item, active, label, collapsed }: { item: NavItem; active: boolean; label: string; collapsed: boolean }) {
+function NavLink({ item, active, label, collapsed, href, prefetch }: { item: NavItem; active: boolean; label: string; collapsed: boolean; href?: string; prefetch?: boolean }) {
   return (
     <Link
-      href={item.href}
+      href={href ?? item.href}
+      prefetch={prefetch}
       aria-current={active ? "page" : undefined}
       title={collapsed ? label : undefined}
       className={`flex h-11 items-center gap-3 whitespace-nowrap rounded-full text-[15px] font-medium transition-colors duration-[var(--dur-fast)] ${
@@ -35,6 +37,8 @@ function NavLink({ item, active, label, collapsed }: { item: NavItem; active: bo
 export function Sidebar({ profile, initialCollapsed, invoices }: { profile: Profile; initialCollapsed: boolean; invoices: boolean }) {
   const t = useTranslations();
   const pathname = usePathname();
+  const client = useRememberedClient();
+  const onContent = pathname.startsWith("/content");
   const [collapsed, setCollapsed] = useState(initialCollapsed);
 
   const toggle = () => {
@@ -82,7 +86,16 @@ export function Sidebar({ profile, initialCollapsed, invoices }: { profile: Prof
         {profile.role !== "admin" && (collapsed ? <div aria-hidden className="mx-3 my-3 border-t border-line" /> : <div className="eyebrow px-3.5 pb-1.5 pt-5">{t("nav.contentGroup")}</div>)}
         {profile.role !== "admin" &&
           CONTENT_NAV.map((item) => (
-            <NavLink key={item.href} item={item} active={isActive(pathname, item)} label={t(`nav.${item.key}`)} collapsed={collapsed} />
+            // For the remembered client; while on a content page the other two load ahead, so switching is instant.
+            <NavLink
+              key={item.href}
+              item={item}
+              href={contentHref(item.href, client)}
+              prefetch={onContent ? true : undefined}
+              active={isActive(pathname, item)}
+              label={t(`nav.${item.key}`)}
+              collapsed={collapsed}
+            />
           ))}
       </nav>
 

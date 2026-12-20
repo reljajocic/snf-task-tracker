@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
-import { useEffect, useSyncExternalStore } from "react";
+import { useEffect } from "react";
+import { contentHref, rememberClient, useRememberedClient } from "@/lib/client-memory";
 import { useTranslations } from "next-intl";
 import { CONTENT_NAV, isActive } from "@/components/shell/nav";
 import { Segmented } from "@/components/ui/Segmented";
@@ -20,10 +21,10 @@ export function ContentTabs() {
   const client = params.get("client");
   // A client opened by link (e.g. from the client page) becomes the remembered one too.
   useEffect(() => {
-    if (client && client !== "all") document.cookie = `snf-client=${client}; path=/; max-age=31536000; samesite=lax`;
+    if (client) rememberClient(client);
   }, [client]);
   // The client shown: from the link, else the remembered one (the page falls back to it the same way).
-  const remembered = useSyncExternalStore(onClientShown, readRememberedClient, () => null);
+  const remembered = useRememberedClient();
   const shown = client && client !== "all" ? client : remembered;
   const onShoots = pathname.startsWith("/content/shoots");
   const tab = params.get("tab");
@@ -43,7 +44,7 @@ export function ContentTabs() {
     <nav className="flex items-center gap-2 px-5 pb-1 pt-4 lg:hidden">
       <div className="no-scrollbar min-w-0 overflow-x-auto">
         {/* Short names, so the three and "+" fit one row. */}
-        <Segmented size="sm" nowrap items={CONTENT_NAV.map((item) => ({ key: item.href, label: t(`${item.key}Short`), href: item.href, active: isActive(pathname, item) }))} />
+        <Segmented size="sm" nowrap items={CONTENT_NAV.map((item) => ({ key: item.href, label: t(`${item.key}Short`), href: contentHref(item.href, remembered), active: isActive(pathname, item) }))} />
       </div>
       <Link href={plus.href} scroll={false} aria-label={plus.label} title={plus.label} className="ml-auto grid size-9 flex-none place-items-center rounded-full bg-accent text-[22px] leading-none text-charcoal">
         +
@@ -52,19 +53,8 @@ export function ContentTabs() {
   );
 }
 
-const onClientShown = (cb: () => void) => {
-  window.addEventListener(CLIENT_SHOWN, cb);
-  return () => window.removeEventListener(CLIENT_SHOWN, cb);
-};
-const readRememberedClient = () => document.cookie.match(/(?:^|; )snf-client=([^;]+)/)?.[1] ?? null;
-
-const CLIENT_SHOWN = "snf-client-shown";
-
 /** Put on a content page: the client it shows (picked or fallen back to) is remembered, and "+" uses it. */
 export function ShownClient({ id }: { id: string }) {
-  useEffect(() => {
-    document.cookie = `snf-client=${id}; path=/; max-age=31536000; samesite=lax`;
-    window.dispatchEvent(new Event(CLIENT_SHOWN));
-  }, [id]);
+  useEffect(() => rememberClient(id), [id]);
   return null;
 }

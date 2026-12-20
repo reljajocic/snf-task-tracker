@@ -2,6 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { rememberClient } from "@/lib/client-memory";
 
 /** The client switcher, first in the filter row (bold, but not in the accent colour: the page's main action keeps that). `allLabel` adds an "all clients" option (value "all"). */
 export function ClientPicker({ clients, value, allLabel }: { clients: { id: string; name: string }[]; value: string; allLabel?: string }) {
@@ -14,7 +15,7 @@ export function ClientPicker({ clients, value, allLabel }: { clients: { id: stri
       value={value}
       onChange={(e) => {
         // Remembered for the other content pages (shoots / schedule / video bank).
-        if (e.target.value !== "all") document.cookie = `snf-client=${e.target.value}; path=/; max-age=31536000; samesite=lax`;
+        rememberClient(e.target.value);
         const next = new URLSearchParams(params);
         next.set("client", e.target.value);
         router.push(`${pathname}?${next}`);
