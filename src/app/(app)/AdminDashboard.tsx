@@ -29,7 +29,7 @@ export async function AdminDashboard() {
   const [tasks, lookups, shoots, t, { data: portal }] = await Promise.all([
     getTasks({ includeDone: true }),
     getLookups(),
-    getShootDays(),
+    getShootDays({ from: today }),
     getTranslations(),
     supabase.from("portal_activity").select("id, message, created_at, client:clients(id, name)").order("created_at", { ascending: false })
       .limit(15)
@@ -217,7 +217,7 @@ export async function AdminDashboard() {
                 );
                 const cls = "flex gap-3 border-b border-l-[3px] border-b-line px-[18px] py-3 last:border-b-0";
                 return e.href ? (
-                  <Link key={i} href={e.href} className={`${cls} hover:bg-hover`} style={{ borderLeftColor: KIND_COLOR[e.kind] }}>{body}</Link>
+                  <Link key={i} href={e.href} prefetch={e.href.startsWith("?task=") ? false : undefined} className={`${cls} hover:bg-hover`} style={{ borderLeftColor: KIND_COLOR[e.kind] }}>{body}</Link>
                 ) : (
                   <div key={i} className={cls} style={{ borderLeftColor: KIND_COLOR[e.kind] }}>{body}</div>
                 );

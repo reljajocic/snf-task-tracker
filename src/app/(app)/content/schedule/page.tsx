@@ -69,15 +69,16 @@ export default async function SchedulePage({ searchParams }: PageProps<"/content
 
   // Two months, in the table and in the calendar (its grids show whole weeks, so load a week either side).
   const periodEnd = addDays(shiftMonth(m, 2), -1);
-  const videos = (await getClientVideos(client.id, { posting: { from: addDays(startOfWeek(m), -7), to: addDays(periodEnd, 7) } })).filter(
-    // Videos without a profile (e.g. meant for both) show in every profile until they're posted somewhere.
-    (v) => (!profile || !v.profile || v.profile === profile) && (!format || v.format === format),
-  );
-  // The client's shoot days in the same stretch, shown on their dates.
+  // The videos and the client's shoot days in the same stretch, both at once.
   const loadFrom = addDays(startOfWeek(m), -7);
-  const shoots = (await getShootDays())
-    .filter((s) => s.client?.id === client.id && s.date >= loadFrom && s.date <= addDays(periodEnd, 7))
-    .map((s) => ({ id: s.id, date: s.date, starts_at: s.starts_at, location: s.location }));
+  const loadTo = addDays(periodEnd, 7);
+  const [allVideos, shootDays] = await Promise.all([
+    getClientVideos(client.id, { posting: { from: loadFrom, to: loadTo } }),
+    getShootDays({ clientId: client.id, from: loadFrom, to: loadTo }),
+  ]);
+  // Videos without a profile (e.g. meant for both) show in every profile until they're posted somewhere.
+  const videos = allVideos.filter((v) => (!profile || !v.profile || v.profile === profile) && (!format || v.format === format));
+  const shoots = shootDays.map((s) => ({ id: s.id, date: s.date, starts_at: s.starts_at, location: s.location }));
   const byDate = new Map<IsoDate, typeof videos>();
   for (const v of videos) if (v.publish_date) byDate.set(v.publish_date, [...(byDate.get(v.publish_date) ?? []), v]);
 

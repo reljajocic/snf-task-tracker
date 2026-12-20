@@ -1,5 +1,6 @@
 import "server-only";
 import { createClient } from "@/lib/supabase/server";
+import type { IsoDate } from "@/lib/dates";
 import { TASK_SELECT, toTask, type Person, type RawTask, type Task } from "@/lib/tasks";
 
 /**
@@ -99,9 +100,14 @@ function toShoot(raw: RawShoot): ShootDay {
   };
 }
 
-export async function getShootDays(): Promise<ShootDay[]> {
+/** Shoot days you can see, by date. Narrow it (one client, a stretch of dates) where a page shows only part of them. */
+export async function getShootDays(opts: { clientId?: string; from?: IsoDate; to?: IsoDate } = {}): Promise<ShootDay[]> {
   const supabase = await createClient();
-  const { data, error } = await supabase.from("shoot_days").select(SHOOT_SELECT).order("date").returns<RawShoot[]>();
+  let query = supabase.from("shoot_days").select(SHOOT_SELECT).order("date");
+  if (opts.clientId) query = query.eq("client_id", opts.clientId);
+  if (opts.from) query = query.gte("date", opts.from);
+  if (opts.to) query = query.lte("date", opts.to);
+  const { data, error } = await query.returns<RawShoot[]>();
   if (error) throw error;
   return (data ?? []).map(toShoot);
 }

@@ -26,7 +26,7 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
     getTasks(),
     getLookups(),
     getTranslations(),
-    getShootDays(),
+    getShootDays({ from: getToday() }),
     // RLS: only the viewer's own choices.
     supabase.from("home_hidden_clients").select("client_id"),
   ]);

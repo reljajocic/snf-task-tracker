@@ -52,6 +52,8 @@ export function StatusMenu({
   const [picked, setPicked] = useState<{ version: string; patch: Partial<Task> } | null>(null);
   const shown = picked?.version === version ? picked.patch : {};
   const [open, setOpen] = useState(false);
+  // Counts the picks made here: each one replays the chip's pop and the ring in the new status colour.
+  const [bump, setBump] = useState(0);
   const [failed, setFailed] = useState(false);
   // Leaving Edit (a first cut, or the fixes after the client's changes): asks for the cut's Drive link first.
   const [asking, setAsking] = useState<Option | null>(null);
@@ -126,6 +128,7 @@ export function StatusMenu({
 
   const apply = (o: Option) => {
     setFailed(false);
+    setBump((n) => n + 1);
     if (save) return save(o.patch, o.optimistic);
     setPicked({ version, patch: o.optimistic });
     startTransition(async () => {
@@ -156,8 +159,12 @@ export function StatusMenu({
         }}
         className={`inline-flex max-w-full cursor-pointer items-center gap-2 whitespace-nowrap rounded-full border border-line2 font-medium text-ink disabled:cursor-default ${sz}`}
       >
-        <span className="size-2 flex-none rounded-full" style={{ background: ITEM_STATUS_COLOR[s] }} />
-        <span className="truncate">{label(s)}</span>
+        <span key={bump} className={`flex min-w-0 items-center gap-2 ${bump ? "snf-pop" : ""}`}>
+          <span className="relative size-2 flex-none rounded-full" style={{ background: ITEM_STATUS_COLOR[s] }}>
+            {bump > 0 && <span aria-hidden className="snf-ping absolute inset-0 rounded-full" style={{ background: ITEM_STATUS_COLOR[s] }} />}
+          </span>
+          <span className="truncate">{label(s)}</span>
+        </span>
         {!disabled && <span aria-hidden className="text-[11px] text-ink3">▾</span>}
       </button>
       {failed && (

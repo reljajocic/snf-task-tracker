@@ -1,6 +1,6 @@
 import "server-only";
 import { cache } from "react";
-import { requireProfile } from "@/lib/auth";
+import { requireUserId } from "@/lib/auth";
 import type { Buyer, Expense, Invoice, Issuer, Share, Subscription } from "@/lib/invoices";
 import { createClient } from "@/lib/supabase/server";
 
@@ -10,11 +10,12 @@ import { createClient } from "@/lib/supabase/server";
 export type InvoiceAccess = { finance: boolean; clientIds: string[]; any: boolean };
 
 export const getInvoiceAccess = cache(async (): Promise<InvoiceAccess> => {
-  const me = await requireProfile();
+  // The id comes from the session token (no round trip), so both questions go out at once.
+  const userId = await requireUserId();
   const supabase = await createClient();
   const [{ data: finance }, { data: picked }] = await Promise.all([
     supabase.rpc("can_see_finance"),
-    supabase.from("client_members").select("client_id").eq("user_id", me.id).eq("role", "manager").eq("sees_invoices", true),
+    supabase.from("client_members").select("client_id").eq("user_id", userId).eq("role", "manager").eq("sees_invoices", true),
   ]);
   const clientIds = (picked ?? []).map((m) => m.client_id);
   return { finance: !!finance, clientIds, any: !!finance || clientIds.length > 0 };

@@ -1,6 +1,5 @@
 // Small presentational pieces shared by every task view. No state, safe in server and client trees.
 import { useTranslations } from "next-intl";
-import type { ReactNode } from "react";
 import type { DueLabel, IsoDate } from "@/lib/dates";
 import { PRIORITY_COLOR, isDone, taskOverdue, type Task, type TaskPriority } from "@/lib/tasks";
 
@@ -13,26 +12,8 @@ export function chipClass(selected: boolean, extra = "") {
   ].join(" ");
 }
 
-export function Pill({
-  selected,
-  onClick,
-  children,
-  size = "md",
-  disabled,
-}: {
-  selected: boolean;
-  onClick?: () => void;
-  children: ReactNode;
-  size?: "sm" | "md" | "lg";
-  disabled?: boolean;
-}) {
-  const sz = size === "sm" ? "h-[30px] px-2.5 text-[12px]" : size === "lg" ? "h-[38px] px-3.5 text-[14px]" : "h-[34px] px-3 text-[13px]";
-  return (
-    <button type="button" aria-pressed={selected} disabled={disabled} onClick={onClick} className={chipClass(selected, sz)}>
-      {children}
-    </button>
-  );
-}
+// Pill is a client component (it pops when picked); it lives in Pill.tsx.
+export { Pill } from "./Pill";
 
 export function PriorityMark({ priority, label = true }: { priority: TaskPriority; label?: boolean }) {
   const t = useTranslations("priority");

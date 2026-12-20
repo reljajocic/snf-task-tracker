@@ -27,6 +27,7 @@ import { VideoSection } from "./VideoSection";
 import { ask } from "@/components/ui/Dialog";
 import { safeHref } from "@/lib/safe-url";
 import { Button } from "@/components/ui/Button";
+import { DrawnCheck } from "@/components/ui/DrawnCheck";
 
 const TONE = { late: "text-red-ink", today: "text-rust-ink", normal: "text-ink3" };
 
@@ -65,11 +66,11 @@ export function TaskPanel({ id, lookups, today, onClose }: { id: string; lookups
 
   return (
     <div className="fixed inset-0 z-40">
-      <button type="button" aria-label={t("close")} onClick={onClose} className="absolute inset-0 cursor-default bg-[var(--overlay)]" />
+      <button type="button" aria-label={t("close")} onClick={onClose} className="snf-fade absolute inset-0 cursor-default bg-[var(--overlay)]" />
       <section
         role="dialog"
         aria-modal="true"
-        className="group/panel absolute inset-0 flex flex-col bg-bg lg:inset-x-12 lg:inset-y-8 lg:mx-auto lg:max-w-[1800px] lg:overflow-hidden lg:rounded-lg lg:border lg:border-line2 lg:shadow-[var(--shadow-overlay)]"
+        className="snf-panel group/panel absolute inset-0 flex flex-col bg-bg lg:inset-x-12 lg:inset-y-8 lg:mx-auto lg:max-w-[1800px] lg:overflow-hidden lg:rounded-lg lg:border lg:border-line2 lg:shadow-[var(--shadow-overlay)]"
       >
         {missing ? (
           <div className="flex flex-1 flex-col items-start gap-4 p-7">
@@ -79,7 +80,20 @@ export function TaskPanel({ id, lookups, today, onClose }: { id: string; lookups
             </button>
           </div>
         ) : !detail ? (
-          <div className="flex-1 p-7 text-[14px] text-ink3">…</div>
+          // The shape of the task while it loads (header, title, a few fields), so the window doesn't jump when it arrives.
+          <div role="status" aria-busy="true" className="flex flex-1 flex-col">
+            <span className="sr-only">{t("loading")}</span>
+            <div className="flex items-center justify-between gap-3 border-b border-line px-5 py-3.5 lg:px-10 lg:py-5">
+              <span className="snf-skeleton h-4 w-40 rounded-full" />
+              <span className="snf-skeleton h-9 w-28 rounded-full max-lg:h-11" />
+            </div>
+            <div className="flex flex-col gap-5 px-5 pt-6 lg:w-1/2 lg:px-10 lg:pt-8">
+              <span className="snf-skeleton h-7 w-3/4 rounded-md" />
+              {[0, 1, 2, 3].map((i) => (
+                <span key={i} className="snf-skeleton h-5 rounded-md" style={{ width: `${88 - i * 14}%` }} />
+              ))}
+            </div>
+          </div>
         ) : (
           <PanelBody
             key={detail.task.id}
@@ -126,6 +140,8 @@ function PanelBody({
   const [drive, setDrive] = useState(task.drive_url ?? "");
   const [estimate, setEstimate] = useState(formatEstimate(task.estimate_minutes) ?? "");
   const [copied, setCopied] = useState(false);
+  // When the last change was saved: shows "Saved" for a moment (a new key replays it).
+  const [savedAt, setSavedAt] = useState(0);
   const [, startTransition] = useTransition();
   const disabled = !detail.canEdit;
 
@@ -135,9 +151,9 @@ function PanelBody({
     if (optimistic.drive_url !== undefined) setDrive(optimistic.drive_url ?? "");
     startTransition(async () => {
       const res = await updateTask(task.id, patch);
-      if (!res.ok) setError(t("saveFailed", { message: res.error }));
-      else setError(null);
-      onChanged();
+      if (!res.ok) return setError(t("saveFailed", { message: res.error }));
+      setError(null);
+      setSavedAt(Date.now());
     });
   };
 
@@ -151,8 +167,8 @@ function PanelBody({
     setTask((cur) => ({ ...cur, assignees: lookups.people.filter((p) => ids.includes(p.id)) }));
     startTransition(async () => {
       const res = await setAssignees(task.id, ids);
-      if (!res.ok) setError(t("saveFailed", { message: res.error }));
-      onChanged();
+      if (!res.ok) return setError(t("saveFailed", { message: res.error }));
+      setSavedAt(Date.now());
     });
   };
 
@@ -162,7 +178,6 @@ function PanelBody({
       const res = await deleteTask(task.id);
       if (!res.ok) return setError(t("saveFailed", { message: res.error }));
       onClose();
-      onChanged();
     });
   };
 
@@ -186,6 +201,16 @@ function PanelBody({
       <div className="flex items-center justify-between gap-3 border-b border-line px-5 py-3.5 lg:px-10 lg:py-5">
         <ItemWhere task={task} className="min-w-0" />
         <div className="flex flex-none items-center gap-1.5">
+          {/* Always here (so screen readers hear each "Saved"); placed over the left of the row, so showing it
+              never moves the status button. On phones it's read out but not shown (no room in the header). */}
+          <span role="status" aria-live="polite" className="pointer-events-none relative">
+            {savedAt > 0 && (
+              <span key={savedAt} className="snf-saved absolute right-1.5 top-1/2 inline-flex -translate-y-1/2 items-center gap-1 whitespace-nowrap text-[13px] font-medium text-[var(--status-done)] max-sm:sr-only">
+                <DrawnCheck size={14} />
+                {t("saved")}
+              </span>
+            )}
+          </span>
           <StatusMenu task={task} today={today} save={save} disabled={disabled} onReshoot={video ? () => setReshooting(true) : undefined} />
           <button type="button" onClick={copyLink} className="hidden h-9 cursor-pointer whitespace-nowrap rounded-md px-3 text-[13px] font-medium text-ink2 hover:text-ink sm:block">
             {copied ? t("copied") : t("copyLink")}

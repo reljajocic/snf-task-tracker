@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { after } from "next/server";
-import { requireProfile } from "@/lib/auth";
+import { requireProfile, requireUserId } from "@/lib/auth";
 import { today } from "@/lib/dates";
 import { notify } from "@/lib/notify";
 import { returnToIdeas } from "@/lib/reshoot";
@@ -187,35 +187,32 @@ export type TaskDetail = {
 };
 
 export async function loadTask(id: string): Promise<ActionResult<TaskDetail>> {
-  const me = await requireProfile();
   const supabase = await createClient();
+  const userId = await requireUserId();
 
-  const [{ data: raw, error }, { data: comments }] = await Promise.all([
-    supabase.from("tasks").select(TASK_SELECT).eq("id", id).maybeSingle<RawTask>(),
+  // One round: the task with its creator, its comments, who I am, and my roles on clients (to see whether I manage
+  // this one). All of it is small, so nothing waits on the task to arrive first.
+  const [me, { data: raw, error }, { data: comments }, { data: roles }] = await Promise.all([
+    requireProfile(),
+    supabase
+      .from("tasks")
+      .select(`${TASK_SELECT}, creator:profiles!tasks_created_by_fkey(full_name)`)
+      .eq("id", id)
+      .maybeSingle<RawTask & { creator: { full_name: string } | null }>(),
     supabase
       .from("task_comments")
       .select("id, body, created_at, edited_at, author:profiles(id, full_name, initials, avatar_bg, avatar_fg, avatar_url)")
       .eq("task_id", id)
       .order("created_at")
       .returns<TaskComment[]>(),
+    supabase.from("client_members").select("client_id, role").eq("user_id", userId),
   ]);
   if (error) return { ok: false, error: error.message };
   if (!raw) return { ok: false, error: "not_found" };
 
   const task = toTask(raw);
-  const [{ data: creator }, managerRes] = await Promise.all([
-    task.created_by
-      ? supabase.from("profiles").select("full_name").eq("id", task.created_by).maybeSingle()
-      : Promise.resolve({ data: null }),
-    task.client
-      ? supabase
-          .from("client_members")
-          .select("role")
-          .eq("client_id", task.client.id)
-          .eq("user_id", me.id)
-          .maybeSingle()
-      : Promise.resolve({ data: null }),
-  ]);
+  const creator = raw.creator;
+  const managerRes = { data: task.client ? (roles ?? []).find((r) => r.client_id === task.client!.id) ?? null : null };
 
   const isAdmin = me.role === "admin";
   const isManager = managerRes.data?.role === "manager";

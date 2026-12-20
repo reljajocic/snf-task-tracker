@@ -3,7 +3,7 @@ import { cache } from "react";
 import { requireProfile, requireUserId } from "@/lib/auth";
 import { addDays, today } from "@/lib/dates";
 import { createClient } from "@/lib/supabase/server";
-import { TASK_SELECT, toTask, type Person, type RawTask, type Task } from "@/lib/tasks";
+import { TASK_LIST_SELECT, toTask, type Person, type RawTask, type Task } from "@/lib/tasks";
 
 /**
  * Work the signed-in user may see (RLS decides), open ones first by deadline. A video only
@@ -15,7 +15,7 @@ export const getTasks = cache(async (opts: { includeDone?: boolean } = {}): Prom
   const recent = addDays(today(), -30);
   let query = supabase
     .from("tasks")
-    .select(TASK_SELECT)
+    .select(TASK_LIST_SELECT)
     .or(`kind.neq.video,and(publish_date.not.is.null,or(status.neq.done,publish_date.gte.${recent}))`)
     .order("due_date", { nullsFirst: false });
   if (!opts.includeDone) query = query.neq("status", "done");

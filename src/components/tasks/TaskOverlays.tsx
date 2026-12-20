@@ -1,6 +1,6 @@
 "use client";
 
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 import { useCallback } from "react";
 import type { Lookups } from "@/lib/data";
 import type { IsoDate } from "@/lib/dates";
@@ -14,7 +14,6 @@ import { TaskPanel } from "./TaskPanel";
  */
 export function TaskOverlays({ lookups, today }: { lookups: Lookups; today: IsoDate }) {
   const params = useSearchParams();
-  const router = useRouter();
   const pathname = usePathname();
   const taskId = params.get("task");
   const isNew = params.get("new") === "1";
@@ -25,8 +24,9 @@ export function TaskOverlays({ lookups, today }: { lookups: Lookups; today: IsoD
     // filter (the new-video form just borrows them as defaults), so closing must not reset the page.
     for (const k of ["task", "new", "project", "due", "status", "kind", "publish", "shoot", "stage"]) next.delete(k);
     const qs = next.toString();
-    router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
-  }, [params, pathname, router]);
+    // Only the address changes: the page under the overlay is already up to date (every save refreshes it).
+    window.history.replaceState(null, "", qs ? `${pathname}?${qs}` : pathname);
+  }, [params, pathname]);
 
   const status = params.get("status");
 

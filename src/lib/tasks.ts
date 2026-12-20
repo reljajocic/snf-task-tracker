@@ -133,6 +133,14 @@ export const TASK_SELECT = `
   shoot_history:video_shoot_history(shoot_date, location, shoot_time, on_camera, shot_status, publish_date, reason, returned_at, returned_by:profiles(full_name))
 `;
 
+/**
+ * The same, for lists (Home, Kanban, calendar, task list, clients): without the long text no list shows (script,
+ * description, note) and without the shoot history. The task window loads the whole task with `TASK_SELECT`.
+ */
+export const TASK_LIST_SELECT = TASK_SELECT.replace(" description,", "")
+  .replace(" script, reference_url, post_url, note,", " post_url,")
+  .replace(/,\s*shoot_history:[^\n]*\n/, "\n");
+
 export type RawTask = Omit<Task, "assignees" | "subtask_count" | "subtask_done" | "script_decision" | "shoot_history"> & {
   shoot_history?: ShootAttempt[] | null;
   task_assignees: { profile: Person | null }[];

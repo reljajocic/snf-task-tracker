@@ -61,7 +61,7 @@ export default async function VideoBankPage({ searchParams }: PageProps<"/conten
     tab === "dropped" ? getClientVideos(client.id, { dropped: true }) : tab === "posted" ? getClientVideos(client.id, { posted: true }) : Promise.resolve([]),
     countShelf(client.id, "dropped"),
     countShelf(client.id, "posted"),
-    getShootDays(),
+    getShootDays({ clientId: client.id, from: today }),
   ]);
   const groups = Object.fromEntries(TABS.map((k) => [k, [] as Task[]])) as Record<Tab, Task[]>;
   for (const v of [...videos, ...dated, ...done]) {
