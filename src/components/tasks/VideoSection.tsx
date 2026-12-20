@@ -246,12 +246,12 @@ function Subtasks({ task, lookups, disabled, onChanged }: { task: Task; lookups:
         )}
       </div>
       {items && items.length > 0 && (
-        <div className="flex flex-col overflow-hidden rounded-lg border border-line">
+        <div className="flex flex-col">
           {items.map((s) => {
             const isDone = s.status === "done";
             const person = s.assignees[0];
             return (
-              <div key={s.id} className="grid grid-cols-[28px_minmax(0,1fr)_auto] items-center gap-3 border-b border-line px-3.5 py-[11px] last:border-b-0 sm:grid-cols-[28px_minmax(0,1fr)_auto_96px]">
+              <div key={s.id} className="grid grid-cols-[28px_minmax(0,1fr)_auto] items-center gap-3 border-b border-line py-[11px] last:border-b-0 sm:grid-cols-[28px_minmax(0,1fr)_auto_96px]">
                 <button
                   type="button"
                   disabled={disabled || pending}
@@ -286,7 +286,7 @@ function Subtasks({ task, lookups, disabled, onChanged }: { task: Task; lookups:
       )}
       {adding && (
         <form
-          className="flex flex-wrap items-center gap-2 rounded-lg border border-line2 p-2.5"
+          className="flex flex-wrap items-center gap-2"
           onSubmit={(e) => {
             e.preventDefault();
             if (!title.trim()) return;

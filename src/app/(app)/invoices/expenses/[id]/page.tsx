@@ -43,7 +43,7 @@ export default async function ExpenseView({ params }: PageProps<"/invoices/expen
         {preview && (
           <iframe src={preview} title={expense.description} className="h-[75svh] w-full rounded-lg border border-line bg-surf" allow="autoplay" />
         )}
-        <section className="max-w-[560px] rounded-lg border border-line bg-surf px-5 py-3 xl:max-w-none">
+        <section className="max-w-[560px] xl:max-w-none">
           {fact(t("spentOn"), formatDate(expense.spent_on))}
           {fact(t("supplier"), expense.supplier)}
           {fact(t("receivedNo"), expense.invoice_no)}

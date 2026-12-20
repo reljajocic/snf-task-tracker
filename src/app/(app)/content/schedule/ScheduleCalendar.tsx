@@ -31,7 +31,7 @@ export function ScheduleCalendar({
 }) {
   const t = useTranslations();
   const [, startTransition] = useTransition();
-  const [over, setOver] = useState<IsoDate | null>(null);
+  const [over, setOver] = useState<IsoDate | "pool" | null>(null);
   const [picked, setPicked] = useState<IsoDate>(today.slice(0, 7) === month.slice(0, 7) ? today : month);
   const [items, move] = useOptimistic(videos, (cur, { id, date }: { id: string; date: IsoDate | null }) =>
     cur.map((v) => (v.id === id ? { ...v, publish_date: date } : v)),
@@ -73,7 +73,7 @@ export function ScheduleCalendar({
         onDragStart={drag(v.id)}
         // The left edge in the format's colour: video, photo or carousel at a glance.
         style={{ borderLeftColor: FORMAT_COLOR[v.format] }}
-        className={`flex cursor-grab flex-col rounded-sm border border-l-[3px] active:cursor-grabbing ${big ? "gap-1.5 px-3.5 py-3" : "gap-1 px-2 py-1.5"} border-line bg-surf`}
+        className={`flex cursor-grab flex-col rounded-sm border-l-[3px] bg-chip transition-colors duration-[var(--dur-fast)] hover:bg-line active:cursor-grabbing ${big ? "gap-1.5 px-3.5 py-3" : "gap-1 px-2 py-1.5"}`}
       >
         {/* The usual order, small: title, then tags and who's on camera; the dot is its status. */}
         <span className={`flex items-start gap-1.5 ${big ? "text-[15px] font-medium leading-snug" : "text-[12px] font-medium leading-tight"}`}>
@@ -89,10 +89,11 @@ export function ScheduleCalendar({
   };
 
   return (
-    <div className="grid grid-cols-1 gap-6 px-5 pb-[calc(120px+env(safe-area-inset-bottom))] pt-4 lg:flex-1 lg:grid-cols-[minmax(0,1fr)_clamp(300px,24vw,480px)] lg:px-10 lg:pb-6">
-      <div className="flex flex-col">
-        {months.map((mo, k) => (
-          <div key={mo} className={`flex flex-col ${k === 0 ? "" : "pt-8"}`}>
+    <div className="grid grid-cols-1 gap-6 px-5 pb-[calc(120px+env(safe-area-inset-bottom))] pt-4 lg:flex-1 lg:grid-cols-[minmax(0,1fr)_clamp(300px,24vw,480px)] 3xl:grid-cols-[minmax(0,1fr)_300px] lg:px-10 lg:pb-6">
+      {/* Very wide screens: the two months side by side, so the calendar is half as tall and both fit at once. */}
+      <div className="grid grid-cols-1 gap-8 3xl:grid-cols-2 3xl:gap-6">
+        {months.map((mo) => (
+          <div key={mo} className="flex min-w-0 flex-col">
             <span className="display pb-2.5 text-[16px] leading-none lg:text-[18px]">
               {t("month.name", { m: String(Number(mo.slice(5, 7))) })} {mo.slice(0, 4)}
             </span>
@@ -154,7 +155,7 @@ export function ScheduleCalendar({
         ))}
 
         {/* Mobile: list for the tapped day */}
-        <div className="flex flex-col gap-2 pt-4 lg:hidden">
+        <div className="-mt-4 flex flex-col gap-2 lg:hidden">
           <span className="display text-[16px]">
             {t("weekday.long", { day: String(weekdayIndex(picked)) })}, {formatDate(picked)}
           </span>
@@ -164,9 +165,14 @@ export function ScheduleCalendar({
       </div>
 
       <aside
-        onDragOver={(e) => e.preventDefault()}
+        onDragOver={(e) => {
+          e.preventDefault();
+          setOver("pool");
+        }}
+        onDragLeave={() => setOver((o) => (o === "pool" ? null : o))}
         onDrop={drop(null)}
-        className="flex flex-col gap-2.5 self-start rounded-lg border border-line bg-surf p-4 lg:sticky lg:top-6 lg:max-h-[calc(100svh-48px)] lg:overflow-auto"
+        // Not a box of its own: a column beside the calendar, so its posts aren't cards inside a card.
+        className={`flex flex-col gap-2 self-start lg:sticky lg:top-6 lg:max-h-[calc(100svh-48px)] lg:overflow-auto lg:rounded-r-lg lg:border-l lg:py-3 lg:pl-6 lg:pr-3 ${over === "pool" ? "lg:border-accent lg:bg-rust-bg" : "lg:border-line"}`}
       >
         <div className="flex items-baseline gap-2">
           <span className="section-title text-[18px] leading-none">{t("schedule.unscheduled")}</span>

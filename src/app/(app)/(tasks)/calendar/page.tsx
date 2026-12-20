@@ -202,9 +202,9 @@ export default async function CalendarPage({ searchParams }: PageProps<"/calenda
               const list = on(d);
               const isToday = d === today;
               return (
-                <div key={d} className="flex min-h-[calc(100svh-230px)] flex-col gap-2 rounded-lg bg-chip px-2 py-2.5">
+                <div key={d} className="flex min-h-[calc(100svh-230px)] flex-col gap-2 border-l border-line px-2 py-2.5 first:border-l-0">
                   <div className="flex items-center gap-2 px-1 pb-1">
-                    <span className={`whitespace-nowrap rounded-lg px-2 py-[5px] text-[13px] font-semibold leading-none ${isToday ? "bg-accent text-charcoal" : ""}`}>
+                    <span className={`whitespace-nowrap rounded-full px-2 py-[5px] text-[13px] font-semibold leading-none ${isToday ? "bg-accent text-charcoal" : ""}`}>
                       {t("weekday.short", { day: String(weekdayIndex(d)) })} {formatShortDate(d)}
                     </span>
                     <span className="ml-auto text-[12px] font-medium text-ink3">{list.length}</span>

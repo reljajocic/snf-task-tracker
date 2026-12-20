@@ -236,7 +236,7 @@ export function NewTaskModal({ lookups, today, defaults, onClose }: { lookups: L
               )}
             </div>
             {filmedPickerOpen && (
-              <div className="w-full max-w-[300px] rounded-lg border border-line2 bg-surf p-3.5">
+              <div className="w-full max-w-[300px]">
                 <MonthGrid
                   value={filmed.date ?? null}
                   today={today}
@@ -380,7 +380,7 @@ export function NewTaskModal({ lookups, today, defaults, onClose }: { lookups: L
           )}
         </div>
         {pickerOpen && (
-          <div className="w-full max-w-[300px] rounded-lg border border-line2 bg-surf p-3.5">
+          <div className="w-full max-w-[300px]">
             <MonthGrid value={due} today={today} onPick={(d) => { setDue(d); setPickerOpen(false); }} />
           </div>
         )}

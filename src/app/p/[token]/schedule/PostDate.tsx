@@ -56,7 +56,7 @@ export function PostDate({ token, taskId, date, min, compact }: { token: string;
     );
 
   return (
-    <div className="flex w-full flex-col gap-3 rounded-lg border border-line2 p-4">
+    <div className="flex w-full flex-col gap-3 border-t border-line pt-4">
       {!name.trim() && <NameField name={name} setName={setName} />}
       <label className="flex flex-col gap-1.5">
         <span className="text-[13px] font-medium text-ink3">{t("postDate")}</span>

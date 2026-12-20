@@ -110,6 +110,18 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
   const sectionTitle = (text: string) => <h2 className="section-title whitespace-nowrap text-[18px] leading-[1.1] lg:text-[20px]">{text}</h2>;
   const empty = (text: string) => <p className="rounded-lg border border-dashed border-line2 px-4 py-6 text-[14px] text-ink3">{text}</p>;
 
+  // Rendered twice on desktop (beside Today at 3xl, after This week below it); the hidden one is display:none, so
+  // tab order always follows what's on screen.
+  const noDeadlineSection = (className: string) => noDeadline.length > 0 && (
+    <section className={`flex-col gap-3.5 ${className}`}>
+      <div className="flex items-baseline gap-3.5">
+        {sectionTitle(t("home.noDeadline"))}
+        <span className="whitespace-nowrap text-[13px] font-medium text-ink3">{t("home.noDeadlineHint")}</span>
+      </div>
+      <RowList>{noDeadline.map((x) => <TaskRow key={x.id} task={x} today={today} />)}</RowList>
+    </section>
+  );
+
   return (
     <>
       <PageHeader title={t("home.title")} eyebrow={eyebrow} border phone="none" actions={oversees || clientFilter ? <span className="hidden items-center gap-3 lg:flex">{clientFilter}{oversees && <Segmented items={toggle} size="sm" />}</span> : undefined} />
@@ -184,7 +196,9 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
 
       {/* Desktop */}
       <div className="hidden grid-cols-[minmax(0,1fr)_300px] items-start gap-10 wide:grid-cols-[minmax(0,1fr)_340px] px-10 pb-12 pt-8 lg:grid">
-        <div className="flex flex-col gap-10">
+        {/* Very wide screens: Today and No deadline on the left, This week beside them, so rows aren't 2000px long. */}
+        <div className="flex flex-col gap-10 3xl:grid 3xl:grid-cols-2 3xl:items-start">
+          <div className="flex flex-col gap-10">
           <section className="flex flex-col gap-3.5">
             <div className="flex items-baseline gap-3.5">
               {sectionTitle(t("home.todayLate"))}
@@ -197,6 +211,8 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
               !shootsToday.length && empty(t("home.nothingToday"))
             )}
           </section>
+          {noDeadlineSection("hidden 3xl:flex")}
+          </div>
           <section className="flex flex-col gap-3.5">
             <div className="flex items-baseline gap-3.5">
               {sectionTitle(t("home.thisWeek"))}
@@ -218,15 +234,7 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
               empty(t("home.nothingWeek"))
             )}
           </section>
-          {noDeadline.length > 0 && (
-            <section className="flex flex-col gap-3.5">
-              <div className="flex items-baseline gap-3.5">
-                {sectionTitle(t("home.noDeadline"))}
-                <span className="whitespace-nowrap text-[13px] font-medium text-ink3">{t("home.noDeadlineHint")}</span>
-              </div>
-              <RowList>{noDeadline.map((x) => <TaskRow key={x.id} task={x} today={today} />)}</RowList>
-            </section>
-          )}
+          {noDeadlineSection("flex 3xl:hidden")}
         </div>
 
         <div className="flex flex-col gap-10">

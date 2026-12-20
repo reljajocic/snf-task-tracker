@@ -111,7 +111,7 @@ export function PortalCalendar({ token, months, today, posts, pool, plans }: { t
           colour down the left edge and its name above the title. */}
       <span
         style={{ borderLeftColor: FORMAT_COLOR[v.format] }}
-        className={`flex items-center gap-1.5 text-[13px] font-medium leading-tight lg:flex-col lg:items-start lg:gap-0.5 lg:rounded-md lg:border-l-[3px] lg:bg-chip lg:px-1.5 lg:py-1`}
+        className={`flex items-center gap-1.5 text-[13px] font-medium leading-tight lg:flex-col lg:items-start lg:gap-0.5 lg:border-l-[3px] lg:px-1.5 lg:py-0.5`}
       >
         <span className="size-2 flex-none rounded-full lg:hidden" style={{ background: PORTAL_STATUS_COLOR[v.status], boxShadow: `0 0 0 1.5px var(--surf), 0 0 0 3px ${FORMAT_COLOR[v.format]}` }} />
         <span className="hidden items-center gap-1 text-[11px] font-semibold uppercase tracking-[0.08em] lg:flex" style={{ color: FORMAT_COLOR[v.format] }}>
@@ -167,7 +167,7 @@ export function PortalCalendar({ token, months, today, posts, pool, plans }: { t
       {plans ? (
         <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,1fr)_340px]">
           {grid}
-          <aside {...target("pool", null)} className={`hidden flex-col gap-2.5 self-start rounded-lg border p-4 lg:sticky lg:top-4 lg:flex lg:max-h-[calc(100svh-32px)] lg:overflow-auto ${over === "pool" ? "border-accent bg-rust-bg" : "border-line bg-surf"}`}>
+          <aside {...target("pool", null)} className={`hidden flex-col gap-2.5 self-start rounded-r-lg border-l py-3 pl-6 pr-3 lg:sticky lg:top-4 lg:flex lg:max-h-[calc(100svh-32px)] lg:overflow-auto ${over === "pool" ? "border-accent bg-rust-bg" : "border-line"}`}>
             <span className="flex items-baseline gap-2">
               <span className="section-title text-[20px] leading-none">{t("portal.noDate")}</span>
               <span className="text-[15px] font-medium text-ink3">{shownPool.length}</span>

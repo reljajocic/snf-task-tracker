@@ -121,6 +121,7 @@
 @theme {
   /* Wide desktop: room for the status column in task rows. Named so it sorts after lg/xl. */
   --breakpoint-wide: 87.5rem;
+  --breakpoint-3xl: 137.5rem; /* 2200px: very wide screens, where two months fit side by side */
   /* One set of corners everywhere: cards, panels and windows 16px (lg); buttons, fields and controls 10px (md);
      small chips and buttons inside them 6px (sm); type tags 3px (xs); pills and avatars round (full). */
   --radius-xs: 0.1875rem;

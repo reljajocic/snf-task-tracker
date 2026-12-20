@@ -183,7 +183,8 @@ export function VideoBank({ tab, videos, shoots, today }: { tab: "ideas" | "shoo
       {shown.length === 0 ? (
         <p className="rounded-lg border border-dashed border-line2 px-4 py-10 text-center text-[14px] text-ink3">{t(`empty.${tab}`)}</p>
       ) : (
-        <div className="snf-stack">
+        // Very wide screens: two columns of posts instead of rows stretched across the whole screen.
+        <div className="snf-stack 3xl:grid 3xl:grid-cols-2 3xl:items-start">
           {shown.map((v) => {
             const first = v.script.find((s) => s.text.trim());
             const m = meta(v);

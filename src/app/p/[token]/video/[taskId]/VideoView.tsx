@@ -114,7 +114,7 @@ export async function VideoView({ token, taskId, versionParam, inModal = false }
         </div>
 
         {portal.show.scripts && video.script.length > 0 && (
-          <div className="flex flex-col gap-3 rounded-lg border border-line px-[22px] py-5">
+          <div className="flex flex-col gap-3">
             <span className="eyebrow">{t("portal.script")}</span>
             {video.script.map((s, i) => (
               <span key={i} className="whitespace-pre-wrap text-[15px] leading-relaxed text-ink2">

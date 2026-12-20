@@ -178,7 +178,7 @@ export default async function PortalHome({ params }: PageProps<"/p/[token]">) {
                           </Link>
                         ))
                       ) : (
-                        <div className="grid aspect-[4/5] w-full place-items-center rounded-sm border border-dashed border-line text-[12px] text-ink3">
+                        <div className="grid aspect-[4/5] w-full place-items-center text-[12px] text-ink3">
                           {t("portal.dash.free")}
                         </div>
                       )}

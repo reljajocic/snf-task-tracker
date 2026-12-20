@@ -48,9 +48,9 @@ export function ReviewSection({ task, disabled, onChanged }: { task: Task; disab
       )}
 
       {review && review.versions.length > 0 ? (
-        <div className="flex flex-col overflow-hidden rounded-lg border border-line">
+        <div className="flex flex-col">
           {review.versions.map((v) => (
-            <div key={v.id} className="flex flex-col gap-1 border-b border-line px-3.5 py-2.5 last:border-b-0">
+            <div key={v.id} className="flex flex-col gap-1 border-b border-line py-2.5 last:border-b-0">
               <div className="flex items-center justify-between gap-3">
                 <a href={safeHref(v.url)} target="_blank" rel="noreferrer" className="text-[14px] font-medium hover:underline">
                   {t("versions.version", { n: v.version })} ↗
@@ -73,7 +73,7 @@ export function ReviewSection({ task, disabled, onChanged }: { task: Task; disab
 
       {adding && (
         <form
-          className="flex flex-col gap-2 rounded-lg border border-line2 p-3"
+          className="flex flex-col gap-2"
           onSubmit={(e) => {
             e.preventDefault();
             startTransition(async () => {

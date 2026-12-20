@@ -49,7 +49,7 @@ export function VideoDecision({ token, taskId, versionId, decision, undoable }: 
     const approved = decision.status === "approved";
     return (
       // The answer to a decision just made comes in with a drawn tick, so the client knows it went through.
-      <div className={`flex flex-col gap-2 rounded-lg border px-5 py-4 ${approved ? "border-[var(--status-done)]" : "border-[var(--status-waiting)]"} ${lastId === decision.id ? "snf-in" : ""}`}>
+      <div className={`flex flex-col gap-2 border-l-[3px] py-1 pl-4 ${approved ? "border-[var(--status-done)]" : "border-[var(--status-waiting)]"} ${lastId === decision.id ? "snf-in" : ""}`}>
         <span className={`flex items-center gap-2 text-[15px] font-semibold ${approved ? "text-[var(--status-done)]" : "text-[var(--waiting-ink)]"}`}>
           {lastId === decision.id && <DrawnCheck size={18} />}
           {approved ? t("approvedBy", { name: decision.approver_name }) : t("changesBy", { name: decision.approver_name })}
@@ -131,7 +131,7 @@ export function RequestChange({ token, taskId }: { token: string; taskId: string
 
   if (sent)
     return (
-      <span className="snf-in flex items-center gap-2 rounded-lg border border-[var(--status-waiting)] px-5 py-4 text-[15px] font-medium text-[var(--waiting-ink)]">
+      <span className="snf-in flex items-center gap-2 border-l-[3px] border-[var(--status-waiting)] py-1 pl-4 text-[15px] font-medium text-[var(--waiting-ink)]">
         <DrawnCheck size={18} />
         {t("changeSent")}
       </span>
