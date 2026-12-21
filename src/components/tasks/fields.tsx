@@ -10,10 +10,10 @@ import { PRIORITIES, PRIORITY_COLOR, STATUSES, STATUS_COLOR, TASK_TYPES, type Pe
 import { Pill } from "./bits";
 
 export const selectClass =
-  "h-9 cursor-pointer appearance-none rounded-md border border-line2 bg-transparent bg-[url(/brand/chevron.svg)] bg-[length:10px] bg-[right_12px_center] bg-no-repeat pl-3 pr-8 text-[14px] font-medium text-ink outline-none focus:border-accent disabled:cursor-default";
+  "h-10 cursor-pointer appearance-none rounded-md border border-line2 bg-transparent bg-[url(/brand/chevron.svg)] bg-[length:10px] bg-[right_14px_center] bg-no-repeat pl-3 pr-9 max-lg:h-11 text-[14px] font-medium text-ink outline-none focus:border-accent disabled:cursor-default";
 
 export const inputClass =
-  "h-[42px] rounded-md border border-line2 bg-transparent px-3 text-[14px] text-ink outline-none placeholder:text-ink3 focus:border-accent";
+  "h-10 rounded-md border border-line2 bg-transparent px-3 text-[14px] max-lg:h-11 text-ink outline-none placeholder:text-ink3 focus:border-accent";
 
 /** Label column + control, separated by hairlines (design 3a). */
 export function FieldRow({ label, children, top }: { label: string; children: ReactNode; top?: boolean }) {

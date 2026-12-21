@@ -7,7 +7,7 @@ import { TaskLink } from "@/components/tasks/links";
 import { addDays, formatDate, isoWeek, startOfWeek, weekdayIndex, type IsoDate } from "@/lib/dates";
 import { ITEM_STATUS_COLOR, itemStatus, type Task } from "@/lib/tasks";
 import { PostTags } from "@/components/tasks/tags";
-import { FORMAT_COLOR } from "@/lib/formats";
+import { FORMAT_COLOR, pillar } from "@/lib/formats";
 import { ShootMarker, type ScheduleShoot } from "./ShootMarker";
 import { Segmented } from "@/components/ui/Segmented";
 
@@ -52,12 +52,12 @@ export function ScheduleCalendar({
   const [type, setType] = useState<string | null>(null);
   const [person, setPerson] = useState<string>("");
   const people = (v: Task) => (v.on_camera ?? "").split(",").map((p) => p.trim()).filter(Boolean);
-  const types = [...new Set(allPool.map((v) => v.content_type).filter((x): x is string => !!x))].sort();
+  const types = [...new Set(allPool.map((v) => pillar(v.content_type)).filter((x): x is string => !!x))].sort();
   const persons = [...new Set(allPool.flatMap(people))].sort((a, b) => a.localeCompare(b));
   const pool = allPool.filter(
     (v) =>
       (!q.trim() || v.title.toLowerCase().includes(q.trim().toLowerCase())) &&
-      (!type || v.content_type === type) &&
+      (!type || pillar(v.content_type) === type) &&
       (!person || people(v).includes(person)),
   );
   const filtered = !!q.trim() || !!type || !!person;

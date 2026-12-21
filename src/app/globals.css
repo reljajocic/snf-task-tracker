@@ -45,6 +45,8 @@
   --logo-filter: none;
   --field: rgba(244, 243, 237, 0.05); /* text fields: a filled well with a visible edge */
   --field-line: rgba(244, 243, 237, 0.26);
+  --field-edge: var(--chip-edge); /* the hairline round a field, also inside cards (a field has no label to show it) */
+  --field-focus: var(--accent);
 
   --accent: #ea693a;
   --accent-hover: #ee8560;
@@ -114,6 +116,8 @@
   --logo-filter: brightness(0.19);
   --field: rgba(255, 255, 255, 0.85);
   --field-line: rgba(47, 45, 46, 0.32);
+  --field-edge: var(--field-line); /* stronger than the chips' edge on the light canvas */
+  --field-focus: var(--accent-hover); /* 3:1 against the light canvas */
   --accent-hover: #c6552c;
   --accent-active: #9e4021;
 
@@ -498,25 +502,51 @@ p {
   }
 }
 
-/* Text fields read as text fields everywhere: a filled well with a clear edge, rust while typing. Matches every
-   bordered field (border-line2 / border-accent, a wrapper around a bare input, a script section) without touching
-   the bare inputs that sit inside them. Unlayered on purpose, so it wins over bg-transparent. */
+/* Text fields are made like the buttons and chips beside them (owner: fields stuck out as white boxes among glass
+   pills): the same glass fill and lit top edge, a hairline instead of a drawn border. One-line fields, form selects
+   and one-line wrappers (a field with an icon or a button in it) are pills like the buttons; text areas keep rounded
+   corners. Typing: a rust ring; a field marked border-accent (typing right away) has it from the start.
+   Matches every bordered field (border-line2 / border-accent, a wrapper around a bare input, a script section)
+   without touching the bare inputs that sit inside them. Unlayered on purpose, so it wins over the utilities. */
 :is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"], [type="submit"], [type="button"]), textarea, select:not(.glass-chip)):is([class~="border-line2"], [class~="border-accent"]),
 :is([class~="focus-within:border-accent"], [class~="focus-within:border-line2"]):has(input, textarea) {
-  background-color: var(--field);
+  background-color: var(--chip);
+  background-clip: padding-box;
+  border-color: transparent;
+  box-shadow:
+    inset 0 1px 0 var(--glass-shine),
+    inset 0 0 0 1px var(--field-edge);
+  transition:
+    box-shadow var(--dur-fast) var(--ease-standard),
+    background-color var(--dur-fast) var(--ease-standard);
 }
-:is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"], [type="submit"], [type="button"]), textarea, select:not(.glass-chip))[class~="border-line2"],
-[class~="focus-within:border-accent"][class~="border-line2"],
-[class~="focus-within:border-line2"]:has(input, textarea) {
-  border-color: var(--field-line);
+:is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"], [type="submit"], [type="button"]), select:not(.glass-chip)):is([class~="border-line2"], [class~="border-accent"]),
+:is([class~="focus-within:border-accent"], [class~="focus-within:border-line2"]):has(input):not(:has(textarea)) {
+  border-radius: 9999px;
+  padding-left: 1rem;
 }
-:is(input, textarea, select)[class~="border-line2"]:focus,
-[class~="focus-within:border-accent"]:focus-within,
-[class~="focus-within:border-line2"]:focus-within {
-  border-color: var(--accent);
+input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"], [type="submit"], [type="button"]):is([class~="border-line2"], [class~="border-accent"]) {
+  padding-right: 1rem;
 }
-:is(input, textarea, select)[class~="border-line2"]:disabled {
+/* Numbers set to the right in narrow columns (quantity, price): less room taken by the round ends. */
+input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"], [type="submit"], [type="button"]):is([class~="border-line2"], [class~="border-accent"])[class~="text-right"] {
+  padding-inline: 0.75rem;
+}
+/* Inside a card: flat like the card's buttons (glass on glass reads as a card in a card), the hairline kept. */
+:where(.snf-stack > *, .bg-surf.rounded-lg:is(.border-line, .border-line2, [class*="border-accent"]))
+  :is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"], [type="submit"], [type="button"]), textarea, select:not(.glass-chip)):is([class~="border-line2"], [class~="border-accent"]) {
+  box-shadow: inset 0 0 0 1px var(--field-edge);
+}
+:is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"], [type="submit"], [type="button"]), textarea, select:not(.glass-chip)):is([class~="border-line2"], [class~="border-accent"]):focus,
+:is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"], [type="submit"], [type="button"]), textarea, select:not(.glass-chip))[class~="border-accent"],
+:is([class~="focus-within:border-accent"], [class~="focus-within:border-line2"]):has(input, textarea):focus-within {
+  box-shadow: inset 0 0 0 2px var(--field-focus);
+}
+:is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"], [type="submit"], [type="button"]), textarea, select:not(.glass-chip)):is([class~="border-line2"], [class~="border-accent"]):disabled {
   background-color: transparent;
+  background-image: none;
+  box-shadow: inset 0 0 0 1px var(--field-edge);
+  opacity: 0.6;
 }
 
 /* Phones zoom into any field whose text is under 16px (and the page jumps around while typing),

@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useOptimistic, useState, useTransition, type DragEvent } from "react";
 import { addDays, type IsoDate } from "@/lib/dates";
-import { FORMAT_COLOR, type PostFormat } from "@/lib/formats";
+import { FORMAT_COLOR, type PostFormat, pillar } from "@/lib/formats";
 import { PORTAL_STATUS_COLOR, type PortalStatus } from "@/lib/portal-status";
 import { useApprover } from "../useApprover";
 import { NameField } from "../video/[taskId]/VideoDecision";
@@ -89,7 +89,7 @@ export function PortalCalendar({ token, months, today, posts, pool, plans }: { t
     >
       <span className="flex items-center gap-1.5 text-[12px] font-semibold uppercase tracking-[0.08em]" style={{ color: FORMAT_COLOR[v.format] }}>
         {t(`format.${v.format}`)}
-        {v.content_type && <span className="ml-1 font-medium normal-case tracking-normal text-ink3">{v.content_type}</span>}
+        {pillar(v.content_type) && <span className="ml-1 font-medium normal-case tracking-normal text-ink3">{pillar(v.content_type)}</span>}
       </span>
       <span className="break-words text-[16px] font-medium leading-snug text-ink">{v.title}</span>
     </Link>

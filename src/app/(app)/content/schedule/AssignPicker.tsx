@@ -1,5 +1,6 @@
 "use client";
 
+import { pillar } from "@/lib/formats";
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
@@ -39,8 +40,8 @@ export function AssignPicker({ videos, onPick }: { videos: Task[]; onPick: (id: 
     };
   }, [open]);
 
-  const types = [...new Set(videos.map((v) => v.content_type).filter(Boolean))] as string[];
-  const shown = type ? videos.filter((v) => v.content_type === type) : videos;
+  const types = [...new Set(videos.map((v) => pillar(v.content_type)).filter(Boolean))] as string[];
+  const shown = type ? videos.filter((v) => pillar(v.content_type) === type) : videos;
   const chip = (active: boolean) =>
     `h-7 cursor-pointer rounded-full border px-2.5 text-[12px] font-semibold tracking-[0.08em] ${active ? "border-seg bg-seg text-seg-ink" : "border-line2 text-ink2 hover:text-ink"}`;
 

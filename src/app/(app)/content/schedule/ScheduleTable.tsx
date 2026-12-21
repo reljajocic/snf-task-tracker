@@ -1,5 +1,6 @@
 "use client";
 
+import { pillar } from "@/lib/formats";
 import { useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
 import { updateTask } from "@/app/(app)/task-actions";
@@ -66,10 +67,10 @@ export function ScheduleTable({
   const [, startTransition] = useTransition();
 
   const all = weeks.flatMap((w) => w.rows.map((r) => r.video)).filter((v): v is Task => v !== null);
-  const types = [...new Set(all.map((v) => v.content_type).filter(Boolean))] as string[];
+  const types = [...new Set(all.map((v) => pillar(v.content_type)).filter(Boolean))] as string[];
   const locations = [...new Set(all.map((v) => v.location).filter(Boolean))] as string[];
   const matches = (v: Task) =>
-    (type === "all" || v.content_type === type) &&
+    (type === "all" || pillar(v.content_type) === type) &&
     (status === "all" || itemStatus(v) === status) &&
     (location === "all" || v.location === location);
   const filtering = type !== "all" || status !== "all" || location !== "all";

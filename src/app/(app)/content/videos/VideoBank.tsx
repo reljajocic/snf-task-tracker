@@ -11,7 +11,7 @@ import { TaskLink } from "@/components/tasks/links";
 import { formatDate, type IsoDate } from "@/lib/dates";
 import { pendingReshoot, type Task } from "@/lib/tasks";
 import { PostTags } from "@/components/tasks/tags";
-import { FORMATS, FORMAT_COLOR, type PostFormat } from "@/lib/formats";
+import { FORMATS, FORMAT_COLOR, type PostFormat, pillar } from "@/lib/formats";
 import { Segmented } from "@/components/ui/Segmented";
 import { ScriptLabel } from "@/components/tasks/ScriptLabel";
 import { ItemDates } from "@/components/tasks/item-bits";
@@ -56,7 +56,7 @@ export function VideoBank({ tab, videos, shoots, today }: { tab: "ideas" | "shoo
     });
   };
 
-  const types = [...new Set(videos.map((v) => v.content_type).filter(Boolean))] as string[];
+  const types = [...new Set(videos.map((v) => pillar(v.content_type)).filter(Boolean))] as string[];
   const formats = FORMATS.filter((f) => videos.some((v) => v.format === f));
   const locations = [...new Set(videos.map((v) => v.location).filter(Boolean))] as string[];
   const profiles = [...new Set(videos.map((v) => v.profile).filter(Boolean))] as string[];
@@ -73,7 +73,7 @@ export function VideoBank({ tab, videos, shoots, today }: { tab: "ideas" | "shoo
     .filter(
       (v) =>
         (!format || v.format === format) &&
-        (!type || v.content_type === type) &&
+        (!type || pillar(v.content_type) === type) &&
         (!location || v.location === location) &&
         (!profile || v.profile === profile) &&
         (shootFilter === "all" || (shootFilter === "none" ? !v.shoot : v.shoot?.id === shootFilter)) &&

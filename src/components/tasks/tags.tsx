@@ -1,4 +1,4 @@
-import { FORMAT_COLOR, typeColor, type PostFormat } from "@/lib/formats";
+import { FORMAT_COLOR, pillar, typeColor, type PostFormat } from "@/lib/formats";
 
 // Coloured tags for planned posts: the format (video / photo / carousel) and the client's content type.
 // Labels come from the caller (the portal translates into the client's language, the app into the user's).
@@ -29,7 +29,7 @@ export function PostTags({ format, type, formatLabel, quietVideo = false }: { fo
   return (
     <span className="inline-flex flex-wrap items-center gap-x-1.5 gap-y-1">
       {!(quietVideo && format === "video") && <FormatTag format={format} label={formatLabel} />}
-      {type && <TypeTag type={type} />}
+      {pillar(type) && <TypeTag type={pillar(type)!} />}
     </span>
   );
 }
