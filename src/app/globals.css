@@ -654,6 +654,20 @@ input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [ty
 .snf-flash { display: inline-block; animation: snf-flash 420ms var(--ease-standard); }
 .snf-shake { animation: snf-shake 300ms var(--ease-standard); }
 .snf-check path { stroke-dasharray: 24; animation: snf-draw 260ms var(--ease-standard) 60ms both; }
+/* Something you just opened unfolds: its height grows from nothing as it fades in (wrap the content in one child).
+   Plays when the element appears, so use it only where things start closed. */
+.snf-reveal {
+  display: grid;
+  grid-template-rows: 1fr;
+  opacity: 1;
+  transition:
+    grid-template-rows 280ms var(--ease-out),
+    opacity 200ms var(--ease-standard) 40ms;
+}
+.snf-reveal > * { min-height: 0; overflow: clip; overflow-clip-margin: 6px; }
+@starting-style {
+  .snf-reveal { grid-template-rows: 0fr; opacity: 0; }
+}
 /* "Saved": comes in, stays a moment, goes. */
 @keyframes snf-saved {
   0% { opacity: 0; transform: translateY(-4px); }

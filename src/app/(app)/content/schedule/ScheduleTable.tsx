@@ -205,7 +205,8 @@ export function ScheduleTable({
                         </span>
                       </div>
                       {isOpen && (
-                        <div className="flex flex-col gap-4 bg-chip px-4 pb-5 pt-2 lg:pl-[170px]">
+                        <div className="snf-reveal bg-chip"><div>
+                        <div className="flex flex-col gap-4 px-4 pb-5 pt-2 lg:pl-[170px]">
                           {v.script.some((sec) => sec.text.trim()) ? (
                             <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-4">
                               {v.script.filter((sec) => sec.text.trim()).map((sec, j) => (
@@ -242,6 +243,7 @@ export function ScheduleTable({
                             )}
                           </div>
                         </div>
+                        </div></div>
                       )}
                     </div>
                   );

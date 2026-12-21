@@ -443,7 +443,7 @@ export function ShootBoard({
                           {scriptToggle(v, false)}
                         </div>
                       </div>
-                      {hasScript(v) && scriptOpen(v.id, false) && scriptBlock(v)}
+                      {hasScript(v) && scriptOpen(v.id, false) && <div className="snf-reveal"><div>{scriptBlock(v)}</div></div>}
                     </div>
                   ))}
                 </div>

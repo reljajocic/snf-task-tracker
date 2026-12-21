@@ -388,8 +388,9 @@ export function ShootSheet({
                   {isOpen && (
                     <tr className="border-b border-line bg-chip">
                       <td />
-                      <td colSpan={3} className="px-4 pb-5 pt-1">
-                        <div className="flex max-w-[76ch] flex-col gap-3">
+                      <td colSpan={3} className="p-0">
+                        <div className="snf-reveal"><div>
+                        <div className="flex max-w-[76ch] flex-col gap-3 px-4 pb-5 pt-1">
                           {!scriptFull(v.id) && <ScriptPreview sections={v.script} />}
                           <div className="flex flex-col gap-3 text-[14px]">
                             {v.reference_url && <LinkPreview url={v.reference_url} full />}
@@ -399,6 +400,7 @@ export function ShootSheet({
                             </TaskLink>
                           </div>
                         </div>
+                        </div></div>
                       </td>
                     </tr>
                   )}
