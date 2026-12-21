@@ -9,6 +9,7 @@ import { getBuyers, getInvoiceAccess, getInvoices, getPeople, getShares } from "
 import { invoiceNumber, money, payState } from "@/lib/invoices";
 import { MarkPaid } from "./MarkPaid";
 import { InvoicesHeader, PayBadge, Stat } from "./parts";
+import { Glyph } from "@/components/ui/Glyph";
 
 const FILTERS = ["all", "open", "paid"] as const;
 
@@ -57,8 +58,8 @@ export default async function InvoicesPage({ searchParams }: PageProps<"/invoice
         <div className="flex flex-wrap items-center justify-between gap-3">
           <Segmented items={FILTERS.map((f) => ({ key: f, label: t(`filter.${f}`), href: href(f), active: show === f }))} />
           {clientId && (
-            <Link href={`/invoices?show=${show}`} className="text-[14px] font-medium text-ink3 hover:text-ink">
-              {t("allClients")} ×
+            <Link href={`/invoices?show=${show}`} className="inline-flex items-center gap-1.5 text-[14px] font-medium text-ink3 hover:text-ink">
+              {t("allClients")} <Glyph name="close" size={13} />
             </Link>
           )}
         </div>

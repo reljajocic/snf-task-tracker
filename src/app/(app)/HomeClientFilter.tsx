@@ -3,6 +3,7 @@
 import { useTranslations } from "next-intl";
 import { useEffect, useId, useOptimistic, useRef, useState, useTransition } from "react";
 import { setClientHiddenOnHome } from "./home-actions";
+import { Glyph } from "@/components/ui/Glyph";
 
 /**
  * Which clients' work Home shows: a button beside "All / Mine" that opens a panel of your clients with a switch
@@ -61,7 +62,7 @@ export function HomeClientFilter({ clients, hidden }: { clients: { id: string; n
         }`}
       >
         {n ? t("clientsHidden", { count: n }) : t("clientsAll")}
-        <span aria-hidden className="text-[11px] text-ink3">▾</span>
+        <Glyph name="down" size={14} className="text-ink3" />
       </button>
       {open && (
         <div

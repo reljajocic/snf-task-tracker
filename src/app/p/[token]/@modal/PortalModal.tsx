@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useEffect, useRef } from "react";
+import { Glyph } from "@/components/ui/Glyph";
 
 /** The window a video opens in: over the page, closed with ×, Esc or a click outside (back to where they were). */
 export function PortalModal({ children }: { children: React.ReactNode }) {
@@ -38,9 +39,9 @@ export function PortalModal({ children }: { children: React.ReactNode }) {
           type="button"
           aria-label={t("close")}
           onClick={() => router.back()}
-          className="fixed right-3 top-[calc(env(safe-area-inset-top)+10px)] z-10 grid size-11 cursor-pointer place-items-center rounded-full bg-[var(--pop)] text-[24px] leading-none text-ink shadow-[var(--shadow-overlay)] lg:absolute lg:right-4 lg:top-4 lg:size-10"
+          className="fixed right-3 top-[calc(env(safe-area-inset-top)+10px)] z-10 grid size-11 cursor-pointer place-items-center rounded-full bg-[var(--pop)] text-ink shadow-[var(--shadow-overlay)] lg:absolute lg:right-4 lg:top-4 lg:size-10"
         >
-          ×
+          <Glyph name="close" size={20} />
         </button>
         {children}
       </div>

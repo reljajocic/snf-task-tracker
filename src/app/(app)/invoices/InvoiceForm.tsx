@@ -13,6 +13,7 @@ import { cancelInvoice, deleteDraft, eurRate, saveInvoice, type BuyerInput } fro
 import { Field, Section } from "./form-bits";
 import { ask } from "@/components/ui/Dialog";
 import { PageTitle } from "@/components/shell/PageTitle";
+import { Glyph } from "@/components/ui/Glyph";
 
 type ClientOpt = { id: string; name: string };
 type Preset = "even" | "custom" | "none" | string; // string = one partner's id, "two:<id>" = ⅔ to that partner
@@ -260,8 +261,8 @@ export function InvoiceForm({
                 onChange={(e) => setItem(i, { price: Number(e.target.value) })}
                 className={`${inputClass} min-w-0 text-right`}
               />
-              <button type="button" aria-label={t("removeItem")} disabled={items.length === 1} onClick={() => setItems(items.filter((_, k) => k !== i))} className="cursor-pointer text-[18px] text-ink3 hover:text-red-ink disabled:invisible">
-                ×
+              <button type="button" aria-label={t("removeItem")} disabled={items.length === 1} onClick={() => setItems(items.filter((_, k) => k !== i))} className="grid size-9 cursor-pointer place-items-center rounded-md text-ink3 hover:bg-hover hover:text-red-ink disabled:invisible">
+                <Glyph name="close" size={16} />
               </button>
             </div>
           ))}

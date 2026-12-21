@@ -22,6 +22,7 @@ import { FORMAT_COLOR, FORMATS, type PostFormat } from "@/lib/formats";
 import { DrawnCheck } from "@/components/ui/DrawnCheck";
 import { Segmented } from "@/components/ui/Segmented";
 import { ScriptLabel } from "@/components/tasks/ScriptLabel";
+import { Glyph } from "@/components/ui/Glyph";
 
 type Slot = { time: string; onCamera: string; items: Task[] };
 
@@ -171,7 +172,7 @@ export function ShootBoard({
         color: v.shot_status === "not_shot" ? "var(--prio-urgent)" : undefined,
       }}
     >
-      {v.shot_status === "shot" ? <DrawnCheck size={Math.round(size * 0.55)} /> : v.shot_status === "not_shot" ? "×" : ""}
+      {v.shot_status === "shot" ? <DrawnCheck size={Math.round(size * 0.55)} /> : v.shot_status === "not_shot" ? <Glyph name="close" size={Math.round(size * 0.5)} strokeWidth={2} /> : ""}
     </button>
   );
 
@@ -213,7 +214,7 @@ export function ShootBoard({
         }}
         className="flex min-h-9 cursor-pointer items-center gap-1.5 self-start text-[14px] font-semibold text-rust-ink"
       >
-        {t("shoots.script")} {scriptOpen(v.id, byDefault) ? "▴" : "▾"}
+        {t("shoots.script")} <Glyph name="down" size={15} className={`transition-transform ${scriptOpen(v.id, byDefault) ? "rotate-180" : ""}`} />
       </button>
     );
 
@@ -457,7 +458,7 @@ export function ShootBoard({
               className="flex min-h-[52px] cursor-pointer items-center justify-between rounded-lg border border-line px-4 text-[15px] font-medium"
             >
               <span>{t("shoots.doneSlots", { count: slots.length - pending.length })}</span>
-              <span className="text-ink3">{showDone ? "▲" : "▼"}</span>
+              <Glyph name="down" size={18} className={`text-ink3 transition-transform ${showDone ? "rotate-180" : ""}`} />
             </button>
             {showDone &&
               slots
@@ -852,8 +853,8 @@ function AddVideos({ shootId, clientId, started, candidates, onDone, onClose }: 
           <span className="section-title text-[15px]">{t("pickVideos")}</span>
           <span className="text-[13px] text-ink3">{t("pickHint")}</span>
         </div>
-        <button type="button" aria-label={t("close")} title={t("close")} onClick={onClose} className="size-8 flex-none cursor-pointer rounded-md text-[20px] text-ink2 hover:bg-hover hover:text-ink">
-          ×
+        <button type="button" aria-label={t("close")} title={t("close")} onClick={onClose} className="grid size-8 flex-none cursor-pointer place-items-center rounded-md text-ink2 hover:bg-hover hover:text-ink">
+          <Glyph name="close" size={18} />
         </button>
       </div>
       {candidates.length ? (

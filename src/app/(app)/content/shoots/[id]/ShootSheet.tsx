@@ -11,6 +11,7 @@ import { removeFromShoot, reorderShoot } from "../actions";
 import { FORMATS, FORMAT_COLOR } from "@/lib/formats";
 import { Segmented } from "@/components/ui/Segmented";
 import { ScriptLabel } from "@/components/tasks/ScriptLabel";
+import { Glyph } from "@/components/ui/Glyph";
 
 const STATUS_STYLE: Record<ShotStatus, string> = {
   to_shoot: "text-ink2",
@@ -22,6 +23,56 @@ const STATUS_STYLE: Record<ShotStatus, string> = {
 const cellBase =
   "min-w-0 rounded-sm border-0 bg-transparent px-2 py-1.5 text-[14px] text-ink outline-none enabled:hover:bg-hover focus:bg-chip focus-visible:shadow-[inset_0_0_0_1px_var(--accent)] focus:shadow-[inset_0_0_0_1px_var(--accent)]";
 const cell = `w-full ${cellBase}`;
+// Row controls: real buttons with drawn glyphs, big enough to hit (the old ▲▼ + × were 12px characters).
+const moveBtn =
+  "grid h-8 w-9 cursor-pointer place-items-center rounded-sm [@media(pointer:coarse)]:h-10 text-ink3 hover:bg-hover hover:text-ink disabled:cursor-default disabled:opacity-20 disabled:hover:bg-transparent";
+const rowBtn = "grid size-9 cursor-pointer place-items-center rounded-md text-ink3 hover:bg-hover hover:text-ink";
+const moreBtn = "inline-flex cursor-pointer items-center gap-1 self-start px-2 text-[13px] font-medium text-rust-ink hover:underline";
+
+/** A choice shown as its value (a dot or the format's colour, and a chevron), with the native list on top so
+ * phones get their own picker and the keyboard works as for any select. */
+function SelectChip({
+  value,
+  options,
+  onChange,
+  label,
+  disabled,
+  dot,
+  color,
+  className = "",
+}: {
+  value: string;
+  options: { value: string; label: string }[];
+  onChange: (value: string) => void;
+  label: string;
+  disabled?: boolean;
+  dot?: boolean;
+  color?: string;
+  className?: string;
+}) {
+  return (
+    <span
+      style={color ? { color } : undefined}
+      className={`relative inline-flex h-8 items-center gap-1.5 rounded-full px-2.5 text-[13px] font-semibold ${disabled ? "" : "hover:bg-hover"} has-[:focus-visible]:shadow-[inset_0_0_0_1.5px_var(--accent)] ${className}`}
+    >
+      {dot && <span aria-hidden className="size-2 flex-none rounded-full bg-current" />}
+      <span className="whitespace-nowrap">{options.find((o) => o.value === value)?.label}</span>
+      {!disabled && <Glyph name="down" size={14} className="text-ink3" />}
+      <select
+        value={value}
+        disabled={disabled}
+        aria-label={label}
+        onChange={(e) => onChange(e.target.value)}
+        className="absolute inset-0 cursor-pointer appearance-none opacity-0 outline-none disabled:cursor-default"
+      >
+        {options.map((o) => (
+          <option key={o.value} value={o.value}>{o.label}</option>
+        ))}
+      </select>
+    </span>
+  );
+}
+
 // The short fields in the line under a title: as wide as what's in them.
 const inlineCell = `${cellBase} [field-sizing:content] min-w-[5ch] max-w-[280px] placeholder:text-transparent group-hover/row:placeholder:text-ink3 focus:placeholder:text-ink3`;
 
@@ -185,10 +236,10 @@ export function ShootSheet({
           {/* No header row: number, video and note explain themselves. The video column stops at a reading width;
               any extra width goes to the note, not to a gap. */}
           <colgroup>
-            <col className="w-[64px]" />
+            <col className="w-[52px]" />
             <col className="w-[min(58%,820px)]" />
             <col />
-            <col className="w-10" />
+            <col className="w-12" />
           </colgroup>
           <tbody>
             {shown.map((v, i) => {
@@ -198,18 +249,20 @@ export function ShootSheet({
               return (
                 <Fragment key={v.id}>
                   <tr className={`group/row align-top ${isOpen ? "[&>td]:bg-chip" : ""}`}>
-                    <td className="px-2 py-3">
-                      <div className="flex items-center gap-1">
+                    <td className="px-1 py-2">
+                      {/* The running order: the number between "up" and "down", so it reads as "move this one". */}
+                      <div className="flex flex-col items-center">
                         {editable && sort === "manual" && (
-                          <span className="flex flex-col">
-                            <button type="button" aria-label={t("moveUp")} disabled={i === 0} onClick={() => move(v.id, -1)} className="h-5 cursor-pointer px-0.5 text-[12px] leading-none text-ink3 hover:text-ink disabled:opacity-25">▲</button>
-                            <button type="button" aria-label={t("moveDown")} disabled={i === shown.length - 1} onClick={() => move(v.id, 1)} className="h-5 cursor-pointer px-0.5 text-[12px] leading-none text-ink3 hover:text-ink disabled:opacity-25">▼</button>
-                          </span>
+                          <button type="button" aria-label={t("moveUp")} title={t("moveUp")} disabled={i === 0} onClick={() => move(v.id, -1)} className={moveBtn}>
+                            <Glyph name="up" size={16} strokeWidth={2} />
+                          </button>
                         )}
-                        <button type="button" onClick={toggle} title={isOpen ? t("collapse") : t("expand")} aria-expanded={isOpen} className="cursor-pointer text-[14px] font-semibold text-ink2 hover:text-ink">
-                          {i + 1}
-                          <span className="ml-1 text-[12px] font-normal text-ink3">{isOpen ? "−" : "+"}</span>
-                        </button>
+                        <span className="py-0.5 text-[18px] font-semibold tabular-nums leading-none text-ink">{i + 1}</span>
+                        {editable && sort === "manual" && (
+                          <button type="button" aria-label={t("moveDown")} title={t("moveDown")} disabled={i === shown.length - 1} onClick={() => move(v.id, 1)} className={moveBtn}>
+                            <Glyph name="down" size={16} strokeWidth={2} />
+                          </button>
+                        )}
                       </div>
                     </td>
                     <td className="px-2 py-3">
@@ -220,21 +273,23 @@ export function ShootSheet({
                           {v.title}
                         </TaskLink>
                         <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5">
-                          <select
+                          <SelectChip
                             value={status}
                             disabled={!editable}
-                            aria-label={t("status")}
-                            onChange={(e) =>
+                            label={t("status")}
+                            className={STATUS_STYLE[status]}
+                            dot
+                            options={[
+                              { value: "to_shoot", label: t("toShoot") },
+                              { value: "shot", label: t("filmed") },
+                              { value: "not_shot", label: t("notFilmed") },
+                            ]}
+                            onChange={(x) =>
                               startTransition(async () => {
-                                await setShotStatus(v.id, e.target.value as ShotStatus);
+                                await setShotStatus(v.id, x as ShotStatus);
                               })
                             }
-                            className={`${inlineCell} cursor-pointer text-[13px] font-semibold disabled:cursor-default ${STATUS_STYLE[status]}`}
-                          >
-                            <option value="to_shoot">{t("toShoot")}</option>
-                            <option value="shot">{t("filmed")}</option>
-                            <option value="not_shot">{t("notFilmed")}</option>
-                          </select>
+                          />
                           <InputCell value={v.shoot_time ?? ""} disabled={!editable} placeholder={t("time")} label={t("time")} onSave={(x) => saveTime(v, x)} className={`${inlineCell} font-semibold`} />
                           <InputCell value={v.on_camera ?? ""} disabled={!editable} placeholder={t("person")} label={t("person")} onSave={(x) => save(v.id, { on_camera: x })} className={inlineCell} />
                           <InputCell
@@ -248,18 +303,14 @@ export function ShootSheet({
                             className={`${inlineCell} text-[12px] font-semibold tracking-[0.08em] text-ink2`}
                           />
                           {/* Video, photo or carousel, in its colour. */}
-                          <select
+                          <SelectChip
                             value={v.format}
                             disabled={!editable}
-                            aria-label={tf(v.format)}
-                            onChange={(e) => save(v.id, { format: e.target.value })}
-                            style={{ color: FORMAT_COLOR[v.format] }}
-                            className={`${inlineCell} cursor-pointer text-[13px] font-semibold disabled:cursor-default`}
-                          >
-                            {FORMATS.map((f) => (
-                              <option key={f} value={f}>{tf(f)}</option>
-                            ))}
-                          </select>
+                            label={t("format")}
+                            color={FORMAT_COLOR[v.format]}
+                            options={FORMATS.map((f) => ({ value: f, label: tf(f) }))}
+                            onChange={(x) => save(v.id, { format: x })}
+                          />
                         </div>
                         {v.script_decision && (
                           <span className="block px-2">
@@ -277,16 +328,17 @@ export function ShootSheet({
                           <button
                             type="button"
                             onClick={() => setScriptFlip((cur) => ({ ...cur, [v.id]: !cur[v.id] }))}
-                            className="cursor-pointer self-start px-2 text-[13px] font-medium text-rust-ink hover:underline"
+                            className={moreBtn}
                           >
-                            {scriptFull(v.id) ? `▴ ${t("scriptLess")}` : `▾ ${t("scriptMore")}`}
+                            {scriptFull(v.id) ? t("scriptLess") : t("scriptMore")}
+                            <Glyph name="down" size={14} className={scriptFull(v.id) ? "rotate-180" : ""} />
                           </button>
                         )}
                       </div>
                     </td>
                     <td className="px-2 py-3">
                       <div className="flex flex-col gap-1">
-                        {/* The whole note with "Whole scripts", the start of a long one with "Just the start" (▾ for the rest). */}
+                        {/* The whole note with "Whole scripts", the start of a long one with "Just the start" (a button for the rest). */}
                         <TextCell value={v.note ?? ""} disabled={!editable} empty={editable ? t("addNote") : null} onSave={(x) => save(v.id, { note: x })} render={(val) => (
                             <div className={scriptFull(v.id) ? "" : "snf-fade-bottom max-h-[120px] overflow-hidden"}>
                               <Linkified text={val} />
@@ -296,9 +348,10 @@ export function ShootSheet({
                           <button
                             type="button"
                             onClick={() => setScriptFlip((cur) => ({ ...cur, [v.id]: !cur[v.id] }))}
-                            className="cursor-pointer self-start px-2 text-[13px] font-medium text-rust-ink hover:underline"
+                            className={moreBtn}
                           >
-                            ▾ {t("noteMore")}
+                            {t("noteMore")}
+                            <Glyph name="down" size={14} />
                           </button>
                         )}
                         {/* The reference under the note, so the note lines up with the title. */}
@@ -313,18 +366,23 @@ export function ShootSheet({
                         />
                       </div>
                     </td>
-                    <td className="px-1 py-3">
-                      {editable && (
-                        <button
-                          type="button"
-                          aria-label={t("remove")}
-                          title={t("remove")}
-                          onClick={() => startTransition(async () => { await removeFromShoot(v.id); })}
-                          className="grid size-8 cursor-pointer place-items-center rounded-sm text-[16px] text-ink3 hover:bg-hover hover:text-red-ink"
-                        >
-                          ×
+                    <td className="px-1 py-2">
+                      <div className="flex flex-col items-center gap-4">
+                        <button type="button" onClick={toggle} aria-label={isOpen ? t("collapse") : t("expand")} title={isOpen ? t("collapse") : t("expand")} aria-expanded={isOpen} className={rowBtn}>
+                          <Glyph name="down" size={18} className={`transition-transform ${isOpen ? "rotate-180" : ""}`} />
                         </button>
-                      )}
+                        {editable && (
+                          <button
+                            type="button"
+                            aria-label={t("remove")}
+                            title={t("remove")}
+                            onClick={() => startTransition(async () => { await removeFromShoot(v.id); })}
+                            className={`${rowBtn} hover:!text-red-ink [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-focus-within/row:opacity-100 [@media(hover:hover)]:group-hover/row:opacity-100`}
+                          >
+                            <Glyph name="close" size={16} />
+                          </button>
+                        )}
+                      </div>
                     </td>
                   </tr>
                   {isOpen && (

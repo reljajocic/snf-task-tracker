@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 import { Avatar } from "@/components/ui/Avatar";
 import type { Person } from "@/lib/tasks";
+import { Glyph } from "@/components/ui/Glyph";
 
 /** "Everyone ▾" — pick one person's work; searchable, so it scales as the team grows. */
 export function PersonFilter({ people, value, hrefFor }: { people: Person[]; value: string | null; hrefFor: Record<string, string> }) {
@@ -44,7 +45,7 @@ export function PersonFilter({ people, value, hrefFor }: { people: Person[]; val
       >
         {current && <Avatar person={current} size={24} />}
         <span className="max-w-[160px] truncate">{current?.full_name ?? t("everyone")}</span>
-        <span className="text-ink3">▾</span>
+        <Glyph name="down" size={14} className="text-ink3" />
       </button>
       {open && (
         <div className="absolute right-0 top-[50px] z-30 flex w-[280px] flex-col gap-1 menu menu-right bg-pop p-2">

@@ -7,6 +7,7 @@ import { formatDate } from "@/lib/dates";
 import type { Task } from "@/lib/tasks";
 import { safeHref } from "@/lib/safe-url";
 import { Button } from "@/components/ui/Button";
+import { Glyph } from "@/components/ui/Glyph";
 
 const DECISION = { approved: "text-[var(--status-done)]", changes: "text-[var(--waiting-ink)]" };
 
@@ -97,7 +98,7 @@ export function ReviewSection({ task, disabled, onChanged }: { task: Task; disab
               {t("versions.notify")}
             </label>
             <span className="flex gap-2">
-              <button type="button" onClick={() => setAdding(false)} className="h-9 cursor-pointer px-2 text-[13px] text-ink3">×</button>
+              <button type="button" onClick={() => setAdding(false)} aria-label={t("common.cancel")} className="grid h-9 cursor-pointer place-items-center px-2 text-ink3 hover:text-ink"><Glyph name="close" size={14} /></button>
               <Button type="submit" size="xs" disabled={pending || !url.trim()}>
                 {t("versions.save")}
               </Button>

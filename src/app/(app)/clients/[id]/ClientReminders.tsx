@@ -7,6 +7,7 @@ import { inputClass, selectClass } from "@/components/tasks/fields";
 import { formatDate, type IsoDate } from "@/lib/dates";
 import type { ClientReminder, ReminderRepeat } from "@/lib/reminders";
 import { addClientReminder, deleteClientReminder } from "../actions";
+import { Glyph } from "@/components/ui/Glyph";
 
 /** The viewer's own reminders on this client ("Send invoice" on the 1st, every month); sent as push/email that morning. */
 export function ClientReminders({ clientId, reminders, today }: { clientId: string; reminders: ClientReminder[]; today: IsoDate }) {
@@ -45,8 +46,8 @@ export function ClientReminders({ clientId, reminders, today }: { clientId: stri
               <span className="rounded-xs border border-line2 px-1.5 py-1 text-[11px] font-semibold uppercase leading-none tracking-[0.08em] text-ink2">{t("monthly")}</span>
             )}
             <span className="whitespace-nowrap text-[13px] font-medium text-ink2">{formatDate(r.remind_on)}</span>
-            <button type="button" disabled={pending} onClick={() => remove(r.id)} aria-label={t("removeReminder")} className="cursor-pointer text-[14px] text-ink3 hover:text-red-ink">
-              ×
+            <button type="button" disabled={pending} onClick={() => remove(r.id)} aria-label={t("removeReminder")} className="grid size-8 cursor-pointer place-items-center rounded-sm text-ink3 hover:bg-hover hover:text-red-ink">
+              <Glyph name="close" size={14} />
             </button>
           </div>
         ))}

@@ -14,6 +14,7 @@ import { addDays, formatDate, formatShortDate, isoWeek, startOfWeek, today as ge
 import { ITEM_STATUS_COLOR, byDue, itemStatus, type Task } from "@/lib/tasks";
 import { PeriodNav } from "@/components/ui/PeriodNav";
 import { TaskPhoneBar } from "../TaskViewTabs";
+import { Glyph } from "@/components/ui/Glyph";
 
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -103,9 +104,9 @@ export default async function CalendarPage({ searchParams }: PageProps<"/calenda
         <div className="flex items-center justify-between gap-2">
           <Segmented items={seg} />
           <div className="flex items-center text-[14px] font-medium">
-            <Link href={href({ d: prev, day: null })} scroll={false} className="px-3 py-2 text-ink3">‹</Link>
+            <Link href={href({ d: prev, day: null })} scroll={false} aria-label={t("calendar.prev")} className="grid place-items-center px-3 py-2 text-ink3 hover:text-ink"><Glyph name="left" size={16} /></Link>
             <span className="whitespace-nowrap">{period}</span>
-            <Link href={href({ d: next, day: null })} scroll={false} className="px-3 py-2 text-ink3">›</Link>
+            <Link href={href({ d: next, day: null })} scroll={false} aria-label={t("calendar.next")} className="grid place-items-center px-3 py-2 text-ink3 hover:text-ink"><Glyph name="right" size={16} /></Link>
           </div>
         </div>
         {view === "week" ? (

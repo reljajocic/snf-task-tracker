@@ -1,11 +1,13 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { Glyph } from "@/components/ui/Glyph";
 
 /** "‹ Where you came from": the one back link (lists, client, invoice…). */
 export function BackLink({ href, label }: { href: string; label: string }) {
   return (
-    <Link href={href} data-back-link className="self-start text-[14px] font-medium text-ink3 hover:text-ink">
-      ‹ {label}
+    <Link href={href} data-back-link className="inline-flex items-center gap-1 self-start text-[14px] font-medium text-ink3 hover:text-ink">
+      <Glyph name="left" size={14} />
+      {label}
     </Link>
   );
 }

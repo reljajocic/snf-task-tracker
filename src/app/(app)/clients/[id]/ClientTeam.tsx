@@ -8,6 +8,7 @@ import { ask } from "@/components/ui/Dialog";
 import type { Person } from "@/lib/tasks";
 import { setSeesInvoices } from "../../invoices/actions";
 import { setClientMember } from "../actions";
+import { Glyph } from "@/components/ui/Glyph";
 
 type Member = Person & { role: "manager" | "member"; seesInvoices: boolean };
 
@@ -39,7 +40,7 @@ export function ClientTeam({ clientId, members, people, canManage, canPickInvoic
         <span role="heading" aria-level={2} className="section-title text-[18px] leading-[1.1] lg:text-[20px]">{t("team")}</span>
         <span className="flex items-center gap-2.5">
           <AvatarStack people={sorted} size={26} />
-          <span aria-hidden className="text-[13px] text-ink3 transition-transform group-open:rotate-180">▾</span>
+          <Glyph name="down" size={16} className="text-ink3 transition-transform group-open:rotate-180" />
         </span>
       </summary>
       <div className="mt-3.5 flex flex-col gap-3">

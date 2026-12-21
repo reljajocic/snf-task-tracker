@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { addDays, formatDate, startOfWeek, weekdayIndex, type IsoDate } from "@/lib/dates";
 import { Pill } from "./bits";
+import { Glyph } from "@/components/ui/Glyph";
 
 /** Today, tomorrow, next Monday, +7 days — the design's quick deadlines. */
 export function quickDates(today: IsoDate) {
@@ -56,8 +57,8 @@ export function MonthGrid({
           {t("month.name", { m: String(Number(month.slice(5, 7))) })} {month.slice(0, 4)}
         </span>
         <span className="flex gap-0.5 text-[16px] text-ink3">
-          <button type="button" aria-label={t("calendar.prev")} onClick={() => setMonth(shiftMonth(month, -1))} className="grid size-7 cursor-pointer place-items-center hover:text-ink">‹</button>
-          <button type="button" aria-label={t("calendar.next")} onClick={() => setMonth(shiftMonth(month, 1))} className="grid size-7 cursor-pointer place-items-center hover:text-ink">›</button>
+          <button type="button" aria-label={t("calendar.prev")} onClick={() => setMonth(shiftMonth(month, -1))} className="grid size-9 cursor-pointer place-items-center rounded-md hover:bg-hover hover:text-ink max-lg:size-11"><Glyph name="left" size={16} /></button>
+          <button type="button" aria-label={t("calendar.next")} onClick={() => setMonth(shiftMonth(month, 1))} className="grid size-9 cursor-pointer place-items-center rounded-md hover:bg-hover hover:text-ink max-lg:size-11"><Glyph name="right" size={16} /></button>
         </span>
       </div>
       <div className="grid grid-cols-7 text-center text-[12px] font-semibold text-ink3">
@@ -163,9 +164,9 @@ export function DatePicker({
         type="button"
         disabled={disabled}
         onClick={(e) => toggle(e.currentTarget)}
-        className="h-[34px] cursor-pointer whitespace-nowrap rounded-md border border-line2 px-3 text-[14px] font-semibold text-ink disabled:cursor-default"
+        className="inline-flex h-[34px] cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-md border border-line2 px-3 text-[14px] font-semibold text-ink disabled:cursor-default"
       >
-        {value ? formatDate(value) : (emptyLabel ?? t("noDue"))} ▾
+        {value ? formatDate(value) : (emptyLabel ?? t("noDue"))} <Glyph name="down" size={14} className="text-ink3" />
       </button>
       {open &&
         pos &&

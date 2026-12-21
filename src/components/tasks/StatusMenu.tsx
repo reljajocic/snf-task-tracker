@@ -8,6 +8,7 @@ import type { IsoDate } from "@/lib/dates";
 import { ITEM_STATUS_COLOR, PHASES, PUBLISHED_PHASE, STATUSES, canReturnToIdeas, itemStatus, type ItemStatus, type Task } from "@/lib/tasks";
 import { CutLinkDialog, type CutLink } from "./CutLinkDialog";
 import { useItemStatusLabel } from "./item-bits";
+import { Glyph } from "@/components/ui/Glyph";
 
 type Option = { key: ItemStatus; patch: TaskPatch; optimistic: Partial<Task> };
 
@@ -165,7 +166,7 @@ export function StatusMenu({
           </span>
           <span className="truncate">{label(s)}</span>
         </span>
-        {!disabled && <span aria-hidden className="text-[11px] text-ink3">▾</span>}
+        {!disabled && <Glyph name="down" size={13} className="text-ink3" />}
       </button>
       {failed && (
         <span role="alert" className="ml-2 text-[12px] font-medium text-red-ink">

@@ -11,6 +11,7 @@ import { PostTags } from "@/components/tasks/tags";
 import { PostDate } from "../../schedule/PostDate";
 import { StudioAvatar } from "@/components/ui/Avatar";
 import { ScriptLabel } from "@/components/tasks/ScriptLabel";
+import { Glyph } from "@/components/ui/Glyph";
 
 // Shared by the video's page and the window it opens in over the schedule.
 // 7c (desktop) / 7f (mobile): watch a cut and approve it or ask for changes. Any video in the schedule opens here too,
@@ -48,7 +49,8 @@ export async function VideoView({ token, taskId, versionParam, inModal = false }
     <div className={`flex flex-1 flex-col lg:grid ${inModal ? "lg:grid-cols-[minmax(0,460px)_minmax(0,1fr)]" : "lg:grid-cols-[560px_minmax(0,1fr)]"}`}>
       <div className="flex flex-col items-center justify-center gap-3.5 border-line bg-side px-5 py-6 lg:border-r lg:py-10">
         {!inModal && (
-          <Link href={`/p/${token}`} className="self-start text-[15px] font-medium text-ink2 lg:hidden">
+          <Link href={`/p/${token}`} className="inline-flex items-center gap-1 self-start text-[15px] font-medium text-ink2 lg:hidden">
+            <Glyph name="left" size={15} />
             {t("portal.back")}
           </Link>
         )}
@@ -87,7 +89,8 @@ export async function VideoView({ token, taskId, versionParam, inModal = false }
 
       <div className="flex max-w-[720px] flex-col gap-7 px-5 pb-12 pt-6 lg:px-14 lg:py-10">
         {!inModal && (
-          <Link href={`/p/${token}`} className="hidden text-[15px] font-medium text-ink2 hover:text-ink lg:block">
+          <Link href={`/p/${token}`} className="hidden items-center gap-1 self-start text-[15px] font-medium text-ink2 hover:text-ink lg:inline-flex">
+            <Glyph name="left" size={15} />
             {t("portal.back")}
           </Link>
         )}

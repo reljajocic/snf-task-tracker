@@ -5,6 +5,7 @@ import { formatDate, weekdayIndex } from "@/lib/dates";
 import { getPortal, getPortalShoots, getPortalVideos } from "@/lib/portal";
 import { ScriptApprovals } from "./ScriptApprovals";
 import { FORMATS, type PostFormat } from "@/lib/formats";
+import { Glyph } from "@/components/ui/Glyph";
 
 // 7g (desktop) / 7h (mobile): every script of a shoot day; approve one by one or all at once.
 export default async function PortalShoot({ params }: PageProps<"/p/[token]/shoots/[shootId]">) {
@@ -20,7 +21,7 @@ export default async function PortalShoot({ params }: PageProps<"/p/[token]/shoo
   return (
     <div className="flex flex-col gap-6 px-5 pb-12 pt-6 lg:px-12 lg:pt-10">
       <div className="flex flex-col gap-3">
-        <Link href={`/p/${token}/shoots`} className="text-[15px] font-medium text-ink2 hover:text-ink">‹ {t("portal.shootsTitle")}</Link>
+        <Link href={`/p/${token}/shoots`} className="inline-flex items-center gap-1 self-start text-[15px] font-medium text-ink2 hover:text-ink"><Glyph name="left" size={15} />{t("portal.shootsTitle")}</Link>
         <span className="text-[14px] font-medium text-ink2">
           {t("weekday.long", { day: String(weekdayIndex(shoot.date)) })}, {formatDate(shoot.date)}
           {shoot.location ? `, ${shoot.location}` : ""}

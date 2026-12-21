@@ -17,6 +17,7 @@ import { ask } from "@/components/ui/Dialog";
 import { PageTitle } from "@/components/shell/PageTitle";
 import { COLOR_WHEEL } from "@/lib/color";
 import { Section } from "../invoices/form-bits";
+import { Glyph } from "@/components/ui/Glyph";
 
 function Field({ label, hint, children, wide }: { label: string; hint?: string; children: React.ReactNode; wide?: boolean }) {
   return (
@@ -267,9 +268,9 @@ function EditorRules({ initial, people }: { initial: EditorRule[]; people: Perso
             type="button"
             onClick={() => setRows((cur) => cur.filter((_, j) => j !== i))}
             aria-label={t("editorRuleRemove")}
-            className="h-[38px] cursor-pointer px-2 text-[18px] text-ink3 hover:text-ink"
+            className="grid h-[38px] cursor-pointer place-items-center px-2 text-ink3 hover:text-ink"
           >
-            ×
+            <Glyph name="close" size={16} />
           </button>
         </div>
       ))}
@@ -314,9 +315,9 @@ function SocialsField({ initial }: { initial: Social[] }) {
             type="button"
             aria-label={t("socialRemove")}
             onClick={() => setRows((cur) => (cur.length > 1 ? cur.filter((_, j) => j !== i) : [{ platform: "instagram", handle: "" }]))}
-            className="h-[42px] w-10 flex-none cursor-pointer rounded-md text-[18px] text-ink3 hover:text-red-ink"
+            className="grid h-[42px] w-10 flex-none cursor-pointer place-items-center rounded-md text-ink3 hover:text-red-ink"
           >
-            ×
+            <Glyph name="close" size={16} />
           </button>
         </div>
       ))}

@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useTranslations } from "next-intl";
 import type { ScriptSection } from "@/lib/tasks";
 import { displayLabel } from "@/lib/script-text";
+import { Glyph } from "@/components/ui/Glyph";
 
 /**
  * A script edited as one document: labels in a gutter on the left, the text at reading size on the right, a hairline
@@ -63,9 +64,9 @@ export function ScriptFields({
               aria-label={t("removeSection")}
               title={t("removeSection")}
               onClick={() => onRemove(i)}
-              className="absolute right-1 top-1 grid size-11 cursor-pointer place-items-center rounded-md text-[18px] leading-none text-ink3 hover:bg-hover hover:text-red-ink focus-visible:opacity-100 sm:right-1.5 sm:top-1.5 sm:size-9 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-focus-within/part:opacity-100 [@media(hover:hover)]:group-hover/part:opacity-100"
+              className="absolute right-1 top-1 grid size-11 cursor-pointer place-items-center rounded-md text-ink3 hover:bg-hover hover:text-red-ink focus-visible:opacity-100 sm:right-1.5 sm:top-1.5 sm:size-9 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-focus-within/part:opacity-100 [@media(hover:hover)]:group-hover/part:opacity-100"
             >
-              ×
+              <Glyph name="close" size={16} />
             </button>
           )}
         </div>

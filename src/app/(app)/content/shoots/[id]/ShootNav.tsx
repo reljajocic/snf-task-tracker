@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
+import { Glyph } from "@/components/ui/Glyph";
 
 type Step = { href: string; label: string } | null;
 
@@ -35,11 +36,11 @@ export function ShootNav({ prev, next, scope, labels }: { prev: Step; next: Step
         title={`${dir === "prev" ? labels.prev : labels.next} (${dir === "prev" ? "←" : "→"})`}
         className={`flex h-9 min-w-0 items-center gap-1.5 rounded-md border border-line2 px-3 text-[13px] font-medium text-ink2 hover:text-ink ${dir === "next" ? "flex-row-reverse" : ""}`}
       >
-        <span className="text-ink3">{dir === "prev" ? "‹" : "›"}</span>
+        <Glyph name={dir === "prev" ? "left" : "right"} size={14} className="text-ink3" />
         <span className="truncate">{s.label}</span>
       </Link>
     ) : (
-      <span className="flex h-9 items-center px-3 text-[13px] text-ink3 opacity-50">{dir === "prev" ? "‹" : "›"}</span>
+      <span className="flex h-9 items-center px-3 text-[13px] text-ink3 opacity-50"><Glyph name={dir === "prev" ? "left" : "right"} size={14} /></span>
     );
 
   return (

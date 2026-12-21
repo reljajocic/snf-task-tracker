@@ -17,6 +17,7 @@ import { ScriptFields } from "./ScriptFields";
 import { safeHref } from "@/lib/safe-url";
 import { FORMATS, FORMAT_COLOR, typeColor } from "@/lib/formats";
 import { Button } from "@/components/ui/Button";
+import { Glyph } from "@/components/ui/Glyph";
 
 type Save = (patch: TaskPatch, optimistic?: Partial<Task>) => void;
 
@@ -310,7 +311,7 @@ function Subtasks({ task, lookups, disabled, onChanged }: { task: Task; lookups:
           <Button type="submit" size="xs" disabled={pending || !title.trim()}>
             {t("video.addSubtaskSave")}
           </Button>
-          <button type="button" onClick={() => setAdding(false)} className="h-9 cursor-pointer px-2 text-[13px] text-ink3">×</button>
+          <button type="button" onClick={() => setAdding(false)} aria-label={t("common.cancel")} className="grid h-9 cursor-pointer place-items-center px-2 text-ink3 hover:text-ink"><Glyph name="close" size={14} /></button>
         </form>
       )}
     </div>

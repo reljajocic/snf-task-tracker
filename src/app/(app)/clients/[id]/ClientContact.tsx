@@ -8,6 +8,7 @@ import type { Client } from "@/lib/clients";
 import { SOCIAL_LABEL, SOCIAL_PLATFORMS, socialDisplay, socialUrl, type Social, type SocialPlatform } from "@/lib/socials";
 import { updateClientContact } from "../actions";
 import { ClampedText } from "./ClampedText";
+import { Glyph } from "@/components/ui/Glyph";
 
 type ContactClient = Pick<Client, "id" | "email" | "city" | "locations" | "drive_url" | "notes" | "socials">;
 
@@ -157,9 +158,9 @@ function ContactEditor({ client, onDone }: { client: ContactClient; onDone: () =
               type="button"
               aria-label={t("clientForm.socialRemove")}
               onClick={() => setSocials((cur) => cur.filter((_, j) => j !== i))}
-              className="h-[42px] w-10 flex-none cursor-pointer rounded-md text-[18px] text-ink3 hover:text-red-ink max-lg:h-11"
+              className="grid h-[42px] w-10 flex-none cursor-pointer place-items-center rounded-md text-ink3 hover:text-red-ink max-lg:h-11"
             >
-              ×
+              <Glyph name="close" size={16} />
             </button>
           </div>
         ))}

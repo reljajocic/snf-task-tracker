@@ -15,6 +15,7 @@ import { MonthGrid, quickDates } from "./DatePicker";
 import { ClientSelect, PeoplePicker, assignablePeople, PriorityPicker, StatusPicker, TypePicker, inputClass } from "./fields";
 import { FORMATS, FORMAT_COLOR, typeColor, type PostFormat } from "@/lib/formats";
 import { Segmented } from "@/components/ui/Segmented";
+import { Glyph } from "@/components/ui/Glyph";
 
 type Defaults = {
   client_id?: string | null;
@@ -223,11 +224,11 @@ export function NewTaskModal({ lookups, today, defaults, onClose }: { lookups: L
                 type="button"
                 onClick={() => setFilmedPickerOpen((o) => !o)}
                 aria-expanded={filmedPickerOpen}
-                className={`h-[38px] cursor-pointer whitespace-nowrap rounded-full border px-3.5 text-[14px] font-semibold ${
+                className={`inline-flex h-[38px] cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full border px-3.5 text-[14px] font-semibold ${
                   otherDay ? "border-seg bg-seg text-seg-ink" : "border-line2 text-ink"
                 }`}
               >
-                {otherDay ? `${tw("short", { day: String(weekdayIndex(otherDay)) })} ${formatShortDate(otherDay)}` : tv("otherDay")} ▾
+                {otherDay ? `${tw("short", { day: String(weekdayIndex(otherDay)) })} ${formatShortDate(otherDay)}` : tv("otherDay")} <Glyph name="down" size={14} className="opacity-60" />
               </button>
               {!loadingShoots && (
                 <Pill size="lg" selected={!filmed.shoot && !filmed.date} onClick={() => { setFilmedOn({ clientId: where.client_id }); setFilmedPickerOpen(false); }}>
@@ -367,11 +368,11 @@ export function NewTaskModal({ lookups, today, defaults, onClose }: { lookups: L
             type="button"
             onClick={() => setPickerOpen((o) => !o)}
             aria-expanded={pickerOpen}
-            className={`h-[38px] cursor-pointer whitespace-nowrap rounded-full border px-3.5 text-[14px] font-semibold ${
+            className={`inline-flex h-[38px] cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full border px-3.5 text-[14px] font-semibold ${
               due && !quickDates(today).some((q) => q.date === due) ? "border-seg bg-seg text-seg-ink" : "border-line2 text-ink"
             }`}
           >
-            {due ? formatDate(due) : t("pickDate")} ▾
+            {due ? formatDate(due) : t("pickDate")} <Glyph name="down" size={14} className="opacity-60" />
           </button>
           {due && (
             <button type="button" onClick={() => setDue(null)} className="cursor-pointer px-2 text-[13px] text-ink3 hover:text-ink">
@@ -446,8 +447,8 @@ export function NewTaskModal({ lookups, today, defaults, onClose }: { lookups: L
             <h2 className="display whitespace-nowrap text-[24px] leading-tight">{isVideo ? tv("newTitle") : t("new")}</h2>
             {kindSwitch}
           </div>
-          <button type="button" aria-label={t("cancel")} onClick={onClose} className="size-[34px] cursor-pointer rounded-md text-[24px] text-ink2 hover:text-ink">
-            ×
+          <button type="button" aria-label={t("cancel")} onClick={onClose} className="grid size-[34px] cursor-pointer place-items-center rounded-md text-ink2 hover:bg-hover hover:text-ink">
+            <Glyph name="close" size={20} />
           </button>
         </div>
 

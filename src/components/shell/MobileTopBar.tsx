@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Avatar } from "@/components/ui/Avatar";
 import type { Profile } from "@/lib/auth";
+import { Glyph } from "@/components/ui/Glyph";
 
 /**
  * Mobile header (design 1b): logo, avatar that opens the account menu (theme lives in Settings).
@@ -85,9 +86,9 @@ export function MobileTopBar({ profile, invoices }: { profile: Profile; invoices
                 type="button"
                 aria-label={t("common.close")}
                 onClick={() => setOpen(false)}
-                className="grid size-11 cursor-pointer place-items-center rounded-full text-[24px] leading-none text-ink2 hover:text-ink"
+                className="grid size-11 cursor-pointer place-items-center rounded-full text-ink2 hover:text-ink"
               >
-                ×
+                <Glyph name="close" size={22} />
               </button>
             </div>
             <div className="flex items-center gap-3.5 px-4 pb-5">
@@ -101,12 +102,12 @@ export function MobileTopBar({ profile, invoices }: { profile: Profile; invoices
               {invoices && (
                 <Link href="/invoices" onClick={() => setOpen(false)} className={row}>
                   {t("nav.invoices")}
-                  <span aria-hidden className="text-[20px] text-ink3">›</span>
+                  <Glyph name="right" size={18} className="text-ink3" />
                 </Link>
               )}
               <Link href="/settings" onClick={() => setOpen(false)} className={row}>
                 {t("nav.settings")}
-                <span aria-hidden className="text-[20px] text-ink3">›</span>
+                <Glyph name="right" size={18} className="text-ink3" />
               </Link>
             </nav>
             <form action="/auth/signout" method="post" className="mt-auto px-1">

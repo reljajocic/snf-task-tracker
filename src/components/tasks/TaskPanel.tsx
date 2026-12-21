@@ -28,6 +28,7 @@ import { ask } from "@/components/ui/Dialog";
 import { safeHref } from "@/lib/safe-url";
 import { Button } from "@/components/ui/Button";
 import { DrawnCheck } from "@/components/ui/DrawnCheck";
+import { Glyph } from "@/components/ui/Glyph";
 
 const TONE = { late: "text-red-ink", today: "text-rust-ink", normal: "text-ink3" };
 
@@ -215,8 +216,8 @@ function PanelBody({
           <button type="button" onClick={copyLink} className="hidden h-9 cursor-pointer whitespace-nowrap rounded-md px-3 text-[13px] font-medium text-ink2 hover:text-ink sm:block">
             {copied ? t("copied") : t("copyLink")}
           </button>
-          <button type="button" aria-label={t("close")} onClick={onClose} className="size-9 cursor-pointer rounded-md text-[24px] text-ink2 hover:text-ink max-lg:size-11">
-            ×
+          <button type="button" aria-label={t("close")} onClick={onClose} className="grid size-9 cursor-pointer place-items-center rounded-md text-ink2 hover:bg-hover hover:text-ink max-lg:size-11">
+            <Glyph name="close" size={20} />
           </button>
         </div>
       </div>
@@ -482,9 +483,9 @@ function Comments({ detail, meId, isAdmin, onChanged }: { detail: TaskDetail; me
                   <button
                     type="button"
                     onClick={() => startTransition(async () => { await deleteComment(c.id); onChanged(); })}
-                    className="ml-auto cursor-pointer text-[12px] text-ink3 hover:text-red-ink"
+                    className="ml-auto grid size-7 cursor-pointer place-items-center rounded-sm text-ink3 hover:bg-hover hover:text-red-ink"
                   >
-                    ×
+                    <Glyph name="close" size={13} />
                   </button>
                 )}
               </div>

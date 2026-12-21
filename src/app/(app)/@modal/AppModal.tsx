@@ -3,6 +3,7 @@
 import { usePathname, useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
+import { Glyph } from "@/components/ui/Glyph";
 
 /**
  * A form or detail opened from inside the app (new shoot day, edit client, an invoice…): a window over the page
@@ -54,9 +55,9 @@ export function AppModal({ children, wide = false }: { children: React.ReactNode
           type="button"
           aria-label={t("cancel")}
           onClick={() => router.back()}
-          className="absolute right-3 top-[calc(env(safe-area-inset-top)+10px)] z-10 grid size-10 cursor-pointer place-items-center rounded-full text-[24px] leading-none text-ink2 hover:bg-hover hover:text-ink lg:right-4 lg:top-4"
+          className="absolute right-3 top-[calc(env(safe-area-inset-top)+10px)] z-10 grid size-10 cursor-pointer place-items-center rounded-full text-ink2 hover:bg-hover hover:text-ink lg:right-4 lg:top-4"
         >
-          ×
+          <Glyph name="close" size={20} />
         </button>
         {children}
       </div>

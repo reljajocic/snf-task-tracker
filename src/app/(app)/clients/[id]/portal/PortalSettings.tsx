@@ -8,6 +8,7 @@ import { LOCALES, LOCALE_NAME } from "@/lib/locale";
 import { addPortalPerson, rotateToken, setPortalFlag, setPortalLocale, updatePortalPerson, type PortalFlag } from "./actions";
 import { ask } from "@/components/ui/Dialog";
 import { Segmented } from "@/components/ui/Segmented";
+import { Glyph } from "@/components/ui/Glyph";
 
 type Portal = { enabled: boolean; show_schedule: boolean; show_shoots: boolean; show_scripts: boolean; show_review: boolean; show_report: boolean; client_plans: boolean; locale: string };
 type PortalPerson = { id: string; label: string; email: string | null; can_approve: boolean };
@@ -165,9 +166,9 @@ export function PortalSettings({
                   type="button"
                   aria-label={t("remove")}
                   onClick={() => startTransition(async () => { await updatePortalPerson(clientId, p.id, { remove: true }); router.refresh(); })}
-                  className="cursor-pointer text-[16px] text-ink3 hover:text-red-ink"
+                  className="grid size-8 cursor-pointer place-items-center rounded-sm text-ink3 hover:bg-hover hover:text-red-ink"
                 >
-                  ×
+                  <Glyph name="close" size={14} />
                 </button>
               </span>
             </div>
