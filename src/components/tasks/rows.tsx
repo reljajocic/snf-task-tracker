@@ -30,10 +30,22 @@ function WhereLine({ task, client = true }: { task: Task; client?: boolean }) {
   );
 }
 
-/** Desktop row (design 1a), in a surface list or the task list table. */
-export function TaskRow({ task, today, inClient = false }: { task: Task; today: IsoDate; /** On the client's own page: its name is the title, so it is left out. */ inClient?: boolean }) {
+/** Desktop row (design 1a), in a surface list or the task list table. `card`: Home's lists (no column header). */
+export function TaskRow({
+  task,
+  today,
+  inClient = false,
+  card = false,
+}: {
+  task: Task;
+  today: IsoDate;
+  /** On the client's own page: its name is the title, so it is left out. */
+  inClient?: boolean;
+  card?: boolean;
+}) {
   const late = dueTone(task, today) === "late";
   const done = task.status === "done";
+  if (card) return <TaskCardRow task={task} today={today} late={late} done={done} />;
   return (
     <div className={`@container relative hover:bg-hover ${late ? "bg-red-bg hover:bg-red-bg" : ""}`}>
       <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-5 gap-y-3 px-[18px] py-3.5 @[720px]:grid-cols-[minmax(0,1fr)_150px_272px_84px]">
@@ -50,6 +62,35 @@ export function TaskRow({ task, today, inClient = false }: { task: Task; today: 
           <ItemDates task={task} today={today} />
         </div>
         <span className="col-start-2 row-start-1 justify-self-end self-start @[720px]:col-start-4 @[720px]:self-center">
+          <AvatarStack people={task.assignees} size={28} />
+        </span>
+      </div>
+    </div>
+  );
+}
+
+/**
+ * Home's row: title over status and where it belongs, the dates and people on the right. With no column header
+ * the status needs no column of its own; next to the client it reads as part of the item, not a floating button.
+ * Narrow (under 720px, the /tasks breakpoint): the dates go under it.
+ */
+function TaskCardRow({ task, today, late, done }: { task: Task; today: IsoDate; late: boolean; done: boolean }) {
+  return (
+    <div className={`@container relative hover:bg-hover ${late ? "bg-red-bg hover:bg-red-bg" : ""}`}>
+      <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-6 gap-y-3.5 px-5 py-4 @[720px]:grid-cols-[minmax(0,1fr)_auto_auto]">
+        <div className="flex min-w-0 flex-col gap-2.5">
+          <TaskLink id={task.id} className={`line-clamp-2 text-[16px] font-medium leading-snug ${done ? "text-ink2 line-through" : ""} ${stretched}`}>
+            {task.title}
+          </TaskLink>
+          <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2">
+            <span className="relative">
+              <StatusMenu task={task} today={today} size="sm" />
+            </span>
+            <WhereLine task={task} />
+          </div>
+        </div>
+        <ItemDates task={task} today={today} emptyClassName="@max-[720px]:hidden" className="@[720px]:flex-nowrap col-span-2 row-start-2 @[720px]:col-span-1 @[720px]:col-start-2 @[720px]:row-start-1" />
+        <span className="col-start-2 row-start-1 justify-self-end self-start @[720px]:col-start-3 @[720px]:self-center">
           <AvatarStack people={task.assignees} size={28} />
         </span>
       </div>

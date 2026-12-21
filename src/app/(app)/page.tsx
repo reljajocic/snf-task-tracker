@@ -118,7 +118,7 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
         {sectionTitle(t("home.noDeadline"))}
         <span className="whitespace-nowrap text-[13px] font-medium text-ink3">{t("home.noDeadlineHint")}</span>
       </div>
-      <RowList>{noDeadline.map((x) => <TaskRow key={x.id} task={x} today={today} />)}</RowList>
+      <RowList>{noDeadline.map((x) => <TaskRow key={x.id} task={x} today={today} card />)}</RowList>
     </section>
   );
 
@@ -206,7 +206,7 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
             </div>
             {shootsToday.map((s) => <ShootEvent key={s.id} shoot={s} label={shootLabel} />)}
             {lateAndToday.length ? (
-              <RowList>{lateAndToday.map((x) => <TaskRow key={x.id} task={x} today={today} />)}</RowList>
+              <RowList>{lateAndToday.map((x) => <TaskRow key={x.id} task={x} today={today} card />)}</RowList>
             ) : (
               !shootsToday.length && empty(t("home.nothingToday"))
             )}
@@ -226,7 +226,7 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
                   <div key={g.date} className="flex flex-col gap-2">
                     <div className="eyebrow text-[12px]">{g.label}</div>
                     {g.shoots.map((s) => <ShootEvent key={s.id} shoot={s} label={shootLabel} />)}
-                    {g.items.length > 0 && <RowList>{g.items.map((x) => <TaskRow key={x.id} task={x} today={today} />)}</RowList>}
+                    {g.items.length > 0 && <RowList>{g.items.map((x) => <TaskRow key={x.id} task={x} today={today} card />)}</RowList>}
                   </div>
                 ))}
               </div>

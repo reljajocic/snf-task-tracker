@@ -69,7 +69,20 @@ function DateCell({ label, date, sub, tone = "normal", className = "" }: { label
  * The dates, always in the same order and the same slots: Shoot, Deadline, Posting. A task only has a deadline; it
  * keeps the middle slot so deadlines line up down a mixed list. `slots={false}` drops the empty ones (cards).
  */
-export function ItemDates({ task, today, slots = true, className = "" }: { task: Task; today: IsoDate; slots?: boolean; className?: string }) {
+export function ItemDates({
+  task,
+  today,
+  slots = true,
+  className = "",
+  emptyClassName = "",
+}: {
+  task: Task;
+  today: IsoDate;
+  slots?: boolean;
+  className?: string;
+  /** Added to the empty slots, e.g. to drop them where the dates no longer line up in a column. */
+  emptyClassName?: string;
+}) {
   const t = useTranslations();
   const dueText = useDueText();
   const video = task.kind === "video";
@@ -87,8 +100,8 @@ export function ItemDates({ task, today, slots = true, className = "" }: { task:
     ) : null;
   // The posting date is plain: a post that went out late isn't flagged (owner's choice).
   const posting = video ? <DateCell label={t("item.posting")} date={task.publish_date} sub={day(task.publish_date)} className={cell} /> : null;
-  const empty = <span className={cell} />;
-  const emptyDue = <span className={dueCell} />;
+  const empty = <span className={`${cell} ${emptyClassName}`} />;
+  const emptyDue = <span className={`${dueCell} ${emptyClassName}`} />;
   if (!slots) {
     const shown = [shoot, deadline, posting].filter(Boolean);
     if (!shown.length) return null;
