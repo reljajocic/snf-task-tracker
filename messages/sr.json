@@ -598,7 +598,13 @@
     "prevMonth": "Prethodni mesec",
     "nextMonth": "Sledeći mesec",
     "client": "Klijent",
-    "allFormats": "Svi tipovi"
+    "allFormats": "Svi tipovi",
+    "shownOf": "{shown} od {all}",
+    "searchPool": "Pretraži naslove",
+    "allPeople": "Svi pred kamerom",
+    "onCamera": "Pred kamerom",
+    "clearFilters": "Očisti filtere",
+    "noMatch": "Ništa ne odgovara ovim filterima."
   },
   "shoots": {
     "more": "Više",

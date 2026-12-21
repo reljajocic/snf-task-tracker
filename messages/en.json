@@ -598,7 +598,13 @@
     "prevMonth": "Previous month",
     "nextMonth": "Next month",
     "client": "Client",
-    "allFormats": "All post types"
+    "allFormats": "All post types",
+    "shownOf": "{shown} of {all}",
+    "searchPool": "Search titles",
+    "allPeople": "Everyone on camera",
+    "onCamera": "On camera",
+    "clearFilters": "Clear filters",
+    "noMatch": "Nothing matches these filters."
   },
   "shoots": {
     "more": "More",

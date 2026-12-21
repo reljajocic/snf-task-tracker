@@ -9,6 +9,7 @@ import { ITEM_STATUS_COLOR, itemStatus, type Task } from "@/lib/tasks";
 import { PostTags } from "@/components/tasks/tags";
 import { FORMAT_COLOR } from "@/lib/formats";
 import { ShootMarker, type ScheduleShoot } from "./ShootMarker";
+import { Segmented } from "@/components/ui/Segmented";
 
 /** 2b: month grids of posts (the chosen month and the next, so the turn of the month is planned in one view);
  *  drag a video from "Shot, no date" (or another day) onto a day. */
@@ -45,13 +46,34 @@ export function ScheduleCalendar({
   };
   const months = [month, nextMonth(month)];
   const on = (d: IsoDate) => items.filter((v) => v.publish_date === d);
-  const pool = items.filter((v) => !v.publish_date && (v.phase ?? 0) < 5 && unscheduled.some((u) => u.id === v.id));
+  const allPool = items.filter((v) => !v.publish_date && (v.phase ?? 0) < 5 && unscheduled.some((u) => u.id === v.id));
+  // Filters for the pool only (what's being planned): words in the title, the content type, who is on camera.
+  const [q, setQ] = useState("");
+  const [type, setType] = useState<string | null>(null);
+  const [person, setPerson] = useState<string>("");
+  const people = (v: Task) => (v.on_camera ?? "").split(",").map((p) => p.trim()).filter(Boolean);
+  const types = [...new Set(allPool.map((v) => v.content_type).filter((x): x is string => !!x))].sort();
+  const persons = [...new Set(allPool.flatMap(people))].sort((a, b) => a.localeCompare(b));
+  const pool = allPool.filter(
+    (v) =>
+      (!q.trim() || v.title.toLowerCase().includes(q.trim().toLowerCase())) &&
+      (!type || v.content_type === type) &&
+      (!person || people(v).includes(person)),
+  );
+  const filtered = !!q.trim() || !!type || !!person;
+  const clearFilters = () => {
+    setQ("");
+    setType(null);
+    setPerson("");
+  };
 
   const drop = (date: IsoDate | null) => (e: DragEvent) => {
     e.preventDefault();
     setOver(null);
     const id = e.dataTransfer.getData("text/video-id");
     if (!id) return;
+    // Put back in the pool: show the whole pool, so it can't vanish behind a filter.
+    if (date === null) clearFilters();
     startTransition(async () => {
       move({ id, date });
       const claim = date && profile && ![...videos, ...unscheduled].find((v) => v.id === id)?.profile;
@@ -89,9 +111,10 @@ export function ScheduleCalendar({
   };
 
   return (
-    <div className="grid grid-cols-1 gap-6 px-5 pb-[calc(120px+env(safe-area-inset-bottom))] pt-4 lg:flex-1 lg:grid-cols-[minmax(0,1fr)_clamp(300px,24vw,480px)] 3xl:grid-cols-[minmax(0,1fr)_300px] lg:px-10 lg:pb-6">
-      {/* Very wide screens: the two months side by side, so the calendar is half as tall and both fit at once. */}
-      <div className="grid grid-cols-1 gap-8 3xl:grid-cols-2 3xl:gap-6">
+    // The months one under the other (owner's choice: side by side left too much empty room); the room a wide
+    // screen has left goes to "Shot, no date", whose posts fill two columns there.
+    <div className="grid grid-cols-1 gap-6 px-5 pb-[calc(120px+env(safe-area-inset-bottom))] pt-4 lg:flex-1 lg:grid-cols-[minmax(0,1fr)_300px] wide:grid-cols-[minmax(0,1fr)_clamp(320px,30vw,560px)] 3xl:grid-cols-[minmax(0,1fr)_minmax(560px,38%)] lg:px-10 lg:pb-6">
+      <div className="grid min-w-0 grid-cols-1 gap-8">
         {months.map((mo) => (
           <div key={mo} className="flex min-w-0 flex-col">
             <span className="display pb-2.5 text-[16px] leading-none lg:text-[18px]">
@@ -176,11 +199,50 @@ export function ScheduleCalendar({
       >
         <div className="flex items-baseline gap-2">
           <span className="section-title text-[18px] leading-none">{t("schedule.unscheduled")}</span>
-          <span className="text-[13px] font-medium text-ink3">{pool.length}</span>
+          <span className="text-[13px] font-medium text-ink3">{filtered ? t("schedule.shownOf", { shown: pool.length, all: allPool.length }) : allPool.length}</span>
+          {filtered && (
+            <button type="button" onClick={clearFilters} className="ml-auto flex h-8 cursor-pointer items-center px-1 text-[13px] font-medium text-rust-ink hover:underline max-lg:h-11">
+              {t("schedule.clearFilters")}
+            </button>
+          )}
         </div>
         <span className="text-[13px] leading-snug text-ink3">{t("schedule.unscheduledHint")}</span>
-        {pool.map((v) => chip(v, true))}
-        {!pool.length && <span className="text-[13px] text-ink3">{t("schedule.noVideos")}</span>}
+        {(allPool.length > 3 || filtered) && (
+          <div className="flex flex-col gap-2.5 pb-1 pt-1">
+            <div className="flex flex-wrap items-center gap-2">
+              <input
+                type="search"
+                value={q}
+                onChange={(e) => setQ(e.target.value)}
+                placeholder={t("schedule.searchPool")}
+                aria-label={t("schedule.searchPool")}
+                className="h-[34px] min-w-0 flex-1 basis-[160px] rounded-md border border-line2 bg-transparent px-3 text-[14px] text-ink outline-none placeholder:text-ink3 focus:border-accent max-lg:h-11"
+              />
+              {persons.length > 1 && (
+                <select
+                  value={person}
+                  onChange={(e) => setPerson(e.target.value)}
+                  aria-label={t("schedule.onCamera")}
+                  className="glass-chip h-[34px] max-w-[220px] flex-none cursor-pointer appearance-none truncate rounded-full border border-line2 bg-transparent bg-[url(/brand/chevron.svg)] bg-[length:9px] bg-[right_14px_center] bg-no-repeat pl-3.5 pr-9 text-[13px] font-medium text-ink outline-none hover:border-ink3 max-lg:h-11"
+                >
+                  <option value="">{t("schedule.allPeople")}</option>
+                  {persons.map((p) => (
+                    <option key={p} value={p}>{p}</option>
+                  ))}
+                </select>
+              )}
+            </div>
+            {types.length > 1 && (
+              <Segmented
+                size="sm"
+                items={[null, ...types].map((x) => ({ key: x ?? "all", label: x ?? t("schedule.pickAll"), active: type === x, onClick: () => setType(x) }))}
+              />
+            )}
+          </div>
+        )}
+        <div className="grid grid-cols-1 gap-2 3xl:grid-cols-2">{pool.map((v) => chip(v, true))}</div>
+        {!allPool.length && <span className="text-[13px] text-ink3">{t("schedule.noVideos")}</span>}
+        {allPool.length > 0 && !pool.length && <span className="text-[13px] text-ink3">{t("schedule.noMatch")}</span>}
       </aside>
     </div>
   );
