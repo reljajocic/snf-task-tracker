@@ -87,6 +87,7 @@ export default async function ShootPage({ params, searchParams }: PageProps<"/co
         />
       </header>
       <ShootBoard
+        userId={lookups.me.id}
         day={day}
         videos={videos}
         candidates={candidates}

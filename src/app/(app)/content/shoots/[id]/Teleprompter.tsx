@@ -4,7 +4,7 @@ import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useEffectEvent, useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { ScriptLabel } from "@/components/tasks/ScriptLabel";
-import { Glyph, type GlyphName } from "@/components/ui/Glyph";
+import { Glyph } from "@/components/ui/Glyph";
 import { Segmented } from "@/components/ui/Segmented";
 import { fullscreen } from "@/lib/fullscreen";
 import {
@@ -23,7 +23,10 @@ import {
   type PrompterSettings,
   type RangeKey,
 } from "@/lib/prompter";
+import type { PrompterCommand, PrompterLink } from "@/lib/prompter-link";
 import type { Task } from "@/lib/tasks";
+import { useWakeLock } from "@/lib/use-wake-lock";
+import { RoundButton } from "./ShootTools";
 
 const STORE_KEY = "snf-prompter";
 const HIDE_AFTER = 2500;
@@ -54,6 +57,7 @@ function carryOver(pos: number, from: Layout, to: Layout) {
 export function Teleprompter({
   videos,
   id,
+  link,
   onStep,
   onClose,
 }: {
@@ -61,6 +65,8 @@ export function Teleprompter({
   videos: Task[];
   /** The one being read. */
   id: string;
+  /** Where a phone's remote is heard and answered. */
+  link: PrompterLink;
   onStep: (id: string) => void;
   onClose: () => void;
 }) {
@@ -218,13 +224,15 @@ export function Teleprompter({
     place(0);
     report();
   };
-  const goTo = (dir: 1 | -1) => {
-    const next = readable[at + dir];
-    if (!next) return;
+  const show = (next: string) => {
     stop();
     place(0);
     run.current.layout = null;
-    onStep(next.id);
+    onStep(next);
+  };
+  const goTo = (dir: 1 | -1) => {
+    const next = readable[at + dir];
+    if (next) show(next.id);
   };
   const toggleFull = () => (isFull ? fullscreen.exit() : fullscreen.enter());
 
@@ -248,26 +256,52 @@ export function Teleprompter({
   });
   useEffect(() => save(), [settings]);
 
-  // The screen doesn't dim or lock while the prompter is open. The browser lets go when the tab is hidden: ask again.
+  useWakeLock();
+
+  // ---- The phone's remote ----
+
+  const tell = useEffectEvent(() => {
+    const { pos, layout } = run.current;
+    const pace = layout ? scrollSpeed(layout.max, layout.words, settings.speed) : 0;
+    const part = Math.max(0, layout?.parts.findLastIndex((p) => p.top <= pos + 2) ?? 0);
+    const box = layout?.parts[part];
+    link.report({
+      open: true,
+      video: id,
+      place: at + 1,
+      total: readable.length,
+      running,
+      count,
+      left: layout && pace ? Math.ceil((layout.max - pos) / pace) : 0,
+      progress: layout?.max ? pos / layout.max : 0,
+      part,
+      into: box?.height ? Math.min(1, Math.max(0, (pos - box.top) / box.height)) : 0,
+      speed: settings.speed,
+      size: settings.size,
+      full: isFull || !fullscreen.supported(),
+      hidden: document.hidden,
+    });
+  });
+  const obey = useEffectEvent((c: PrompterCommand) => {
+    if (c.do === "ping") return tell();
+    if (c.do === "open") return c.video === id ? tell() : show(c.video);
+    if (c.do === "play") return running ? tell() : toggle();
+    if (c.do === "pause") return running ? stop() : tell();
+    if (c.do === "speed") return nudge("speed", c.by);
+    if (c.do === "size") return nudge("size", c.by * 2);
+    if (c.do === "script") return goTo(c.by);
+    if (c.do === "start") toStart();
+    if (c.do === "lines") jumpLines(c.by * 2);
+    // Told again once the text has settled where it was sent.
+    window.setTimeout(tell, 450);
+  });
+  useEffect(() => link.onCommand((c) => obey(c)), [link]);
+  useEffect(() => tell(), [id, running, count, settings.speed, settings.size, isFull]);
   useEffect(() => {
-    let lock: WakeLockSentinel | null = null;
-    let gone = false;
-    const hold = async () => {
-      if (document.visibilityState !== "visible" || (lock && !lock.released)) return;
-      try {
-        const got = await navigator.wakeLock?.request("screen");
-        if (gone) void got?.release();
-        else lock = got ?? null;
-      } catch {} // low battery or not supported: the prompter works all the same
-    };
-    void hold();
-    document.addEventListener("visibilitychange", hold);
-    return () => {
-      gone = true;
-      document.removeEventListener("visibilitychange", hold);
-      void lock?.release();
-    };
-  }, []);
+    if (!playing) return;
+    const timer = window.setInterval(() => tell(), 1000);
+    return () => window.clearInterval(timer);
+  }, [playing]);
 
   // ---- Keyboard ----
 
@@ -474,22 +508,6 @@ export function Teleprompter({
       </div>
     </div>,
     document.body,
-  );
-}
-
-function RoundButton({ icon, label, onClick, disabled, expanded, glass = false }: { icon: GlyphName; label: string; onClick: () => void; disabled?: boolean; expanded?: boolean; glass?: boolean }) {
-  return (
-    <button
-      type="button"
-      aria-label={label}
-      title={label}
-      aria-expanded={expanded}
-      disabled={disabled}
-      onClick={onClick}
-      className={`grid size-11 flex-none cursor-pointer place-items-center rounded-full text-ink disabled:cursor-default disabled:opacity-30 ${glass ? "glass" : "enabled:hover:bg-chip"} ${expanded ? "bg-chip" : ""}`}
-    >
-      <Glyph name={icon} size={20} />
-    </button>
   );
 }
 

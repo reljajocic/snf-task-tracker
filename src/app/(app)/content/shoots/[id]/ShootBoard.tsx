@@ -5,7 +5,7 @@ import { useTranslations } from "next-intl";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
-import { useEffect, useOptimistic, useRef, useState, useSyncExternalStore, useTransition } from "react";
+import { useEffect, useEffectEvent, useMemo, useOptimistic, useRef, useState, useSyncExternalStore, useTransition } from "react";
 import { formatDate } from "@/lib/dates";
 import { setShotStatus } from "@/app/(app)/task-actions";
 import { TaskLink } from "@/components/tasks/links";
@@ -18,6 +18,7 @@ import { addVideosToShoot, removeFromShoot, reorderShoot, setSignupLink } from "
 import { byShootOrder, byShootTime, deriveCallTimes, idsByTime } from "@/lib/script-text";
 import { fullscreen } from "@/lib/fullscreen";
 import { spokenParts } from "@/lib/prompter";
+import { createPrompterLink, NO_LINK, pickScreen, type PrompterCommand } from "@/lib/prompter-link";
 import { CallTimes, PrompterButton } from "./ShootTools";
 import { ScriptPreview, ShootSheet } from "./ShootSheet";
 import { safeHref } from "@/lib/safe-url";
@@ -31,6 +32,7 @@ import { Glyph } from "@/components/ui/Glyph";
 // Loaded in the browser only (it reads the screen and this device's settings).
 const loadPrompter = () => import("./Teleprompter").then((m) => m.Teleprompter);
 const Teleprompter = dynamic(loadPrompter, { ssr: false });
+const PrompterRemote = dynamic(() => import("./PrompterRemote").then((m) => m.PrompterRemote), { ssr: false });
 
 type Slot = { time: string; onCamera: string; items: Task[] };
 
@@ -70,6 +72,7 @@ const readType = () => {
 };
 
 export function ShootBoard({
+  userId,
   day,
   videos,
   candidates,
@@ -82,6 +85,7 @@ export function ShootBoard({
   driveUrl,
   editHref,
 }: {
+  userId: string;
   desktopView: "sheet" | "onset";
   /** The day's footage folder, and its edit page (managers only): in the "⋯" menu. */
   driveUrl: string | null;
@@ -162,17 +166,17 @@ export function ShootBoard({
   const pathname = usePathname();
   const params = useSearchParams();
   const prompting = params.get("prompter");
-  const prompterHref = (id: string | null) => {
+  const overlayHref = (name: "prompter" | "remote", value: string | null) => {
     const next = new URLSearchParams(params);
-    if (id) next.set("prompter", id);
-    else next.delete("prompter");
+    if (value) next.set(name, value);
+    else next.delete(name);
     const qs = next.toString();
     return qs ? `${pathname}?${qs}` : pathname;
   };
   // Opened from this page: closing goes back, so Back doesn't need pressing twice after. From a link: only the address changes.
   const openedHere = useRef(false);
-  const closePrompter = () => {
-    if (!openedHere.current) return window.history.replaceState(null, "", prompterHref(null));
+  const closeOverlay = (name: "prompter" | "remote") => {
+    if (!openedHere.current) return window.history.replaceState(null, "", overlayHref(name, null));
     openedHere.current = false;
     window.history.back();
   };
@@ -181,7 +185,7 @@ export function ShootBoard({
   const openPrompter = (id: string) => {
     fullscreen.enter();
     openedHere.current = true;
-    window.history.pushState(null, "", prompterHref(id));
+    window.history.pushState(null, "", overlayHref("prompter", id));
   };
   // However it closes (the button, Esc, Back, leaving the page), full screen ends with it.
   const promptOpen = prompting !== null;
@@ -190,6 +194,25 @@ export function ShootBoard({
   }, [promptOpen]);
   // Fetched ahead, so it opens at once on set even if the signal has dropped by then.
   useEffect(() => void loadPrompter().catch(() => {}), []);
+
+  // The same account's phone can steer the teleprompter on its laptop or tablet, while both have this shoot open.
+  const link = useMemo(() => createPrompterLink(userId, day.id), [userId, day.id]);
+  useEffect(() => link.connect(), [link]);
+  const screen = pickScreen(useSyncExternalStore(link.subscribe, link.get, () => NO_LINK).screens, null);
+  const prompterShown = promptList.some((v) => v.id === prompting);
+  // An open teleprompter answers the remote itself; here is what's left: opening it, closing it, saying it's closed.
+  const obey = useEffectEvent((c: PrompterCommand) => {
+    if (c.do === "close" && promptOpen) closeOverlay("prompter");
+    else if (c.do === "open" && !promptOpen) openPrompter(c.video);
+    else if (c.do === "ping" && !promptOpen) link.report({ open: false });
+  });
+  useEffect(() => link.onCommand((c) => obey(c)), [link]);
+  const openRemote = (id: string) => {
+    link.release();
+    link.send({ do: "open", video: id });
+    openedHere.current = true;
+    window.history.pushState(null, "", overlayHref("remote", "1"));
+  };
 
   const sel = items.find((v) => v.id === selected) ?? items[0] ?? null;
 
@@ -259,6 +282,7 @@ export function ShootBoard({
           {t("shoots.script")} <Glyph name="down" size={15} className={`transition-transform ${scriptOpen(v.id, byDefault) ? "rotate-180" : ""}`} />
         </button>
         <PrompterButton onClick={() => openPrompter(v.id)} />
+        {screen && <PrompterButton on={screen.kind} onClick={() => openRemote(v.id)} />}
       </div>
     );
 
@@ -633,17 +657,19 @@ export function ShootBoard({
         </aside>
       </div>
 
-      {prompting && promptList.some((v) => v.id === prompting) && (
+      {prompterShown && prompting && (
         <Teleprompter
           videos={desktopView === "sheet" ? [...promptList].sort(byShootOrder) : promptList}
           id={prompting}
           onStep={(id) => {
             setSelected(id);
-            window.history.replaceState(null, "", prompterHref(id));
+            window.history.replaceState(null, "", overlayHref("prompter", id));
           }}
-          onClose={closePrompter}
+          link={link}
+          onClose={() => closeOverlay("prompter")}
         />
       )}
+      {params.has("remote") && <PrompterRemote videos={all} link={link} onClose={() => closeOverlay("remote")} />}
     </>
   );
 }

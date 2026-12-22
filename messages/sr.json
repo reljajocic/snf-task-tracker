@@ -988,6 +988,23 @@
     "mirror": "Ogledalo",
     "mirrorHint": "Okreće tekst za staklo telepromptera.",
     "reset": "Vrati podrazumevano",
+    "remote": {
+      "open": "Otvori na {device, select, tablet {tabletu} other {laptopu}}",
+      "title": "Teleprompter na {device, select, tablet {tabletu} other {laptopu}}",
+      "close": "Zatvori daljinski",
+      "connecting": "Povezivanje…",
+      "lost": "{device, select, tablet {Tablet} other {Laptop}} se ne javlja. Ako tekst ide, ići će i dalje. Proveri internet na oba uređaja.",
+      "closed": "Teleprompter je zatvoren na {device, select, tablet {tabletu} other {laptopu}}.",
+      "reopen": "Otvori ponovo",
+      "hidden": "Snimanje je iza drugog prozora na {device, select, tablet {tabletu} other {laptopu}}. Vrati ga napred da bi tekst išao.",
+      "full": "Za ceo ekran jednom pritisni dugme za ceo ekran na {device, select, tablet {tabletu} other {laptopu}}. Pregledač to ne dozvoljava odavde.",
+      "counting": "Počinje za {n}",
+      "back": "Dva reda nazad",
+      "ahead": "Dva reda napred",
+      "smaller": "Manji tekst",
+      "bigger": "Veći tekst",
+      "closeThere": "Zatvori na {device, select, tablet {tabletu} other {laptopu}}"
+    },
     "keys": {
       "play": "Space",
       "speed": "↑ ↓",

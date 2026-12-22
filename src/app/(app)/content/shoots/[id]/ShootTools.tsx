@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { Glyph } from "@/components/ui/Glyph";
+import { Glyph, type GlyphName } from "@/components/ui/Glyph";
 
 /** Call sheet for the day, generated from the shoot table: who comes at what time. */
 export function CallTimes({ times }: { times: { time: string; name: string }[] }) {
@@ -25,8 +25,10 @@ export function CallTimes({ times }: { times: { time: string; name: string }[] }
   );
 }
 
-/** Opens the script beside it in the teleprompter. */
-export function PrompterButton({ onClick }: { onClick: () => void }) {
+const pill = "inline-flex h-8 flex-none cursor-pointer items-center gap-2 self-start rounded-full border border-line2 px-3 text-[13px] font-medium text-ink max-lg:h-11 max-lg:px-3.5";
+
+/** Opens the script beside it in the teleprompter: here, or on the laptop or tablet this account has the shoot open on. */
+export function PrompterButton({ on, onClick }: { on?: "laptop" | "tablet"; onClick: () => void }) {
   const t = useTranslations("prompter");
   return (
     <button
@@ -35,10 +37,27 @@ export function PrompterButton({ onClick }: { onClick: () => void }) {
         e.stopPropagation();
         onClick();
       }}
-      className="inline-flex h-8 flex-none cursor-pointer items-center gap-2 self-start rounded-full border border-line2 px-3 text-[13px] font-medium text-ink max-lg:h-11 max-lg:px-3.5"
+      className={pill}
     >
       <Glyph name="prompter" size={15} />
-      {t("open")}
+      {on ? t("remote.open", { device: on }) : t("open")}
+    </button>
+  );
+}
+
+/** The teleprompter's round controls, on the screen itself and on the remote. */
+export function RoundButton({ icon, label, onClick, disabled, expanded, glass = false, big = false }: { icon: GlyphName; label: string; onClick: () => void; disabled?: boolean; expanded?: boolean; glass?: boolean; big?: boolean }) {
+  return (
+    <button
+      type="button"
+      aria-label={label}
+      title={label}
+      aria-expanded={expanded}
+      disabled={disabled}
+      onClick={onClick}
+      className={`grid ${big ? "size-14" : "size-11"} flex-none cursor-pointer place-items-center rounded-full text-ink disabled:cursor-default disabled:opacity-30 enabled:active:bg-chip ${glass ? "glass" : "enabled:hover:bg-chip"} ${expanded ? "bg-chip" : ""}`}
+    >
+      <Glyph name={icon} size={big ? 26 : 20} />
     </button>
   );
 }

@@ -47,6 +47,14 @@ beforeAll(async () => {
     create function auth.uid() returns uuid language sql stable as
       $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
     grant usage on schema auth to authenticated;
+    -- Realtime: a channel's rules are checked by reading and writing this table with the topic set.
+    create schema realtime;
+    create table realtime.messages (id int generated always as identity, extension text);
+    alter table realtime.messages enable row level security;
+    create function realtime.topic() returns text language sql stable as
+      $$ select nullif(current_setting('realtime.topic', true), '') $$;
+    grant usage on schema realtime to authenticated;
+    grant select, insert on realtime.messages to authenticated;
   `);
   for (const file of readdirSync(MIGRATIONS).sort()) {
     await db.exec(readFileSync(join(MIGRATIONS, file), "utf8"));
@@ -857,5 +865,31 @@ describe("fast read rules", () => {
       for (const [rls, helper] of cases) expect([uid, await ids(uid, rls, true)]).toEqual([uid, await ids(uid, helper, false)]);
     }
     await db.exec("select set_config('request.jwt.claim.sub', '', false)");
+  });
+});
+
+describe("live channels", () => {
+  /** Whether this person may listen to and send on a channel. */
+  const channel = async (uid: string, topic: string) => {
+    await db.query("select set_config('realtime.topic', $1, false)", [topic]);
+    await db.exec("insert into realtime.messages (extension) values ('broadcast')");
+    const read = (await as(uid, "select 1 from realtime.messages")).length > 0;
+    const write = await as(uid, "insert into realtime.messages (extension) values ('broadcast')").then(
+      () => true,
+      () => false,
+    );
+    return { read, write };
+  };
+  const both = { read: true, write: true };
+  const neither = { read: false, write: false };
+
+  it("teleprompter remote: only the same account's devices", async () => {
+    const topic = `prompter:${MANAGER}:${C1}`;
+    expect(await channel(MANAGER, topic)).toEqual(both);
+    for (const uid of [ADMIN, MEMBER, OUTSIDER]) expect(await channel(uid, topic)).toEqual(neither);
+    expect(await channel(MEMBER, `prompter:${MEMBER}:${C1}`)).toEqual(both);
+    // The account has to be the channel's own, not just mentioned in its name.
+    expect(await channel(MEMBER, `prompter:${MANAGER}:${MEMBER}`)).toEqual(neither);
+    expect(await channel(MEMBER, `other:${MEMBER}:${C1}`)).toEqual(neither);
   });
 });

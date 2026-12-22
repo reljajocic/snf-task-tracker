@@ -988,6 +988,23 @@
     "mirror": "Mirror",
     "mirrorHint": "Flips the text for teleprompter glass.",
     "reset": "Reset settings",
+    "remote": {
+      "open": "Open on {device, select, tablet {tablet} other {laptop}}",
+      "title": "Teleprompter on your {device, select, tablet {tablet} other {laptop}}",
+      "close": "Close remote",
+      "connecting": "Connecting…",
+      "lost": "The {device, select, tablet {tablet} other {laptop}} isn't answering. If the text is running it keeps going. Check the internet on both devices.",
+      "closed": "The teleprompter is closed on the {device, select, tablet {tablet} other {laptop}}.",
+      "reopen": "Open it again",
+      "hidden": "The shoot is behind another window on the {device, select, tablet {tablet} other {laptop}}. Bring it to the front so the text can move.",
+      "full": "To fill the whole screen, press the full screen button on the {device, select, tablet {tablet} other {laptop}} once. The browser doesn't allow it from here.",
+      "counting": "Starts in {n}",
+      "back": "Back two lines",
+      "ahead": "Ahead two lines",
+      "smaller": "Smaller text",
+      "bigger": "Bigger text",
+      "closeThere": "Close on the {device, select, tablet {tablet} other {laptop}}"
+    },
     "keys": {
       "play": "Space",
       "speed": "↑ ↓",
