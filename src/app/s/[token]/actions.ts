@@ -1,7 +1,8 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { getSignup, joinNames, splitNames } from "@/lib/signup";
+import { joinNames, splitNames } from "@/lib/names";
+import { getSignup } from "@/lib/signup";
 import { createAdminClient } from "@/lib/supabase/server";
 
 // Sign-up from the talent link. No login: the token identifies the shoot, and every change is

@@ -700,7 +700,9 @@
     "share": "Podeli",
     "shareSignup": "Link za prijavu",
     "shareView": "Link samo za pregled",
-    "shareViewHint": "Da klijent prati dan: videi, satnica i ko je u kom, bez upisivanja."
+    "shareViewHint": "Da klijent prati dan: videi, satnica i ko je u kom, bez upisivanja.",
+    "pdf": "Dan snimanja kao PDF",
+    "pdfHint": "Dan na papiru: ko dolazi kada, videi i, po želji, skripte. Za slanje kao fajl ili štampu."
   },
   "portalSettings": {
     "title": "Portal za klijenta",
@@ -886,6 +888,21 @@
       "scripts": "Skripte: odobreno {approved} od {total}",
       "reportHint": "Šta je izašlo svakog meseca i kako je prošlo."
     }
+  },
+  "shootPdf": {
+    "back": "Nazad na snimanje",
+    "file": "snimanje",
+    "withScripts": "Sa skriptama",
+    "print": "Štampaj",
+    "download": "Preuzmi PDF",
+    "send": "Pošalji PDF",
+    "making": "Pravim PDF…",
+    "failed": "PDF nije mogao da se napravi.",
+    "again": "Probaj ponovo",
+    "ready": "PDF je spreman.",
+    "arrivals": "Ko dolazi kada",
+    "plan": "Videi po redu",
+    "scripts": "Skripte"
   },
   "shootSheet": {
     "note": "Napomena",

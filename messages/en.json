@@ -700,7 +700,9 @@
     "share": "Share",
     "shareSignup": "Sign-up link",
     "shareView": "View-only link",
-    "shareViewHint": "For the client to follow the day: the videos, times and who's in them, nothing to fill in."
+    "shareViewHint": "For the client to follow the day: the videos, times and who's in them, nothing to fill in.",
+    "pdf": "Shoot day as PDF",
+    "pdfHint": "The day on paper: who comes when, the videos and, if you want, the scripts. To send as a file or print."
   },
   "portalSettings": {
     "title": "Client portal",
@@ -886,6 +888,21 @@
       "scripts": "Scripts: {approved} of {total} approved",
       "reportHint": "What went out each month and how it did."
     }
+  },
+  "shootPdf": {
+    "back": "Back to the shoot",
+    "file": "shoot",
+    "withScripts": "With scripts",
+    "print": "Print",
+    "download": "Download PDF",
+    "send": "Send PDF",
+    "making": "Making the PDF…",
+    "failed": "The PDF couldn't be made.",
+    "again": "Try again",
+    "ready": "The PDF is ready.",
+    "arrivals": "Who comes when",
+    "plan": "Videos in order",
+    "scripts": "Scripts"
   },
   "shootSheet": {
     "note": "Note",

@@ -400,6 +400,7 @@ export function ShootBoard({
             onAdd={canManage ? () => setAdding((a) => !a) : null}
             adding={adding}
             share={canManage}
+            pdf={!canManage}
             schedule={canManage && shotVideos.length > 0 ? { href: `/content/schedule?client=${day.client?.id ?? ""}&view=calendar`, label: t("shoots.scheduleShot", { count: shotVideos.length }) } : null}
           />
         </span>
@@ -417,9 +418,9 @@ export function ShootBoard({
             <DayMenu shootId={day.id} token={day.signup_token} driveUrl={driveUrl} editHref={editHref} onAdd={null} share={false} />
           </span>
         )}
-        {!canManage && driveUrl && (
+        {!canManage && (
           <span className="ml-auto hidden lg:flex">
-            <DayMenu shootId={day.id} token={day.signup_token} driveUrl={driveUrl} editHref={null} onAdd={null} share={false} />
+            <DayMenu shootId={day.id} token={day.signup_token} driveUrl={driveUrl} editHref={null} onAdd={null} share={false} pdf />
           </span>
         )}
       </div>
@@ -746,7 +747,7 @@ function PersonIcon({ size }: { size: number }) {
 }
 
 /**
- * "Share": one button, two links for the same day. Sign-up: people at the client write their name next to the
+ * "Share": one button, two links for the same day (and the day as a PDF). Sign-up: people at the client write their name next to the
  * videos they'll film. View only (?view=1): the client follows the plan, nothing to fill in. Either makes the link
  * (once) and copies it; "Turn off" stops both.
  */
@@ -774,7 +775,18 @@ function useShareLinks(shootId: string, onDone: () => void) {
 
 const menuItem = "flex w-full cursor-pointer whitespace-normal flex-col items-start justify-center gap-0.5 max-lg:min-h-11 menu-item px-3 py-2.5 text-left disabled:opacity-45";
 
-function ShareOptions({ share, token }: { share: ReturnType<typeof useShareLinks>; token: string | null }) {
+/** The day as a PDF, on its own page (a new tab, so the shoot stays open). */
+function PdfOption({ shootId, onDone }: { shootId: string; onDone: () => void }) {
+  const t = useTranslations("shoots");
+  return (
+    <a href={`/print/shoots/${shootId}`} target="_blank" onClick={onDone} className={menuItem}>
+      <span className="text-[14px] font-semibold">{t("pdf")}</span>
+      <span className="text-[13px] leading-snug text-ink3">{t("pdfHint")}</span>
+    </a>
+  );
+}
+
+function ShareOptions({ shootId, share, token, onDone }: { shootId: string; share: ReturnType<typeof useShareLinks>; token: string | null; onDone: () => void }) {
   const t = useTranslations("shoots");
   const option = (kind: "signup" | "view") => (
     <button type="button" disabled={share.pending} onClick={() => share.copy(kind)} className={menuItem}>
@@ -786,6 +798,7 @@ function ShareOptions({ share, token }: { share: ReturnType<typeof useShareLinks
     <>
       {option("signup")}
       {option("view")}
+      <PdfOption shootId={shootId} onDone={onDone} />
       {token && (
         <button type="button" disabled={share.pending} onClick={share.turnOff} className="menu-item mt-1.5 flex min-h-10 cursor-pointer items-center px-3 text-left text-[13px] font-medium text-red-ink max-lg:min-h-11">
           {t("signupOff")}
@@ -832,7 +845,7 @@ function Popover({ open, onClose, children, width = "w-[300px]" }: { open: boole
 }
 
 /**
- * "Share": one button, two links for the same day. Sign-up: people at the client write their name next to the
+ * "Share": one button, two links for the same day (and the day as a PDF). Sign-up: people at the client write their name next to the
  * videos they'll film. View only (?view=1): the client follows the plan, nothing to fill in. Either makes the link
  * (once) and copies it; "Turn off" stops both.
  */
@@ -846,7 +859,7 @@ function ShareShoot({ shootId, token }: { shootId: string; token: string | null 
         {t("share")}
       </Button>
       <Popover open={open} onClose={() => setOpen(false)}>
-        <ShareOptions share={share} token={token} />
+        <ShareOptions shootId={shootId} share={share} token={token} onDone={() => setOpen(false)} />
       </Popover>
     </span>
   );
@@ -862,7 +875,10 @@ function DayMenu({
   share: withShare,
   schedule = null,
   adding = false,
+  pdf = false,
 }: {
+  /** Offered here to people who have no "Share" (it's in there otherwise). */
+  pdf?: boolean;
   adding?: boolean;
   schedule?: { href: string; label: string } | null;
   shootId: string;
@@ -875,7 +891,6 @@ function DayMenu({
   const t = useTranslations("shoots");
   const [open, setOpen] = useState(false);
   const share = useShareLinks(shootId, () => setOpen(false));
-  if (!driveUrl && !editHref && !onAdd && !withShare) return null;
   const close = () => setOpen(false);
   return (
     <span className="relative">
@@ -903,10 +918,11 @@ function DayMenu({
         {withShare && (
           <>
             <span className="px-3 pb-0.5 pt-2 text-[13px] font-medium text-ink3">{t("share")}</span>
-            <ShareOptions share={share} token={token} />
+            <ShareOptions shootId={shootId} share={share} token={token} onDone={close} />
           </>
         )}
-        {(driveUrl || editHref) && (onAdd || withShare || schedule) && <span className="my-1 border-t border-line" />}
+        {pdf && <PdfOption shootId={shootId} onDone={close} />}
+        {(driveUrl || editHref) && (onAdd || withShare || schedule || pdf) && <span className="my-1 border-t border-line" />}
         {driveUrl && (
           <a href={safeHref(driveUrl)} target="_blank" rel="noreferrer" onClick={close} className={menuItem}>
             <span className="text-[14px] font-semibold">{t("footage")}</span>

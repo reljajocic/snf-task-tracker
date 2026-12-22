@@ -1,6 +1,7 @@
 import "server-only";
 import { cache } from "react";
 import { parseLocale, type Locale } from "@/lib/locale";
+import { splitNames } from "@/lib/names";
 import { createAdminClient } from "@/lib/supabase/server";
 import type { ScriptSection } from "@/lib/tasks";
 
@@ -24,10 +25,6 @@ export type Signup = {
   locale: Locale;
   videos: SignupVideo[];
 };
-
-/** "Ana, Marko" ⇄ ["Ana", "Marko"]: names live in tasks.on_camera, comma-separated. */
-export const splitNames = (s: string | null) => (s ?? "").split(",").map((x) => x.trim()).filter(Boolean);
-export const joinNames = (names: string[]) => names.join(", ") || null;
 
 /** One load per request (the page and its share tags both ask). */
 export const getSignup = cache(async (token: string): Promise<Signup | null> => {
