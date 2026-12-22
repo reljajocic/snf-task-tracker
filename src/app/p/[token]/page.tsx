@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { addDays, formatDate, formatShortDate, today as getToday, weekdayIndex } from "@/lib/dates";
-import { getPortal, getPortalScriptProgress, getPortalShoots, getPortalVideos, PORTAL_STATUS_COLOR, portalStatus, type PortalStatus, type PortalVideo } from "@/lib/portal";
+import { requirePortal, getPortalScriptProgress, getPortalShoots, getPortalVideos, PORTAL_STATUS_COLOR, portalStatus, type PortalStatus, type PortalVideo } from "@/lib/portal";
 import { Poster, PortalStatusLabel } from "./bits";
 import { thumbUrl } from "@/lib/embed";
 import { buttonClass } from "@/components/ui/Button";
@@ -13,7 +13,7 @@ const still = (v: PortalVideo, width?: number) => (v.versions[0] ? thumbUrl(v.ve
 // posters, and later posts; on the side the next shoot, where every post in the works stands, and what went out lately.
 export default async function PortalHome({ params }: PageProps<"/p/[token]">) {
   const { token } = await params;
-  const portal = (await getPortal(token))!;
+  const portal = await requirePortal(token);
   const today = getToday();
   const monthStart = `${today.slice(0, 8)}01`;
   const [videos, recent, progress, shoots, t] = await Promise.all([

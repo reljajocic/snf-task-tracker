@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { dropboxVideoUrl, embedUrl } from "@/lib/embed";
 import { formatDate, today, weekdayIndex } from "@/lib/dates";
-import { canUndo, getPortal, getPortalVideos, portalStatus, PORTAL_STATUS_COLOR } from "@/lib/portal";
+import { canUndo, requirePortal, getPortalVideos, portalStatus, PORTAL_STATUS_COLOR } from "@/lib/portal";
 import { Poster } from "../../bits";
 import { RequestChange, VideoDecision } from "./VideoDecision";
 import { safeHref } from "@/lib/safe-url";
@@ -17,7 +17,7 @@ import { Glyph } from "@/components/ui/Glyph";
 // 7c (desktop) / 7f (mobile): watch a cut and approve it or ask for changes. Any video in the schedule opens here too,
 // to read its script before there is a cut.
 export async function VideoView({ token, taskId, versionParam, inModal = false }: { token: string; taskId: string; versionParam?: string | string[]; inModal?: boolean }) {
-  const portal = (await getPortal(token))!;
+  const portal = await requirePortal(token);
   const t = await getTranslations({ locale: portal.locale });
   if (!portal.show.review && !portal.show.schedule) notFound();
   const video = (await getPortalVideos(portal.clientId, { id: taskId }))[0];

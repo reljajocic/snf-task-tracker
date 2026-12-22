@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { formatDate, weekdayIndex } from "@/lib/dates";
-import { getPortal, getPortalShoots, getPortalVideos } from "@/lib/portal";
+import { requirePortal, getPortalShoots, getPortalVideos } from "@/lib/portal";
 import { ScriptApprovals } from "./ScriptApprovals";
 import { FORMATS, type PostFormat } from "@/lib/formats";
 import { Glyph } from "@/components/ui/Glyph";
@@ -10,7 +10,7 @@ import { Glyph } from "@/components/ui/Glyph";
 // 7g (desktop) / 7h (mobile): every script of a shoot day; approve one by one or all at once.
 export default async function PortalShoot({ params }: PageProps<"/p/[token]/shoots/[shootId]">) {
   const { token, shootId } = await params;
-  const portal = (await getPortal(token))!;
+  const portal = await requirePortal(token);
   const shoot = (await getPortalShoots(portal.clientId)).find((s) => s.id === shootId);
   if (!shoot || (!portal.show.shoots && !portal.show.scripts)) notFound();
   const [videos, t] = await Promise.all([getPortalVideos(portal.clientId, { shootId }), getTranslations({ locale: portal.locale })]);

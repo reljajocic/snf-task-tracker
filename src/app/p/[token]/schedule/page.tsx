@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { addDays, formatDate, formatShortDate, isoWeek, startOfWeek, today as getToday, weekdayIndex } from "@/lib/dates";
-import { getPortal, getPortalVideos, portalStatus } from "@/lib/portal";
+import { requirePortal, getPortalVideos, portalStatus } from "@/lib/portal";
 import { PortalStatusLabel } from "../bits";
 import { PostTags } from "@/components/tasks/tags";
 import { FORMATS, FORMAT_COLOR } from "@/lib/formats";
@@ -20,7 +20,7 @@ function shiftMonth(m: string, d: number) {
 // Calendar (month, default) or list (from this week on), all formats or just one. URL: ?view=list&m=YYYY-MM&format=photo
 export default async function PortalSchedule({ params, searchParams }: PageProps<"/p/[token]/schedule">) {
   const [{ token }, sp] = await Promise.all([params, searchParams]);
-  const portal = (await getPortal(token))!;
+  const portal = await requirePortal(token);
   if (!portal.show.schedule) notFound();
   const today = getToday();
   const view = sp.view === "list" ? "list" : "calendar";

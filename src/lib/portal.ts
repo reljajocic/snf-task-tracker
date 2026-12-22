@@ -1,5 +1,6 @@
 import "server-only";
 import { cookies } from "next/headers";
+import { notFound } from "next/navigation";
 import { cache } from "react";
 import type { IsoDate } from "@/lib/dates";
 import { parseLocale, type Locale } from "@/lib/locale";
@@ -58,6 +59,14 @@ export const getPortal = cache(async (token: string): Promise<Portal | null> => 
     locale: parseLocale((await cookies()).get(PORTAL_LANG_COOKIE)?.value ?? data.locale),
   };
 });
+
+/**
+ * For the portal's pages: an unknown or disabled link stops here. The layout already shows the dead end, but the page
+ * under it still runs, and without this it broke on the missing client and emailed an error.
+ */
+export async function requirePortal(token: string): Promise<Portal> {
+  return (await getPortal(token)) ?? notFound();
+}
 
 export type Decision = { id: string; status: "approved" | "changes"; approver_name: string; comment: string | null; created_at: string };
 

@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { ReportView } from "@/components/reports/ReportView";
-import { getPortal } from "@/lib/portal";
+import { requirePortal } from "@/lib/portal";
 import { buildMonthReport } from "@/lib/report";
 import { createAdminClient } from "@/lib/supabase/server";
 import { buttonClass } from "@/components/ui/Button";
@@ -11,7 +11,7 @@ import { buttonClass } from "@/components/ui/Button";
 // Default: the latest one. URL: ?m=YYYY-MM
 export default async function PortalReports({ params, searchParams }: PageProps<"/p/[token]/reports">) {
   const [{ token }, { m, ig }] = await Promise.all([params, searchParams]);
-  const portal = (await getPortal(token))!;
+  const portal = await requirePortal(token);
   if (!portal.show.report) notFound();
   const [t, tAll, tIg] = await Promise.all([
     getTranslations({ locale: portal.locale, namespace: "report" }),

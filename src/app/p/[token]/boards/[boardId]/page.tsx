@@ -3,12 +3,12 @@ import { getTranslations } from "next-intl/server";
 import Link from "next/link";
 import { Board } from "@/components/board/Board";
 import { getPortalBoard } from "@/lib/boards";
-import { getPortal } from "@/lib/portal";
+import { requirePortal } from "@/lib/portal";
 
 // A shared moodboard in the portal: view, or edit when the team allows it.
 export default async function PortalBoard({ params }: PageProps<"/p/[token]/boards/[boardId]">) {
   const { token, boardId } = await params;
-  const portal = (await getPortal(token))!;
+  const portal = await requirePortal(token);
   const t = await getTranslations({ locale: portal.locale, namespace: "board" });
   const board = await getPortalBoard(portal.clientId, boardId);
   if (!board) notFound();

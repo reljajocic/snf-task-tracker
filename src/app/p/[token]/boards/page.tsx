@@ -2,12 +2,12 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { getPortalBoards } from "@/lib/boards";
-import { getPortal } from "@/lib/portal";
+import { requirePortal } from "@/lib/portal";
 
 // The client's moodboards (only the ones the team shared): its general board first, then projects'.
 export default async function PortalBoards({ params }: PageProps<"/p/[token]/boards">) {
   const { token } = await params;
-  const portal = (await getPortal(token))!;
+  const portal = await requirePortal(token);
   const t = await getTranslations({ locale: portal.locale, namespace: "board" });
   const boards = await getPortalBoards(portal.clientId);
   if (!boards.length) notFound();

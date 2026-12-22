@@ -4,16 +4,21 @@ import { notFound } from "next/navigation";
 import { NextIntlClientProvider } from "next-intl";
 import { getMessages, getTranslations } from "next-intl/server";
 import { formatDate, weekdayIndex } from "@/lib/dates";
+import { shareOpenGraph, shareTwitter } from "@/lib/share-image";
 import { getSignup } from "@/lib/signup";
 import { SignupList } from "./SignupList";
 
-export async function generateMetadata({ params }: PageProps<"/s/[token]">): Promise<Metadata> {
-  const signup = await getSignup((await params).token);
+export async function generateMetadata({ params, searchParams }: PageProps<"/s/[token]">): Promise<Metadata> {
+  const [{ token }, { view }] = await Promise.all([params, searchParams]);
+  const signup = await getSignup(token);
   if (!signup) return { robots: { index: false, follow: false } };
   const t = await getTranslations({ locale: signup.locale, namespace: "signup" });
   // A sign-up link sent to talent shows the client and what it's for, not the team's tool.
-  const title = `${signup.clientName}: ${t("metaTitle")}`;
-  return { robots: { index: false, follow: false }, title, description: t("metaDescription"), openGraph: { title, description: t("metaDescription"), siteName: "Slate n' Frame" }, twitter: { title, description: t("metaDescription") } };
+  // The view-only link says what it is: nothing to sign up for there.
+  const viewOnly = view === "1";
+  const title = `${signup.clientName}: ${t(viewOnly ? "viewTitle" : "metaTitle")}`;
+  const description = t(viewOnly ? "viewLead" : "metaDescription");
+  return { robots: { index: false, follow: false }, title, description, openGraph: { ...shareOpenGraph, title, description }, twitter: { ...shareTwitter, title, description } };
 }
 
 // Talent sign-up for one shoot day: pick the videos you'll be in. No login (the link is the key).

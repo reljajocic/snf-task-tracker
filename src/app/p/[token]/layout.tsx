@@ -3,6 +3,7 @@ import { NextIntlClientProvider } from "next-intl";
 import { getMessages, getTranslations } from "next-intl/server";
 import { getPortalBoards } from "@/lib/boards";
 import { getPortal } from "@/lib/portal";
+import { shareOpenGraph, shareTwitter } from "@/lib/share-image";
 import PortalNotFound from "./not-found";
 import { PortalLang } from "./PortalLang";
 import { PortalNav, type PortalTab } from "./PortalNav";
@@ -16,8 +17,8 @@ export async function generateMetadata({ params }: LayoutProps<"/p/[token]">): P
   return {
     robots: { index: false, follow: false },
     description,
-    openGraph: { title, description, siteName: "Slate n' Frame" },
-    twitter: { title, description },
+    openGraph: { ...shareOpenGraph, title, description },
+    twitter: { ...shareTwitter, title, description },
     // Installed on a phone, the portal opens as its own app, straight on this client's portal.
     manifest: `/p/${token}/manifest.webmanifest`,
     title,
