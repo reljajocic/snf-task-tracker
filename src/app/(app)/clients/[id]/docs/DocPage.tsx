@@ -108,7 +108,7 @@ export function DocPage({ clientId, doc, canEdit, editedBy, editedOn, startEditi
     <article className="flex flex-col gap-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex min-w-0 flex-col gap-1.5">
-          <h2 className="display text-[26px] leading-[1.05] lg:text-[30px]">{doc.title}</h2>
+          <h2 className="display text-[20px] leading-[1.05] lg:text-[24px]">{doc.title}</h2>
           <p className="flex items-center gap-1.5 text-[13px] text-ink3">
             {saved && (
               <span className="snf-saved inline-flex items-center gap-1 font-medium text-[var(--status-done)]">

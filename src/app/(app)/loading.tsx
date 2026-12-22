@@ -5,7 +5,7 @@ export default function Loading() {
     <div aria-busy="true" className="flex flex-col gap-8 px-5 pb-12 pt-8 lg:px-10 lg:pt-9">
       <div className="flex flex-col gap-3">
         <div className={`${bar} h-3 w-40`} />
-        <div className={`${bar} h-10 w-64 lg:h-11`} />
+        <div className={`${bar} h-6 w-64 lg:h-7`} />
       </div>
       <div className="flex flex-col gap-2.5">
         {[0, 1, 2, 3, 4].map((i) => (

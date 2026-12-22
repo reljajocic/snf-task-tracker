@@ -60,7 +60,7 @@ export async function ClientHeader({ client, active, canManage, invoices }: { cl
             <ClientMark client={client} size={52} />
           </span>
           <div className="flex min-w-0 flex-col gap-1.5 lg:gap-2">
-            <h1 className="display text-[24px] leading-[1.05] [overflow-wrap:anywhere] lg:text-[44px] lg:leading-[1]">{client.name}</h1>
+            <h1 className="display text-[24px] leading-[1.05] [overflow-wrap:anywhere] lg:text-[28px] lg:leading-[1]">{client.name}</h1>
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] font-medium leading-none text-ink2">
               <span className="flex items-center gap-[7px] whitespace-nowrap">
                 <span className="size-2 rounded-full" style={{ background: CLIENT_STATUS_COLOR[client.status] }} />

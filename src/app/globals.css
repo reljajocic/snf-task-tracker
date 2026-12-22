@@ -4,7 +4,9 @@
    Dark is the default theme; light is opt-in via <html data-theme="light">.
    Quiet on purpose: a flat canvas, flat cards with a hairline, one rust accent. Blur is kept only
    for things that float over content (bars, popovers). Text colours meet WCAG AA in both themes. */
-:root {
+/* .always-dark: a screen that stays dark whatever the theme (the teleprompter). */
+:root,
+.always-dark {
   --canvas: #121011;
   --bg: #1f1d1e; /* opaque panels: task panel, modals */
   --side: rgba(21, 19, 20, 0.62);
@@ -19,6 +21,7 @@
   /* A label over someone else's picture (an embedded post): the same dark pill in both themes. */
   --scrim: rgba(18, 16, 17, 0.82);
   --scrim-ink: #f4f3ed;
+  --prompter: #000000; /* the teleprompter: true black, so the glass in front of a lens shows only the words */
   --glass-edge: rgba(244, 243, 237, 0.14);
   --glass-shine: rgba(255, 255, 255, 0.09);
   --chip-edge: rgba(244, 243, 237, 0.14); /* the hairline of light round a glass control */
@@ -144,6 +147,7 @@
   --font-sans: var(--font-body);
 
   --color-bg: var(--bg);
+  --color-prompter: var(--prompter);
   --color-side: var(--side);
   --color-surf: var(--surf);
   --color-surf2: var(--surf2);

@@ -34,7 +34,7 @@ export async function PageHeader({
             {eyebrow}
           </span>
         )}
-        <h1 className="display text-[28px] lg:whitespace-nowrap lg:text-[44px]">{title}</h1>
+        <h1 className="display text-[24px] lg:whitespace-nowrap lg:text-[28px]">{title}</h1>
       </div>
       {(actions || newTask) && (
         <div className="flex flex-wrap items-center gap-3 lg:flex-none lg:flex-nowrap lg:gap-4">

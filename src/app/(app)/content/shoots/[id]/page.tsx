@@ -59,7 +59,7 @@ export default async function ShootPage({ params, searchParams }: PageProps<"/co
           }
           sub={
             <>
-              <span className="flex flex-wrap items-baseline gap-x-1.5 gap-y-1 text-[16px] leading-snug lg:text-[18px]">
+              <span className="flex flex-wrap items-baseline gap-x-1.5 gap-y-1 text-[15px] leading-snug lg:text-[16px]">
                 {day.location && <span className="font-semibold text-ink">{day.location},</span>}
                 <span className="text-ink2">
                   {t("weekday.long", { day: String(weekdayIndex(day.date)) })}, {formatDate(day.date)}

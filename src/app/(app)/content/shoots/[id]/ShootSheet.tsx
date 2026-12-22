@@ -12,6 +12,7 @@ import { FORMATS, FORMAT_COLOR } from "@/lib/formats";
 import { Segmented } from "@/components/ui/Segmented";
 import { ScriptLabel } from "@/components/tasks/ScriptLabel";
 import { Glyph } from "@/components/ui/Glyph";
+import { PrompterButton } from "./ShootTools";
 
 const STATUS_STYLE: Record<ShotStatus, string> = {
   to_shoot: "text-ink2",
@@ -89,6 +90,7 @@ export function ShootSheet({
   filters,
   tags,
   editable,
+  onPrompt,
 }: {
   shootId: string;
   clientId: string;
@@ -99,6 +101,8 @@ export function ShootSheet({
   filters?: React.ReactNode;
   tags: string[];
   editable: boolean;
+  /** Opens a video's script in the teleprompter. */
+  onPrompt: (id: string) => void;
 }) {
   const t = useTranslations("shootSheet");
   const tf = useTranslations("format");
@@ -233,11 +237,11 @@ export function ShootSheet({
       </div>
       <div className="overflow-x-auto">
         <table className="snf-rows w-full min-w-[860px] table-fixed text-left">
-          {/* No header row: number, video and note explain themselves. The video column stops at a reading width;
-              any extra width goes to the note, not to a gap. */}
+          {/* No header row: number, video and note explain themselves. The script gets about 3/5 of
+              the row, the note 2/5. A plain percentage: a fixed table ignores min() here and splits the row in half. */}
           <colgroup>
             <col className="w-[52px]" />
-            <col className="w-[min(58%,820px)]" />
+            <col className="w-[57%]" />
             <col />
             <col className="w-12" />
           </colgroup>
@@ -324,15 +328,20 @@ export function ShootSheet({
                             <span className="text-[14px] text-ink3">{editable ? t("addScript") : "—"}</span>
                           )}
                         </TaskLink>
-                        {v.script.filter((sec) => sec.text.trim()).length > 1 && (
-                          <button
-                            type="button"
-                            onClick={() => setScriptFlip((cur) => ({ ...cur, [v.id]: !cur[v.id] }))}
-                            className={moreBtn}
-                          >
-                            {scriptFull(v.id) ? t("scriptLess") : t("scriptMore")}
-                            <Glyph name="down" size={14} className={scriptFull(v.id) ? "rotate-180" : ""} />
-                          </button>
+                        {v.script.some((sec) => sec.text.trim()) && (
+                          <div className="flex items-center gap-3 pl-2">
+                            <PrompterButton onClick={() => onPrompt(v.id)} />
+                            {v.script.filter((sec) => sec.text.trim()).length > 1 && (
+                              <button
+                                type="button"
+                                onClick={() => setScriptFlip((cur) => ({ ...cur, [v.id]: !cur[v.id] }))}
+                                className={`${moreBtn} !self-center`}
+                              >
+                                {scriptFull(v.id) ? t("scriptLess") : t("scriptMore")}
+                                <Glyph name="down" size={14} className={scriptFull(v.id) ? "rotate-180" : ""} />
+                              </button>
+                            )}
+                          </div>
                         )}
                       </div>
                     </td>
@@ -440,9 +449,9 @@ export function ScriptPreview({ sections, short = false }: { sections: ScriptSec
   return (
     <div className="flex flex-col">
       {filled.map((s, i) => (
-        <div key={i} className="grid grid-cols-[96px_minmax(0,1fr)] gap-4 border-t border-line py-2.5 first:border-t-0 first:pt-0 last:pb-0">
+        <div key={i} className="grid gap-1 border-t lg:grid-cols-[96px_minmax(0,1fr)] lg:gap-4 border-line py-2.5 first:border-t-0 first:pt-0 last:pb-0">
           <ScriptLabel label={s.label} />
-          <span className={`whitespace-pre-wrap text-[15px] leading-[1.55] text-ink ${s.label.trim() ? "" : "col-span-2"}`}>{s.text}</span>
+          <span className={`whitespace-pre-wrap text-[15px] leading-[1.55] text-ink ${s.label.trim() ? "" : "lg:col-span-2"}`}>{s.text}</span>
         </div>
       ))}
     </div>

@@ -124,7 +124,7 @@ Važi za sve: desktop okvir je 1440×900, mobilni 390×844. Mobilni dodirni cilj
 ### Fontovi
 - Display: **Uni Neue Black** (900), uppercase, line-height 0.96–1.1. Fajl `assets/fonts/UniNeueBlack.otf` je u dizajn sistemu. Ima č ć š ž đ.
 - Telo: **DM Sans** 400/500/600/700 (Google Fonts, sa latin-ext).
-- Skala u aplikaciji: H1 stranice 44px desktop / 30–34px mobilni; naslov sekcije 20px (mobilni 17–19); naslov nedelje 15px; telo 15px (mobilni 16–17); labela 13px; eyebrow 11–13px 600, letter-spacing .14em, uppercase.
+- Skala u aplikaciji: H1 stranice 28px desktop / 24px mobilni (smanjeno na zahtev vlasnika; portal ostaje 44); naslov sekcije 20px (mobilni 17–19); naslov nedelje 15px; telo 15px (mobilni 16–17); labela 13px; eyebrow 11–13px 600, letter-spacing .14em, uppercase.
 
 ### Boje: tamna tema (podrazumevana)
 ```

@@ -1,6 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import { Glyph } from "@/components/ui/Glyph";
 
 /** Call sheet for the day, generated from the shoot table: who comes at what time. */
 export function CallTimes({ times }: { times: { time: string; name: string }[] }) {
@@ -21,5 +22,23 @@ export function CallTimes({ times }: { times: { time: string; name: string }[] }
         ))}
       </div>
     </div>
+  );
+}
+
+/** Opens the script beside it in the teleprompter. */
+export function PrompterButton({ onClick }: { onClick: () => void }) {
+  const t = useTranslations("prompter");
+  return (
+    <button
+      type="button"
+      onClick={(e) => {
+        e.stopPropagation();
+        onClick();
+      }}
+      className="inline-flex h-8 flex-none cursor-pointer items-center gap-2 self-start rounded-full border border-line2 px-3 text-[13px] font-medium text-ink max-lg:h-11 max-lg:px-3.5"
+    >
+      <Glyph name="prompter" size={15} />
+      {t("open")}
+    </button>
   );
 }

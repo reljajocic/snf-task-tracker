@@ -2,7 +2,9 @@
 
 import { ScriptDecisionBadge } from "@/components/tasks/ScriptDecisionBadge";
 import { useTranslations } from "next-intl";
+import dynamic from "next/dynamic";
 import Link from "next/link";
+import { usePathname, useSearchParams } from "next/navigation";
 import { useEffect, useOptimistic, useRef, useState, useSyncExternalStore, useTransition } from "react";
 import { formatDate } from "@/lib/dates";
 import { setShotStatus } from "@/app/(app)/task-actions";
@@ -14,15 +16,21 @@ import { PHASES, type ShotStatus, type Task } from "@/lib/tasks";
 import { updateTask } from "@/app/(app)/task-actions";
 import { addVideosToShoot, removeFromShoot, reorderShoot, setSignupLink } from "../actions";
 import { byShootOrder, byShootTime, deriveCallTimes, idsByTime } from "@/lib/script-text";
-import { CallTimes } from "./ShootTools";
-import { ShootSheet } from "./ShootSheet";
+import { fullscreen } from "@/lib/fullscreen";
+import { spokenParts } from "@/lib/prompter";
+import { CallTimes, PrompterButton } from "./ShootTools";
+import { ScriptPreview, ShootSheet } from "./ShootSheet";
 import { safeHref } from "@/lib/safe-url";
 import { PostTags } from "@/components/tasks/tags";
-import { FORMAT_COLOR, FORMATS, type PostFormat } from "@/lib/formats";
+import { FORMAT_COLOR, FORMATS, pillar, type PostFormat } from "@/lib/formats";
 import { DrawnCheck } from "@/components/ui/DrawnCheck";
 import { Segmented } from "@/components/ui/Segmented";
 import { ScriptLabel } from "@/components/tasks/ScriptLabel";
 import { Glyph } from "@/components/ui/Glyph";
+
+// Loaded in the browser only (it reads the screen and this device's settings).
+const loadPrompter = () => import("./Teleprompter").then((m) => m.Teleprompter);
+const Teleprompter = dynamic(loadPrompter, { ssr: false });
 
 type Slot = { time: string; onCamera: string; items: Task[] };
 
@@ -125,7 +133,7 @@ export function ShootBoard({
     setScriptMode(mode);
     setScriptOverride({});
   };
-  const hasScript = (v: Task) => v.script.some((sec) => sec.text.trim());
+  const hasScript = (v: Task) => spokenParts(v.script).length > 0;
 
   const slots = groupSlots(items).map((s) => {
     const names = [...new Set(s.items.map((v) => v.on_camera).filter(Boolean))].join(", ");
@@ -149,6 +157,39 @@ export function ShootBoard({
       await setShotStatus(id, status);
     });
   const toggle = (v: Task) => set(v.id, v.shot_status === "shot" ? "to_shoot" : "shot");
+
+  // The teleprompter is in the address (?prompter=<id>), like the task window: Back closes it, on phones too.
+  const pathname = usePathname();
+  const params = useSearchParams();
+  const prompting = params.get("prompter");
+  const prompterHref = (id: string | null) => {
+    const next = new URLSearchParams(params);
+    if (id) next.set("prompter", id);
+    else next.delete("prompter");
+    const qs = next.toString();
+    return qs ? `${pathname}?${qs}` : pathname;
+  };
+  // Opened from this page: closing goes back, so Back doesn't need pressing twice after. From a link: only the address changes.
+  const openedHere = useRef(false);
+  const closePrompter = () => {
+    if (!openedHere.current) return window.history.replaceState(null, "", prompterHref(null));
+    openedHere.current = false;
+    window.history.back();
+  };
+  // A video hidden by the post type filter can still be opened by its link: then the whole day is the list.
+  const promptList = items.some((v) => v.id === prompting) ? items : all;
+  const openPrompter = (id: string) => {
+    fullscreen.enter();
+    openedHere.current = true;
+    window.history.pushState(null, "", prompterHref(id));
+  };
+  // However it closes (the button, Esc, Back, leaving the page), full screen ends with it.
+  const promptOpen = prompting !== null;
+  useEffect(() => {
+    if (promptOpen) return () => fullscreen.exit();
+  }, [promptOpen]);
+  // Fetched ahead, so it opens at once on set even if the signal has dropped by then.
+  useEffect(() => void loadPrompter().catch(() => {}), []);
 
   const sel = items.find((v) => v.id === selected) ?? items[0] ?? null;
 
@@ -205,17 +246,20 @@ export function ShootBoard({
       : "line-clamp-2 text-[13px] leading-snug text-ink2";
   const scriptToggle = (v: Task, byDefault: boolean) =>
     hasScript(v) && (
-      <button
-        type="button"
-        aria-expanded={scriptOpen(v.id, byDefault)}
-        onClick={(e) => {
-          e.stopPropagation();
-          toggleScript(v.id, byDefault);
-        }}
-        className="flex min-h-9 cursor-pointer items-center gap-1.5 self-start text-[14px] font-semibold text-rust-ink"
-      >
-        {t("shoots.script")} <Glyph name="down" size={15} className={`transition-transform ${scriptOpen(v.id, byDefault) ? "rotate-180" : ""}`} />
-      </button>
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+        <button
+          type="button"
+          aria-expanded={scriptOpen(v.id, byDefault)}
+          onClick={(e) => {
+            e.stopPropagation();
+            toggleScript(v.id, byDefault);
+          }}
+          className="flex min-h-11 cursor-pointer items-center gap-1.5 text-[14px] font-semibold text-rust-ink"
+        >
+          {t("shoots.script")} <Glyph name="down" size={15} className={`transition-transform ${scriptOpen(v.id, byDefault) ? "rotate-180" : ""}`} />
+        </button>
+        <PrompterButton onClick={() => openPrompter(v.id)} />
+      </div>
     );
 
   const saveTime = (v: Task, value: string) => {
@@ -489,6 +533,7 @@ export function ShootBoard({
             filters={typePicker}
             tags={tags}
             editable={canManage}
+            onPrompt={openPrompter}
           />
         </div>
       )}
@@ -552,8 +597,9 @@ export function ShootBoard({
                 <TaskLink id={sel.id} className="text-[24px] font-medium leading-tight hover:underline">{sel.title}</TaskLink>
                 {whoWhen(sel)}
               </div>
-              {sel.script.some((sec) => sec.text.trim()) ? (
+              {hasScript(sel) ? (
                 <div className="flex max-w-[68ch] flex-col gap-5">
+                  <PrompterButton onClick={() => openPrompter(sel.id)} />
                   {sel.script.filter((sec) => sec.text.trim()).map((sec, i) => (
                     <div key={i} className="flex flex-col gap-2">
                       <ScriptLabel label={sec.label} tight className="!text-[15px]" />
@@ -586,6 +632,18 @@ export function ShootBoard({
           )}
         </aside>
       </div>
+
+      {prompting && promptList.some((v) => v.id === prompting) && (
+        <Teleprompter
+          videos={desktopView === "sheet" ? [...promptList].sort(byShootOrder) : promptList}
+          id={prompting}
+          onStep={(id) => {
+            setSelected(id);
+            window.history.replaceState(null, "", prompterHref(id));
+          }}
+          onClose={closePrompter}
+        />
+      )}
     </>
   );
 }
@@ -842,18 +900,39 @@ function AddVideos({ shootId, clientId, started, candidates, onDone, onClose }: 
   const t = useTranslations("shoots");
   const tf = useTranslations("format");
   const tp = useTranslations("phase");
+  const ts = useTranslations("shootSheet");
   const [picked, setPicked] = useState<Record<string, string>>({});
+  // Scripts open one by one, or all at once from the top.
+  const [opened, setOpened] = useState<Record<string, boolean>>({});
+  const [allOpen, setAllOpen] = useState(false);
   const [pending, startTransition] = useTransition();
   const ids = Object.keys(picked);
+  const newVideo = (
+    <Link href={`?new=1&kind=video&client=${clientId}&shoot=${shootId}${started ? "&stage=shot" : ""}`} scroll={false} className="inline-flex items-center text-[14px] max-lg:min-h-11 font-medium text-rust-ink">
+      {t("newVideo")}
+    </Link>
+  );
 
   return (
     <div className="mx-5 mt-4 flex flex-col gap-3 rounded-lg border border-line2 bg-surf p-4 lg:mx-10">
-      <div className="flex items-start justify-between gap-3">
-        <div className="flex flex-col gap-1">
+      <div className="flex items-start justify-between gap-3 max-lg:flex-wrap">
+        <div className="flex min-w-0 flex-1 flex-col gap-1 max-lg:basis-[calc(100%-56px)]">
           <span className="section-title text-[15px]">{t("pickVideos")}</span>
           <span className="text-[13px] text-ink3">{t("pickHint")}</span>
         </div>
-        <button type="button" aria-label={t("close")} title={t("close")} onClick={onClose} className="grid size-8 flex-none cursor-pointer place-items-center rounded-md text-ink2 hover:bg-hover hover:text-ink">
+        {candidates.some((v) => spokenParts(v.script).length > 0) && (
+          <button
+            type="button"
+            onClick={() => {
+              setAllOpen(!allOpen);
+              setOpened({});
+            }}
+            className="h-8 flex-none cursor-pointer rounded-full max-lg:order-last border border-line2 px-3 text-[13px] font-medium text-ink2 max-lg:h-11 max-lg:px-3.5"
+          >
+            {t(allOpen ? "hideScripts" : "showScripts")}
+          </button>
+        )}
+        <button type="button" aria-label={t("close")} title={t("close")} onClick={onClose} className="grid size-8 max-lg:size-11 flex-none cursor-pointer place-items-center rounded-md text-ink2 hover:bg-hover hover:text-ink">
           <Glyph name="close" size={18} />
         </button>
       </div>
@@ -861,55 +940,112 @@ function AddVideos({ shootId, clientId, started, candidates, onDone, onClose }: 
         <div className="flex flex-col">
           {candidates.map((v) => {
             const on = v.id in picked;
+            const scripted = spokenParts(v.script).length > 0;
+            const more = scripted || !!v.note?.trim() || !!v.reference_url;
+            const isOpen = more && (opened[v.id] ?? allOpen);
             return (
-              <label key={v.id} className="flex min-h-11 cursor-pointer items-center gap-3 border-b border-line py-1.5 last:border-b-0">
-                <input
-                  type="checkbox"
-                  checked={on}
-                  onChange={() =>
-                    setPicked((cur) => {
-                      const next = { ...cur };
-                      if (on) delete next[v.id];
-                      else next[v.id] = "";
-                      return next;
-                    })
-                  }
-                  className="size-4 accent-[var(--accent)]"
-                />
-                <span className="min-w-0 flex-1 truncate text-[15px]">{v.title}</span>
-                <span className="hidden text-[13px] text-ink3 sm:inline">
-                  {[
-                    tp(PHASES[Math.min(v.phase ?? 0, 4)]),
-                    tf(v.format),
-                    v.content_type,
-                    v.on_camera,
-                    v.shoot ? t("onOtherShoot", { date: formatDate(v.shoot.date) }) : null,
-                  ]
-                    .filter(Boolean)
-                    .join(", ")}
-                </span>
-                {on && (
-                  <input
-                    type="time"
-                    aria-label={t("time")}
-                    value={picked[v.id]}
-                    onChange={(e) => setPicked((cur) => ({ ...cur, [v.id]: e.target.value }))}
-                    className="h-9 rounded-md border border-line2 bg-transparent px-2 text-[14px] text-ink"
-                  />
+              <div key={v.id} className="flex flex-col border-b border-line py-3 last:border-b-0">
+                <div className="flex items-start gap-3 max-lg:flex-wrap max-lg:gap-y-2">
+                  <label className="flex min-h-11 min-w-0 flex-1 cursor-pointer items-start gap-3">
+                    <input
+                      type="checkbox"
+                      aria-labelledby={`pick-${v.id}`}
+                      checked={on}
+                      onChange={() =>
+                        setPicked((cur) => {
+                          const next = { ...cur };
+                          if (on) delete next[v.id];
+                          else next[v.id] = "";
+                          return next;
+                        })
+                      }
+                      className="mt-[3px] size-4 flex-none accent-[var(--accent)]"
+                    />
+                    <span className="flex min-w-0 max-w-[76ch] flex-col gap-1">
+                      <span id={`pick-${v.id}`} className="text-[15px] font-semibold leading-snug">{v.title}</span>
+                      <span className="text-[13px] leading-snug text-ink3">
+                        {[
+                          tp(PHASES[Math.min(v.phase ?? 0, 4)]),
+                          tf(v.format),
+                          pillar(v.content_type),
+                          v.on_camera,
+                          v.shoot ? t("onOtherShoot", { date: formatDate(v.shoot.date) }) : null,
+                        ]
+                          .filter(Boolean)
+                          .join(", ")}
+                      </span>
+                      {/* What the video is about, without opening it: how the script starts, or the note when there's no script. */}
+                      {!isOpen &&
+                        (scripted ? (
+                          <ScriptPreview sections={spokenParts(v.script)} short />
+                        ) : (
+                          <span className={`line-clamp-2 text-[14px] leading-normal ${v.note?.trim() ? "text-ink2" : "text-ink3"}`}>
+                            {v.note?.trim() && <ScriptLabel label={ts("note")} className="mr-2" />}
+                            {v.note?.trim() || t("noScript")}
+                          </span>
+                        ))}
+                    </span>
+                  </label>
+                  {on && (
+                    // Phones: on its own line, so the title keeps its width.
+                    <span className="flex flex-none max-lg:order-last max-lg:basis-full max-lg:pl-7">
+                      <input
+                        type="time"
+                        aria-label={`${t("time")}: ${v.title}`}
+                        value={picked[v.id]}
+                        onChange={(e) => setPicked((cur) => ({ ...cur, [v.id]: e.target.value }))}
+                        className="h-9 max-lg:h-11 rounded-md border border-line2 bg-transparent px-2 text-[14px] text-ink"
+                      />
+                    </span>
+                  )}
+                  {more && (
+                    <button
+                      type="button"
+                      aria-expanded={isOpen}
+                      aria-label={`${ts(isOpen ? "collapse" : "expand")}: ${v.title}`}
+                      title={ts(isOpen ? "collapse" : "expand")}
+                      onClick={() => setOpened((cur) => ({ ...cur, [v.id]: !isOpen }))}
+                      className="grid size-9 flex-none cursor-pointer place-items-center rounded-md text-ink3 hover:bg-hover hover:text-ink max-lg:size-11"
+                    >
+                      <Glyph name="down" size={18} className={`transition-transform ${isOpen ? "rotate-180" : ""}`} />
+                    </button>
+                  )}
+                </div>
+                {isOpen && (
+                  <div className="snf-reveal">
+                    <div>
+                      <div className="flex max-w-[76ch] flex-col gap-3 pl-7 pt-3">
+                        {scripted ? <ScriptPreview sections={spokenParts(v.script)} /> : <span className="text-[14px] text-ink3">{t("noScript")}</span>}
+                        {v.note?.trim() && (
+                          <div className="flex flex-col gap-1.5 border-t border-line pt-3">
+                            <ScriptLabel label={ts("note")} tight />
+                            <span className="whitespace-pre-wrap text-[14px] leading-normal text-ink2 [overflow-wrap:anywhere]">{v.note}</span>
+                          </div>
+                        )}
+                        {v.reference_url && (
+                          <a href={safeHref(v.reference_url)} target="_blank" rel="noreferrer" className="inline-flex items-center self-start text-[14px] font-medium text-rust-ink max-lg:min-h-11">
+                            {t("reference")}
+                          </a>
+                        )}
+                      </div>
+                    </div>
+                  </div>
                 )}
-              </label>
+              </div>
             );
           })}
         </div>
       ) : (
         <span className="text-[14px] text-ink3">{t("noCandidates")}</span>
       )}
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <Link href={`?new=1&kind=video&client=${clientId}&shoot=${shootId}${started ? "&stage=shot" : ""}`} scroll={false} className="text-[14px] font-medium text-rust-ink">
-          {t("newVideo")}
-        </Link>
+      <span className="lg:hidden">{newVideo}</span>
+      {/* Stays in sight while the list scrolls, so what you ticked can be added from anywhere. */}
+      <div className="sticky bottom-0 -mx-4 -mb-4 flex flex-wrap items-center justify-between gap-3 rounded-b-lg border-t border-line bg-bg p-4 max-lg:py-2.5 max-lg:bottom-[var(--nav-room)]">
+        <span className="max-lg:hidden">{newVideo}</span>
+        {ids.length > 0 && <span aria-live="polite" className="text-[14px] font-medium text-ink2 lg:ml-auto">{t("videos", { count: ids.length })}</span>}
         <Button
           size="sm"
+          className="max-lg:h-11 max-lg:w-full"
           disabled={!ids.length || pending}
           onClick={() =>
             startTransition(async () => {

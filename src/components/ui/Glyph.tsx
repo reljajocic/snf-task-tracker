@@ -11,6 +11,14 @@ const PATHS = {
   plus: "M8 3.25v9.5M3.25 8h9.5",
   arrowUp: "M8 13V3.5M4 7.25 8 3.25l4 4",
   arrowDown: "M8 3v9.5M4 8.75l4 4 4-4",
+  minus: "M3.25 8h9.5",
+  play: "M5 3.25v9.5L12.5 8z",
+  pause: "M5.5 3.5v9M10.5 3.5v9",
+  toTop: "M3.5 3h9M8 13V6M4.75 9 8 5.75 11.25 9",
+  sliders: "M2.5 5h5M11.5 5h2M2.5 11h2M8.5 11h5M9.5 3.25v3.5M6.5 9.25v3.5",
+  expand: "M6 2.75H2.75V6M10 2.75h3.25V6M13.25 10v3.25H10M6 13.25H2.75V10",
+  shrink: "M2.75 6H6V2.75M13.25 6H10V2.75M10 13.25V10h3.25M6 13.25V10H2.75",
+  prompter: "M2.25 2.75h11.5v8H2.25zM5 5.5h6M5 8h3.5M5.5 13.5h5",
 } as const;
 
 export type GlyphName = keyof typeof PATHS;
